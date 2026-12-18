@@ -1770,6 +1770,8 @@ function hurtPlayer(dmg,src){
   if(R()<P.st.dodge){G.texts.push({x:P.x,y:P.y-18,txt:'AUSGEWICHEN',col:'#e8f0ff',t:0,dur:0.8,vy:-25});P.inv=0.35;sfx('block');return false;}
   if(P.st.blockCd&&P.shieldT<=0){P.shieldT=P.st.blockCd;P.inv=0.6;sfx('block');ringFx(P.x,P.y-6,16,'#c8c8ff',0.4,2);G.texts.push({x:P.x,y:P.y-18,txt:'GEBLOCKT',col:'#c8c8ff',t:0,dur:0.8,vy:-25});return false;}
   if(P.smoke>0&&R()<0.5){G.texts.push({x:P.x,y:P.y-18,txt:'AUSGEWICHEN',col:'#c8ffc0',t:0,dur:0.8,vy:-25});P.inv=0.3;return false;}
+  // in a boss fight every hit takes at least a share of max life (5% first boss .. ~10% last), so stacking life doesn't make you unkillable
+  if(G.boss&&!G.boss.dead&&G.boss.bidx!=null)dmg=Math.max(dmg,P.st.maxHp*(0.05+0.0045*G.boss.bidx));
   dmg=Math.max(1,Math.round(dmg*(1-P.st.armor)*(P.shieldWall>0?0.25:1)*(G.diff?1.25:1)));
   P.hp-=dmg;P.inv=0.7;G.shake=Math.max(G.shake,5);G.hitstop=Math.max(G.hitstop,0.06);G.redFlash=0.3;sfx('hurt');
   dmgText(P.x,P.y-16,dmg,'#ff4a4a');puff(P.x,P.y-6,['#ff4a4a','#a01020'],8,70);
@@ -1969,7 +1971,7 @@ function bossHp(id,kind){const i=bossIdx(kind),base=(BOSS_BASE[i]||BOSS_HP[id])*
 function spawnBoss(r,kind){
   const W=WORLDS[G.world],id=kind==='mini'?W.mini:W.boss,B=BOSS[id];
   const e=spawnEnemy('goblin',r.w*8,B.y||6*16,{});e.id=id;e.def={...B,blood:B.blood,heavy:1,cost:0};e.boss=true;e.r=B.r;
-  e.hp=e.maxHp=bossHp(id,kind);e.dmg=Math.round(BOSS_DMG[id]*(1+0.06*bossIdx(kind))*(G.diff?1.2:1));e.spdMul=1.04+0.013*bossIdx(kind);e.st='idle';e.t=1;e.noCollide=B.static;e.spr=B.spr;e.isMini=kind==='mini';
+  e.hp=e.maxHp=bossHp(id,kind);e.bidx=bossIdx(kind);e.dmg=Math.round(BOSS_DMG[id]*(1.25+0.12*e.bidx)*(G.diff?1.2:1));e.spdMul=1.04+0.013*bossIdx(kind);e.st='idle';e.t=1;e.noCollide=B.static;e.spr=B.spr;e.isMini=kind==='mini';
   G.boss=e;G.introT=2.2;sfx('roar');G.shake=8;
   banner(kind==='mini'?W.mn:W.bn,kind==='mini'?'— Miniboss —':'— Weltenboss —',2.6,kind==='mini'?'#ff8a2a':'#ff3a4a');
   if(B.init)B.init(e);
