@@ -325,7 +325,26 @@ const BREEDS={
     stats:{tempo:55,sprung:56,ausdauer:50,vertrauen:48},desc:'KRAFTVOLLER SPRINGER MIT WEISSEN SOCKEN.'},
   schimmel:{name:'SCHIMMEL',coat:'#e4e4ea',mane:'#bdbdc8',hoof:'#4a4448',size:1.0,maneLen:5,pattern:'dapple',muz:'#7c7682',
     stats:{tempo:52,sprung:60,ausdauer:52,vertrauen:52},desc:'ELEGANT UND SPRUNGGEWALTIG.'},
+  appaloosa:{name:'APPALOOSA',coat:'#e6ddd0',mane:'#3a2a22',hoof:'#3a3030',size:1.0,maneLen:3.5,pattern:'appy',patch:'#4a2e20',muz:'#8a7a72',
+    stats:{tempo:52,sprung:50,ausdauer:64,vertrauen:50},desc:'GETUPFT WIE EIN LEOPARD. SEHR AUSDAUERND.'},
+  islaender:{name:'ISLÄNDER',coat:'#7a5236',mane:'#e8d8b8',hoof:'#3a2c26',size:0.86,maneLen:8,muz:'#4a3222',
+    stats:{tempo:44,sprung:38,ausdauer:70,vertrauen:68},desc:'ROBUST MIT DICKER MÄHNE. LÄUFT UND LÄUFT.'},
+  fjord:{name:'FJORDPFERD',coat:'#d8c08a',mane:'#f2ead6',hoof:'#3a3030',size:0.9,maneLen:3,pattern:'dun',stripe:'#4a3a2a',muz:'#6a5a4a',socks:15,sockCol:'#8a7458',
+    stats:{tempo:40,sprung:44,ausdauer:66,vertrauen:72},desc:'GUTMÜTIG MIT AALSTRICH AUF DEM RÜCKEN.'},
+  shire:{name:'KALTBLUT',coat:'#4a3024',mane:'#1e1612',hoof:'#3a3030',size:1.15,maneLen:5,feather:1,blaze:1,socks:15,sockCol:'#f3efe8',muz:'#2a1c16',
+    stats:{tempo:32,sprung:36,ausdauer:78,vertrauen:70},desc:'EIN SANFTER RIESE MIT BEHAARTEN HUFEN.'},
+  lipizzaner:{name:'LIPIZZANER',coat:'#f2f0ec',mane:'#d8d6d2',hoof:'#5a5050',size:1.0,maneLen:5,muz:'#9a8a8a',
+    stats:{tempo:48,sprung:50,ausdauer:56,vertrauen:74},desc:'DER STAR DER DRESSUR. SEHR GELEHRIG.'},
+  trakehner:{name:'TRAKEHNER',coat:'#b0561e',mane:'#9a4416',hoof:'#3a2c26',size:1.04,maneLen:4,star:1,socks:12,sockCol:'#f3efe8',muz:'#6a3216',
+    stats:{tempo:62,sprung:62,ausdauer:54,vertrauen:46},desc:'SPORTLICH UND ELEGANT. FÜR PROFIS.'},
+  quarter:{name:'QUARTER HORSE',coat:'#e0b058',mane:'#f8f0dc',hoof:'#4a3a30',size:0.98,maneLen:3,blaze:1,muz:'#8a6a3a',
+    stats:{tempo:70,sprung:42,ausdauer:52,vertrauen:56},desc:'DER SCHNELLSTE SPRINTER DER WELT.'},
+  shetty:{name:'SHETLANDPONY',coat:'#5a3a26',mane:'#2a1a12',hoof:'#2a2222',size:0.7,maneLen:6,muz:'#3a2618',
+    stats:{tempo:30,sprung:44,ausdauer:58,vertrauen:76},desc:'WINZIG, FLAUSCHIG UND FRECH.'},
+  einhorn:{name:'EINHORN',coat:'#f8f6fc',mane:'#f0a0c8',hoof:'#c8b060',size:1.02,maneLen:7,rainbow:1,horn:1,muz:'#d8c8e0',special:1,
+    stats:{tempo:72,sprung:72,ausdauer:72,vertrauen:72},desc:'MAGISCH! NUR FÜR ECHTE POKALSAMMLER.'},
 };
+const PONIES=['pony','shetty','islaender','fjord'];
 const SADDLES={
   standard:{name:'VIELSEITIGKEITSSATTEL',col:'#5a3420',bonus:{},price:0,desc:'FÜR ALLES GEEIGNET.'},
   spring:{name:'SPRINGSATTEL',col:'#8a5428',bonus:{sprung:8},price:320,desc:'+8 SPRUNGKRAFT'},
@@ -344,10 +363,10 @@ const RIDER={jacket:'#2f4f8f',helmet:'#25253a',hair:'#7a4a22',pants:'#efe6d6'};
 
 // ================= PFERDE-SPRITES (prozedural, gecacht) =================
 const HW=88,HH=90,HOX=42,HOY=84;
-const MT={COAT:1,COATF:2,MANE:3,MANEF:4,HOOF:5,SOCK:6,SOCKF:7,EYE:8,MUZ:9,SAD:10,SADD:11,PAD:12,PADT:13,JACK:14,PANT:15,BOOT:16,SKIN:17,HELM:18,REIN:19,BLAZE:20,HAIR:21,METAL:22,EYEW:23,BLK:24,BLKT:25};
+const MT={COAT:1,COATF:2,MANE:3,MANEF:4,HOOF:5,SOCK:6,SOCKF:7,EYE:8,MUZ:9,SAD:10,SADD:11,PAD:12,PADT:13,JACK:14,PANT:15,BOOT:16,SKIN:17,HELM:18,REIN:19,BLAZE:20,HAIR:21,METAL:22,EYEW:23,BLK:24,BLKT:25,HORN:26};
 const RIDERMAT=new Set([MT.JACK,MT.PANT,MT.BOOT,MT.SKIN,MT.HELM,MT.HAIR]);
 const FARMAT=new Set([MT.COATF,MT.MANEF,MT.SOCKF]);
-const NEARHORSE=new Set([MT.BLK,MT.BLKT,MT.COAT,MT.SOCK,MT.HOOF,MT.MANE,MT.MUZ,MT.BLAZE,MT.PAD,MT.PADT,MT.SAD,MT.SADD]);
+const NEARHORSE=new Set([MT.HORN,MT.BLK,MT.BLKT,MT.COAT,MT.SOCK,MT.HOOF,MT.MANE,MT.MUZ,MT.BLAZE,MT.PAD,MT.PADT,MT.SAD,MT.SADD]);
 function ik(j,t,L1,L2,front){const dx=t[0]-j[0],dy=t[1]-j[1],d=Math.hypot(dx,dy)||0.01,a=Math.atan2(dy,dx);
   const dd=clamp(d,Math.abs(L1-L2)+0.3,L1+L2-0.05);const al=Math.acos(clamp((L1*L1+dd*dd-L2*L2)/(2*L1*dd),-1,1));
   const ka=front?a-al:a+al;const k=[j[0]+Math.cos(ka)*L1,j[1]+Math.sin(ka)*L1];const la=Math.atan2(t[1]-k[1],t[0]-k[0]);
@@ -390,6 +409,7 @@ function genHorse(L,P){
   if(L.blaze)mb.line(H(2.6,-0.2),H(9.9,8.4),0.95*sz,0.85*sz,MT.BLAZE);
   if(L.star)mb.disc(...H(3.2,0.6),0.9*sz,MT.BLAZE);
   mb.poly([H(0.1,-0.4),H(1.4,-5.3),H(2.8,-0.6)],MT.COAT);
+  if(L.horn)mb.line(H(2.8,-0.2),H(6.4,-8.6),1.15*sz,0.35*sz,MT.HORN);
   mb.set(...H(3.7,2.6),MT.EYE);mb.set(...H(3.0,2.6),MT.EYE);mb.set(...H(3.7,1.6),MT.EYEW);mb.set(...H(9.8,8.2),MT.EYE);
   // tack
   if(L.tack){mb.poly([T(-7.6,-33.6),T(4.6,-33.6),T(5.2,-25.2),T(4.2,-24.4),T(-6.8,-24.4),T(-7.8,-25.4)],MT.PAD);
@@ -435,7 +455,8 @@ function horsePal(L){const k=L.key;if(_pal[k])return _pal[k];
   p[MT.SAD]=rampRGB(L.saddle||'#5a3420');p[MT.SADD]=rampRGB(shade(L.saddle||'#5a3420',-0.35));p[MT.PAD]=rampRGB(L.pad||'#c73a3a');p[MT.PADT]=rampRGB(shade(L.pad||'#c73a3a',0.55));
   p[MT.JACK]=rampRGB(L.jacket||RIDER.jacket);p[MT.PANT]=rampRGB(RIDER.pants);p[MT.BOOT]=rampRGB('#241e24');p[MT.SKIN]=rampRGB('#f2c29a');p[MT.HELM]=rampRGB(L.helmet||RIDER.helmet);p[MT.BLK]=rampRGB(L.blanket||'#3a6cc7');p[MT.BLKT]=rampRGB(shade(L.blanket||'#3a6cc7',0.5));
   p[MT.REIN]=rampRGB('#4a2c1c');p[MT.BLAZE]=rampRGB('#f6f3ee');p[MT.HAIR]=rampRGB(L.hair||RIDER.hair);p[MT.METAL]=rampRGB('#dadae4');
-  if(L.patch)p.patch=rampRGB(L.patch);
+  if(L.patch)p.patch=rampRGB(L.patch);if(L.stripe)p.stripe=rampRGB(L.stripe);p[MT.HORN]=rampRGB('#f2c84a');
+  if(L.rainbow)p.rainbow=['#f06a8a','#f0a050','#f0e070','#80d070','#60b0f0','#a080f0'].map(rampRGB);
   _pal[k]=p;return p;}
 function resolveHorse(mb,L,fp){
   const c=mk(HW,HH),g=c.getContext('2d'),img=g.createImageData(HW,HH),d=img.data,pal=horsePal(L),OUT=rgb('#1d1218'),W=HW;
@@ -445,13 +466,17 @@ function resolveHorse(mb,L,fp){
     let lv=2,ramp=pal[m]||pal[MT.COAT];
     if(m===MT.COAT||m===MT.COATF||m===MT.SOCK||m===MT.SOCKF){
       const lx=(x+0.5-HOX)/fp.sz,ly=(y+0.5-HOY)/fp.sz-fp.bob-fp.pit*lx/16;
+      if(m===MT.COAT&&L.pattern==='appy'&&pal.patch){const cx=Math.floor(lx/2.6),cy=Math.floor(ly/2.4);if(hash(cx,cy,17)<(lx<-4?0.3:0.1)&&ly<-19)ramp=pal.patch;}
+      if(m===MT.COAT&&L.pattern==='dun'&&pal.stripe&&lx>-17&&lx<5&&ly<-28&&(up===0||mb.get(x,y-2)===0)){ramp=pal.stripe;var stp=1;}
       if(m===MT.COAT&&L.pattern==='pinto'&&pal.patch){const nn=vnoise(lx*0.14+3.1,ly*0.17+1.7,7)*0.7+vnoise(lx*0.4,ly*0.4,9)*0.3;if(nn>0.56)ramp=pal.patch;}
       if(up===0)lv=3;else if(dn===0||(mb.get(x,y+2)===0&&bay(x,y)>0.5))lv=1;
       if(ly>-21.5&&ly<-18&&lx>-16&&lx<16&&lv===2&&bay(x,y)>0.4)lv=1;
+      if(typeof stp!=='undefined'&&stp){lv=Math.min(lv,2);stp=0;}
       if(L.pattern==='dapple'&&m===MT.COAT&&lv>=2){const dn2=vnoise(lx*0.5,ly*0.5,4);if(dn2>0.62&&dn2<0.72)lv=1;}
       if(FARMAT.has(m)&&(NEARHORSE.has(lf)||NEARHORSE.has(rt)||NEARHORSE.has(up)||NEARHORSE.has(dn)))lv=0;
       if(m===MT.COAT&&(lf===MT.COATF||rt===MT.COATF)&&lv>1)lv=2;
-    }else if(m===MT.MANE||m===MT.MANEF){lv=(hash(x,Math.floor(y/2),5)<0.35)?1:(up===0?3:2);if(m===MT.MANEF&&(NEARHORSE.has(lf)||NEARHORSE.has(rt)))lv=0;}
+    }else if(m===MT.HORN){lv=((x+y)%3===0)?1:(up===0?4:3);}
+    else if(m===MT.MANE||m===MT.MANEF){if(pal.rainbow)ramp=pal.rainbow[(((x>>1)+(y>>1))%6+6)%6];lv=(hash(x,Math.floor(y/2),5)<0.35)?1:(up===0?3:2);if(m===MT.MANEF&&(NEARHORSE.has(lf)||NEARHORSE.has(rt)))lv=0;}
     else if(RIDERMAT.has(m)){if(up===0)lv=3;else if(dn===0||(!RIDERMAT.has(dn)&&dn!==MT.EYE))lv=1;if(m===MT.JACK&&lf!==MT.JACK&&lf!==0&&!RIDERMAT.has(lf))lv=1;
       if(!RIDERMAT.has(lf)&&lf!==0&&lf!==MT.EYE&&lf!==MT.REIN&&m!==MT.JACK)lv=Math.min(lv,1);}
     else if(m===MT.HOOF){lv=up===MT.HOOF?2:1;}
@@ -491,7 +516,7 @@ function jumpPose(s){let a=JUMPK[0],b=JUMPK[1];for(let i=0;i<JUMPK.length-1;i++)
 const JUMPF=7;
 const _hf=new Map();
 function lookOf(h,rider=true,rl){const b=BREEDS[h.breed];rl=rl||riderLook();
-  const L={coat:b.coat,mane:b.mane,hoof:b.hoof,size:b.size,maneLen:b.maneLen,blaze:b.blaze,star:b.star,socks:b.socks,sockCol:b.sockCol,pattern:b.pattern,patch:b.patch,muz:b.muz,feather:b.feather,tailLen:b.tailLen,
+  const L={coat:b.coat,mane:b.mane,hoof:b.hoof,size:b.size,maneLen:b.maneLen,blaze:b.blaze,star:b.star,socks:b.socks,sockCol:b.sockCol,pattern:b.pattern,patch:b.patch,muz:b.muz,feather:b.feather,tailLen:b.tailLen,stripe:b.stripe,rainbow:b.rainbow,horn:b.horn,
     tack:rider,rider,saddle:(SADDLES[h.saddle]||SADDLES.standard).col,pad:PADS[h.pad||0]};
   if(rider){L.jacket=rl.jacket;L.helmet=rl.helmet;L.hair=rl.hair;}
   if(!rider&&h.blanket!=null&&h.blanket>=0&&h.showBlanket){L.blanket=BLANKETS[h.blanket].col;L.check=BLANKETS[h.blanket].check;}
@@ -511,6 +536,10 @@ function horseFrame(L,gi,ph,jumpS){const f=horseFrames(L);
 const THEMES={
   turnier:{name:'TURNIERPLATZ',sky:['#4f97e0','#73afea','#9cc8f2','#c6e0f6','#e8f2f8'],mount:'#8aa2c8',hill:'#6faa4c',hill2:'#5a9440',tree:'#3d7a36',
     track:'#d8b478',trackD:'#bf9a5e',edge:'#62a842',edgeD:'#4f8f36',grass:'#62a842',grassD:'#4f8f36',fence:'#f6f4ee',flags:true,stands:true,clop:'clopHard'},
+  nacht:{name:'FLUTLICHT',night:true,sky:['#070b22','#0c1434','#121c44','#18264f','#1e2e58'],mount:'#232c4c',hill:'#1e3a2c',hill2:'#18301f',tree:'#142a1c',
+    track:'#b89a68',trackD:'#9a7e50',edge:'#2a5a2a',edgeD:'#1e4a20',grass:'#2e6a2e',grassD:'#245a24',fence:'#d8d8e0',flags:true,stands:true,lights:true,clop:'clopHard'},
+  schnee:{name:'WINTER',snow:true,sky:['#8aa8c8','#a4bcd4','#bccfe0','#d4e0ec','#e8eef4'],mount:'#c8d4e4',hill:'#eef2f8',hill2:'#dce4ee',tree:'#2e5a4a',
+    track:'#e2dace',trackD:'#cfc4b4',edge:'#f4f8fc',edgeD:'#e4eaf2',grass:'#f6f9fc',grassD:'#e6edf4',grassPlain:true,fence:'#7a5a3a',stands:true,clop:'clopSoft'},
   koppel:{name:'KOPPEL',sky:['#5aa0e4','#7cb6ec','#a4cef2','#cbe4f6','#eef6f6'],mount:'#93a9c8',hill:'#78b450',hill2:'#64a044',tree:'#3f7f38',
     track:'#8cc35a',trackD:'#76ab48',edge:'#6cb048',edgeD:'#58983a',grass:'#6cb048',grassD:'#58983a',fence:'#9a6a3c',clop:'clopSoft'},
   halle:{name:'REITHALLE',indoor:true,sky:['#6a4428','#7a5030','#8a5c36','#9a683e','#a87444'],track:'#cfae78',trackD:'#b8965e',edge:'#5a3a22',edgeD:'#4a2e1a',grass:'#5a3a22',grassD:'#4a2e1a',grassPlain:true,fence:'#e8dcc4',clop:'clopSoft'},
@@ -570,8 +599,9 @@ function drawWorldBack(name,cam,t){const th=THEMES[name],b=bgFor(name),gy=ground
     for(let x=-((cam*0.85%96)+96)%96;x<VW;x+=96){rect(x,0,6,gy-14-wh+8,'#2a180c');}rect(0,gy-14-wh-4,VW,6,'#2a180c');
     tileX(b.ground,cam,gy-20);drawFence(th,cam,gy);return;}
   ctx.drawImage(b.sky,0,0);
-  pxDisc(VW*0.8,gy*0.22,9,'#fff4c0');pxDisc(VW*0.8,gy*0.22,7,'#ffe98a');
-  for(let i=0;i<5;i++){const s=b.clouds[i%3],sp=0.04+i*0.015;const W=VW+80;let x=((hash(i,9,1)*W-cam*sp-t*(2+i))%W+W)%W-60;ctx.drawImage(s,Math.round(x),Math.round(gy*0.08+i*9+hash(i,3,3)*10));}
+  if(th.night){for(let i=0;i<70;i++){const sx=hash(i,1,77)*VW,sy=hash(i,2,77)*gy*0.7;if(Math.sin(t*2+i)>-0.6)rect(sx,sy,1,1,i%7?'#c8d0f0':'#ffffff');}pxDisc(VW*0.8,gy*0.2,8,'#f4f0d8');pxDisc(VW*0.8+3,gy*0.2-2,7,th.sky[0]);}
+  else{pxDisc(VW*0.8,gy*0.22,9,'#fff4c0');pxDisc(VW*0.8,gy*0.22,7,'#ffe98a');}
+  if(!th.night)for(let i=0;i<5;i++){const s=b.clouds[i%3],sp=0.04+i*0.015;const W=VW+80;let x=((hash(i,9,1)*W-cam*sp-t*(2+i))%W+W)%W-60;ctx.drawImage(s,Math.round(x),Math.round(gy*0.08+i*9+hash(i,3,3)*10));}
   if(th.sea){tileX(b.mount,cam*0.03,gy-36-b.mount.height+40);const sy=gy-40;rect(0,sy,VW,26,'#3a86c8');rect(0,sy,VW,2,'#6aaee0');
     for(let i=0;i<40;i++){const x=((hash(i,1,5)*VW*1.5-cam*0.2+t*(4+i%3))%(VW+20)+VW+20)%(VW+20)-10,y=sy+3+hash(i,2,5)*20;rect(x,y,3+(i%3),1,'#8ac4ee');}
     const wv=Math.sin(t*1.5)*2;rect(0,gy-15+wv*0.5,VW,2,'#f4f8fa');tileX(b.hills2,cam*0.5,gy-14-b.hills2.height+12);
@@ -588,7 +618,11 @@ function drawWorldBack(name,cam,t){const th=THEMES[name],b=bgFor(name),gy=ground
   tileX(b.ground,cam,gy-20);
   if(th.stands)drawStands(cam,gy);
   drawFence(th,cam,gy);
-  if(th.flags)drawFlags(cam,gy,t);}
+  if(th.flags)drawFlags(cam,gy,t);
+  if(th.lights)drawLights(cam,gy);}
+function drawLights(cam,gy){const sp=260,k=0.8;let x0=-((cam*k)%sp+sp)%sp;for(let x=x0;x<VW+sp;x+=sp){const bx=Math.round(x+120),top=Math.max(8,gy-110);rect(bx,top,2,gy-14-top,'#5a6070');rect(bx-6,top-4,14,5,'#2a2e38');for(let i=0;i<3;i++)rect(bx-5+i*4,top-3,3,3,'#fff8d0');
+    ctx.globalAlpha=0.07;pxPoly([[bx-6,top],[bx+8,top],[bx+70,gy],[bx-70,gy]],'#fff8d0');ctx.globalAlpha=0.25;pxDisc(bx+1,top-2,9,'#fff8d0');ctx.globalAlpha=1;}}
+function drawSnow(t){for(let i=0;i<70;i++){const sp=12+hash(i,3,5)*18,x=((hash(i,1,5)*VW+Math.sin(t*0.8+i)*10-t*6)%VW+VW)%VW,y=((hash(i,2,5)*VH+t*sp)%VH);rect(x,y,i%4?1:2,i%4?1:2,'#ffffff');}}
 function drawStands(cam,gy){const sp=0.75;const W=420;let x0=-((cam*sp)%W+W)%W;
   for(let x=x0;x<VW+W;x+=W){const bx=Math.round(x+60),by=gy-38;
     rect(bx,by,150,24,'#7a5638');for(let r=0;r<3;r++){rect(bx+2,by+3+r*7,146,1,'#5e402a');}
@@ -730,7 +764,7 @@ function course(def){let x=def.start??260,id=0;const obs=[];
   const finish=def.len||x+(def.end||300);
   return{name:def.name,theme:def.theme||'turnier',mode:def.mode||'spring',obs,finish,assist:def.assist!==false,lessons:def.lessons||[],items:(def.items||[]).map(o=>({...o})),racers:def.racers||[],tier:def.tier||0};}
 const RAILC=[['#e8483c','#f6f4ee'],['#3a7ad0','#f6f4ee'],['#f0b020','#2a2a2a'],['#3aa05a','#f6f4ee'],['#8a4ac7','#f6f4ee'],['#f08a30','#f6f4ee']];
-function genSpring(tier,o={}){const n=[6,8,10][tier-1],hs=[[9,13],[13,19],[18,25]][tier-1];const types=tier===1?['steil','oxer','cav','hecke','mauer','steil']:['steil','oxer','mauer','hecke','wasser','kombi','steil','oxer'];
+function genSpring(tier,o={}){const n=[6,8,10,11][tier-1],hs=[[9,13],[13,19],[18,25],[21,28]][tier-1];const types=tier===1?['steil','oxer','cav','hecke','mauer','steil']:['steil','oxer','mauer','hecke','wasser','kombi','steil','oxer'];
   const obs=[{t:tier===1?'cav':'steil',h:hs[0],gap:120,cols:pick(RAILC)}];let lastW=false;
   for(let i=1;i<n;i++){let t=pick(types);if(t==='wasser'&&lastW)t='steil';lastW=t==='wasser';obs.push({t,h:randi(hs[0],hs[1])+(i>n*0.6?2:0),gap:randi(270,330)+(t==='wasser'?30:0),cols:pick(RAILC)});}
   return{mode:'spring',name:o.name||'SPRINGPRÜFUNG',theme:o.theme||'turnier',start:220,end:320,obs,assist:o.assist??tier<3,tier};}
@@ -741,16 +775,19 @@ function genGelaende(theme){const W=theme==='wald',types=W?['baum','busch','bach
   // Gaps absolut setzen
   let prev=0;obs.forEach(o=>{o.gap=o.x-prev;prev=o.x;delete o.x;});
   return{mode:'gelaende',name:W?'AUSRITT IM WALD':'AUSRITT AM STRAND',theme,start:0,end:420,obs,items,assist:true};}
+function genXC(tier,o={}){const n=[6,8,10,11][tier-1],hs=[[9,13],[12,17],[16,22],[19,25]][tier-1];const types=['baum','busch','bach','baum','busch'];const obs=[];let lastW=false;
+  for(let i=0;i<n;i++){let t=pick(types);if(t==='bach'&&lastW)t='baum';lastW=t==='bach';obs.push({t,h:t==='bach'?3:randi(hs[0],hs[1]),gap:i?randi(300,380):140});}
+  return{mode:'spring',name:o.name||'GELÄNDERITT',theme:o.theme||'wald',start:220,end:320,obs,assist:o.assist??tier<3,tier};}
 const LETTERS=['A','K','E','H','C','M','B','F'];
-function genDressur(tier,o={}){const L=[];let x=150,li=0;const segs=[6,8,10][tier-1];let g=1;const halts=tier;let hcount=0;
+function genDressur(tier,o={}){const L=[];let x=150,li=0;const segs=[6,8,10,12][tier-1];let g=1;const halts=tier;let hcount=0;
   for(let i=0;i<segs;i++){let ng;do{ng=randi(1,3);}while(ng===g);g=ng;const len=randi(230,330)-tier*15;
     L.push({type:'gait',x0:x,x1:x+len,gait:g,letter:LETTERS[li++%8]});x+=len;
     if(hcount<halts&&i>0&&i%Math.max(2,Math.floor(segs/(halts+1)))===0){L.push({type:'halt',x:x+30,letter:'X',dur:1.6});x+=60;hcount++;g=0;}}
-  return{mode:'dressur',name:o.name||'DRESSURPRÜFUNG',theme:'turnier',len:x+160,lessons:L,obs:[],tier};}
+  return{mode:'dressur',name:o.name||'DRESSURPRÜFUNG',theme:o.theme||'turnier',len:x+160,lessons:L,obs:[],tier};}
 const RIDERNAMES=['LENA','MIA','JONAS','EMMA','PAUL','SOPHIE','BEN','HANNA','LUCA','MARIE','FINN','LEA','NOAH','IDA','TOM','KLARA','ELIAS','ZOE'];
 const CPUHORSES=['ROSALIE','DONAU','ASTRA','FIGARO','PEPPER','SAPHIR','CHARLY','DIAMANT','BOLERO','MAJA','TORNADO','PERLE','SIRIUS','FANNY','RIO','JADE'];
-function cpuEntry(){const breeds=Object.keys(BREEDS);return{rider:pick(RIDERNAMES),horse:pick(CPUHORSES),breed:pick(breeds),pad:randi(0,PADS.length-1),jacket:randi(0,JACKETS.length-1),helmet:randi(0,HELMETS.length-1)};}
-function genRennen(tier,o={}){const racers=[];const ds=[-10,8,-5];for(let i=0;i<3;i++){const e=cpuEntry();const base=[38,52,66][Math.max(0,tier-1)];
+function cpuEntry(){const breeds=Object.keys(BREEDS).filter(k=>!BREEDS[k].special);return{rider:pick(RIDERNAMES),horse:pick(CPUHORSES),breed:pick(breeds),pad:randi(0,PADS.length-1),jacket:randi(0,JACKETS.length-1),helmet:randi(0,HELMETS.length-1)};}
+function genRennen(tier,o={}){const racers=[];const ds=[-10,8,-5];for(let i=0;i<3;i++){const e=cpuEntry();const base=[38,52,66,76][Math.max(0,tier-1)];
     racers.push({...e,d:ds[i],tempo:clamp(base+randi(-6,8),20,95)/100,aus:clamp(base+randi(-5,10),20,95)/100});}
   return{mode:'rennen',name:o.name||'GALOPPRENNEN',theme:o.theme||'turnier',len:2000+tier*400,racers,obs:[],tier};}
 
@@ -872,12 +909,12 @@ function tournamentRank(res){const t=RD.opts.tournament,tier=t.tier;
     if(res.mode==='spring')list.push({me:1,label:'DU & '+RD.horse.name,val:res.faults+' F / '+fmtTime(res.time),key:res.faults*1000+res.time});
     else list.push({me:1,label:'DU & '+RD.horse.name,val:res.pct.toFixed(1).replace('.',',')+' %',key:-res.pct});}
   list.sort((a,b)=>a.key-b.key);res.rank=list;res.place=list.findIndex(e=>e.me)+1;
-  const prize=[[60,40,25],[160,100,60],[420,260,150]][tier-1];res.coins=(res.place<=3?prize[res.place-1]:0)+5*tier;res.stars=res.place===1?3:res.place<=3?2:1;}
+  const prize=t.prize||TPRIZE[tier-1];res.coins=(res.place<=3?prize[res.place-1]:0)+5*tier;res.stars=res.place===1?3:res.place<=3?2:1;}
 function makeCpuField(tier,mode,def){const n=5,cpu=[];const c=course(def);
   for(let i=0;i<n;i++){const e=cpuEntry();
-    if(mode==='spring'){const f=pick((tier===1?[0,4,4,8,0,4,12,0]:[0,0,0,4,4,8,0,4,12]).map(v=>v+(tier===3&&R()<0.3?4:0)));const base=c.finish/(GAITS[3].speed*(0.86+0.3*[0.45,0.6,0.75][tier-1]))+c.obs.length*0.15;const t=base*rand(...[[1.1,1.45],[1.03,1.3],[0.98,1.2]][tier-1])+(f>0?rand(0,2):0);
+    if(mode==='spring'){const f=pick((tier===1?[0,4,4,8,0,4,12,0]:[0,0,0,4,4,8,0,4,12]).map(v=>v+(tier>=3&&R()<0.3?4:0)));const base=c.finish/(GAITS[3].speed*(0.86+0.3*[0.45,0.6,0.75,0.85][tier-1]))+c.obs.length*0.15;const t=base*rand(...[[1.1,1.45],[1.03,1.3],[0.98,1.2],[0.95,1.15]][tier-1])+(f>0?rand(0,2):0);
       cpu.push({...e,val:f+' F / '+fmtTime(t),key:f*1000+t});}
-    else{const p=rand(...[[52,76],[60,82],[68,90]][tier-1]);cpu.push({...e,val:p.toFixed(1).replace('.',',')+' %',key:-p});}}
+    else{const p=rand(...[[52,76],[60,82],[68,90],[74,93]][tier-1]);cpu.push({...e,val:p.toFixed(1).replace('.',',')+' %',key:-p});}}
   return cpu;}
 function fmtTime(t){const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1).replace('.',',');}
 
@@ -893,7 +930,7 @@ function applyResult(res){if(!S)return[];const h=RD.horse,o=RD.opts,mul=o.tourna
   h.care.fell=Math.max(0,h.care.fell-14);h.care.hufe=Math.max(0,h.care.hufe-12);h.care.futter=Math.max(0,h.care.futter-10);h.care.stall=Math.max(0,h.care.stall-4);
   addCoins(res.coins);
   if(o.tournament){task('turnier');const tier=res.tier;
-    if(res.place===1){S.wins[tier]=(S.wins[tier]||0)+1;h.wins=(h.wins||0)+1;S.ribbons.gold++;S.trophies.push({tier,mode:res.mode,horse:h.name,day:dayKey()});}
+    const ev=o.tournament.ev||null;if(res.place===1){if(!ev)S.wins[tier]=(S.wins[tier]||0)+1;h.wins=(h.wins||0)+1;S.ribbons.gold++;S.trophies.push({tier,mode:o.tournament.disc||res.mode,horse:h.name,day:dayKey(),ev});if(S.trophies.length===3)setTimeout(()=>toast('3 POKALE! IM LADEN WARTET JETZT DAS EINHORN!',COL.gold),1500);}
     else if(res.place===2)S.ribbons.silber++;else if(res.place===3)S.ribbons.bronze++;}
   const bk='b_'+o.key;if(o.key&&res.mode==='spring'&&res.faults===0&&(!S.best[bk]||res.time<S.best[bk]))S.best[bk]=res.time;
   save();return ups;}
@@ -919,7 +956,8 @@ function drawRide(){const r=RD,gy=groundY(),cam=Math.round(r.cam+(r.shake>0?Math
   for(const ob of r.c.obs)drawObstacle(ob,'front',cam,gy);
   for(const c of front)drawRacer(c,cam,gy);
   for(const p of r.parts){ctx.globalAlpha=clamp(1-p.t/p.life,0,1)*(p.conf?1:0.8);rect(p.x,p.y,p.s,p.s,p.col);}ctx.globalAlpha=1;
-  if(!THEMES[r.c.theme].indoor&&!THEMES[r.c.theme].sea)drawFrontGrass(cam,gy);
+  const thm=THEMES[r.c.theme];if(!thm.indoor&&!thm.sea&&!thm.snow)drawFrontGrass(cam,gy);
+  if(thm.snow)drawSnow(G.t);
   drawRideHUD();}
 function drawRacer(c,cam,gy){const p=proj(c.x,0,c.d,cam,gy);if(p[0]<-60||p[0]>VW+60)return;pxEll(p[0],p[1],14,2,'rgba(40,25,10,0.25)');
   const fr=horseFrame(c.look,c.v<3?0:Math.max(1,c.gait),c.v<3?G.t*0.6:c.ph);ctx.drawImage(fr,Math.round(p[0])-HOX,Math.round(p[1])-HOY);}
@@ -1001,7 +1039,7 @@ const RIBC=['#f4c542','#c8ccd8','#d08a4a'];
 function drawRibbon(x,y,place,s=1){const c=RIBC[place-1]||'#5aa0e0';x=Math.round(x);y=Math.round(y);
   pxPoly([[x-3*s,y],[x-6*s,y+12*s],[x-3*s,y+10*s],[x-1*s,y+13*s],[x,y]],shade(c,-0.2));pxPoly([[x+3*s,y],[x+6*s,y+12*s],[x+3*s,y+10*s],[x+1*s,y+13*s],[x,y]],shade(c,-0.1));
   pxDisc(x,y,6*s,COL.ink);pxDisc(x,y,5*s,c);pxDisc(x,y,3*s,shade(c,0.35));text(String(place),x+1,y-3,COL.ink,{al:'c',sh:0});}
-function drawTrophy(x,y,tier,s=1){const c=['#d08a4a','#c8ccd8','#f4c542'][(tier||3)-1];x=Math.round(x);y=Math.round(y);
+function drawTrophy(x,y,tier,s=1,col){const c=col||['#d08a4a','#c8ccd8','#f4c542','#7ae8e0'][(tier||3)-1];x=Math.round(x);y=Math.round(y);
   rect(x-6,y+6,12,4,COL.ink);rect(x-5,y+7,10,2,'#5a3a22');rect(x-1,y+1,3,6,COL.ink);rect(x,y+1,1,6,c);
   pxPoly([[x-7,y-10],[x+8,y-10],[x+5,y-1],[x+1,y+2],[x-4,y-1]],COL.ink);pxPoly([[x-6,y-9],[x+7,y-9],[x+4,y-2],[x+1,y+1],[x-3,y-2]],c);rect(x-4,y-8,2,5,shade(c,0.45));
   pxLine(x-7,y-8,x-9,y-5,c);pxLine(x-9,y-5,x-5,y-3,c);pxLine(x+8,y-8,x+10,y-5,c);pxLine(x+10,y-5,x+6,y-3,c);}
@@ -1246,11 +1284,11 @@ SCREENS.tack={update(){},draw(){const h=stallHorse();drawStallBG({sx:0,sw:VW,sy:
 
 // ================= LADEN =================
 const SHOPTABS=['PFERDE','FUTTER','AUSRÜSTUNG','REITER','HOF'];let shopTab=0,shopPage=0;
-const PRICES={haflinger:450,pony:400,araber:950,friese:1200,rappe:1000,schimmel:1300};
-const BOXP=[0,0,0,500,800,1200,1600,2200,3000];
+const PRICES={shetty:350,pony:400,haflinger:450,fjord:650,islaender:700,shire:900,araber:950,rappe:1000,appaloosa:1100,friese:1200,schimmel:1300,quarter:1300,lipizzaner:1400,trakehner:1600,einhorn:5000};
+const BOXP=[0,0,0,500,800,1200,1600,2200,3000,3800,4600,5500];
 function shopItems(){const it=[];
   if(shopTab===0){for(const b in PRICES){it.push({id:'h_'+b,name:BREEDS[b].name,price:PRICES[b],horse:b,desc:BREEDS[b].desc,
-      can:()=>S.horses.length<S.boxes,why:'KEINE FREIE BOX! BAUE DEN STALL AUS.',buy:()=>{askName('WIE SOLL DEIN '+BREEDS[b].name+' HEISSEN?',pick(NAMES),v=>{const h=makeHorse(b,v);h.showBlanket=true;S.horses.push(h);save();toast(v+' WOHNT JETZT BEI DIR!',COL.gold);neigh();});}});}}
+      can:()=>S.horses.length<S.boxes&&(b!=='einhorn'||S.trophies.length>=3),why:b==='einhorn'&&S.trophies.length<3?'FÜR DAS EINHORN BRAUCHST DU 3 POKALE!':'KEINE FREIE BOX! BAUE DEN STALL AUS.',buy:()=>{askName('WIE SOLL DEIN '+BREEDS[b].name+' HEISSEN?',pick(NAMES),v=>{const h=makeHorse(b,v);h.showBlanket=true;S.horses.push(h);save();toast(v+' WOHNT JETZT BEI DIR!',COL.gold);neigh();});}});}}
   if(shopTab===1){for(const k in FEED){const f=FEED[k];it.push({id:'f_'+k,name:f.pack+'X '+f.name,price:f.price,feed:k,desc:f.desc+' (DU HAST '+(S.inv[k]||0)+')',buy:()=>{S.inv[k]=(S.inv[k]||0)+f.pack;}});}}
   if(shopTab===2){for(const k in SADDLES){if(k==='standard')continue;const s=SADDLES[k];it.push({id:'s_'+k,name:s.name,price:s.price,saddle:k,desc:s.desc,owned:S.own.saddles.includes(k),buy:()=>{S.own.saddles.push(k);activeHorse().saddle=k;}});}
     PADS.forEach((c,i)=>it.push({id:'p_'+i,name:'SCHABRACKE '+PADN[i],price:40,pad:i,desc:'FÜR DEN SATTEL',owned:S.own.pads.includes(i),buy:()=>{S.own.pads.push(i);activeHorse().pad=i;}}));
@@ -1282,7 +1320,7 @@ SCREENS.laden={update(){setMusic('hof');},draw(){rect(0,0,VW,VH,'#5a3a24');for(l
   if(!G.focus)G.focus='tab0';}};
 
 // ================= AUSWAHL-KARTEN (Reithalle, Ausritt, Turniere) =================
-function cardList(cards,y0){const L=land(),n=cards.length;const cols=L?Math.min(3,n):1;const cw=Math.floor((Math.min(VW,480)-8-(cols-1)*4)/cols);const rowsN=Math.ceil(n/cols);const ch=Math.max(44,Math.min(L?130:96,Math.floor((VH-y0-6-(rowsN-1)*4)/rowsN)));
+function cardList(cards,y0,maxc=3){const L=land(),n=cards.length;const cols=L?Math.min(maxc,n):1;const cw=Math.floor((Math.min(VW,480)-8-(cols-1)*4)/cols);const rowsN=Math.ceil(n/cols);const ch=Math.max(44,Math.min(L?130:96,Math.floor((VH-y0-6-(rowsN-1)*4)/rowsN)));
   const x0=Math.round(VW/2-(cw*cols+(cols-1)*4)/2);
   cards.forEach((c,i)=>{const x=x0+(i%cols)*(cw+4),y=y0+Math.floor(i/cols)*(ch+4);paper(x,y,cw,ch);if(c.locked){ctx.globalAlpha=0.55;}
     c.icon&&c.icon(x+18,y+20);text(c.title,x+36,y+6,'#3a2a1a',{sh:0});const lines=wrap(c.desc,cw-44);lines.slice(0,Math.max(1,Math.floor((ch-38)/9))).forEach((l,k)=>text(l,x+36,y+16+k*9,'#7a6048',{sh:0}));
@@ -1310,18 +1348,41 @@ SCREENS.ausritt={update(){setMusic('hof');},draw(){drawWorldBack('wald',G.t*8,G.
     {id:'ar_w',title:'WALD',desc:'SPRING ÜBER BAUMSTÄMME UND BÄCHE UND SAMMLE HUFEISEN. KEINE FEHLERPUNKTE!',icon:(x,y)=>hubIcon('ausritt',x,y),buttons:[['LOSREITEN',()=>launch(genGelaende('wald'),{back:'ausritt'})]]},
     {id:'ar_s',title:'STRAND',desc:'GALOPPIERE AM MEER ENTLANG, SPRING ÜBER TREIBHOLZ UND SANDBURGEN.',icon:(x,y)=>{pxDisc(x,y,6,'#3a86c8');rect(x-6,y,13,6,'#e6d29a');},locked:S.anh?null:'DU BRAUCHST EINEN PFERDEANHÄNGER (IM LADEN).',buttons:[['LOSREITEN',()=>launch(genGelaende('strand'),{back:'ausritt'})]]},
   ],36);if(!G.focus)G.focus='ar_w_0';}};
-const TIERS=[{n:'KLEINES TURNIER',k:'KLASSE E',fee:10,req:null},{n:'MITTLERES TURNIER',k:'KLASSE L',fee:30,req:1},{n:'GROSSES TURNIER',k:'KLASSE S',fee:80,req:2}];
-function enterTournament(tier,mode){const T=TIERS[tier-1];if(S.coins<T.fee){toast('STARTGEBÜHR: '+T.fee+' MÜNZEN. DU HAST ZU WENIG!',COL.red);sfx('deny');return;}if(!ridingCheck())return;
-  S.coins-=T.fee;save();const name=T.n+' - '+{spring:'SPRINGEN',dressur:'DRESSUR',rennen:'RENNEN'}[mode];
-  const def=mode==='spring'?genSpring(tier,{name}):mode==='dressur'?genDressur(tier,{name}):genRennen(tier,{name});
-  const t={tier,mode,cpu:mode==='rennen'?null:makeCpuField(tier,mode,def)};fadeTo(()=>startRide(def,activeHorse(),{def,tournament:t,back:'turnier'}));}
-SCREENS.turnier={update(){setMusic('hof');},draw(){drawWorldBack('turnier',G.t*5,G.t);topBar('TURNIERE','hof');
-  text('STARTE MIT '+activeHorse().name,VW/2,23,'#fff8ea',{al:'c',sh:2});
-  cardList(TIERS.map((T,i)=>{const tier=i+1;const prize=[[60,40,25],[160,100,60],[420,260,150]][i];
+const TIERS=[{n:'KLEINES TURNIER',k:'KLASSE E',fee:10,req:null},{n:'MITTLERES TURNIER',k:'KLASSE L',fee:30,req:1},{n:'GROSSES TURNIER',k:'KLASSE S',fee:80,req:2},{n:'MEISTERSCHAFT',k:'KLASSE S***',fee:150,req:3}];
+const TPRIZE=[[60,40,25],[160,100,60],[420,260,150],[800,500,300]];
+const DISC={spring:{n:'SPRINGEN',col:COL.green,d:'ÜBER STANGEN, MAUERN UND WASSER.'},dressur:{n:'DRESSUR',col:'#3a7ad0',d:'RICHTIGE GANGART UND HALTEN AM X.'},
+  rennen:{n:'RENNEN',col:'#c8603a',d:'GALOPP GEGEN DREI GEGNER.'},gelaende:{n:'GELÄNDERITT',col:'#5a8a3a',d:'BAUMSTÄMME, BÜSCHE UND BÄCHE.'}};
+const SPECIALS=[
+  {id:'ponycup',n:'PONY-CUP',desc:'NUR FÜR PONYS: PONY, SHETTY, ISLÄNDER UND FJORDPFERD.',tier:1,mode:'spring',theme:'koppel',fee:20,prize:[150,90,50],col:'#e86aa8',
+    req:()=>PONIES.includes(activeHorse().breed)?null:'NUR MIT EINEM PONY! WÄHLE IM STALL EIN PONY AUS.'},
+  {id:'nacht',n:'FLUTLICHT-SPRINGEN',desc:'SPRINGEN BEI NACHT UNTER DEN STERNEN.',tier:2,mode:'spring',theme:'nacht',fee:40,prize:[260,160,90],col:'#8a6ae0',
+    req:()=>S.wins[1]>0?null:'GEWINNE ERST EIN KLEINES TURNIER!'},
+  {id:'derby',n:'STRAND-DERBY',desc:'DAS GROSSE GALOPPRENNEN AM MEER.',tier:2,mode:'rennen',theme:'strand',fee:40,prize:[260,160,90],col:'#3a96d8',
+    req:()=>S.anh?null:'DU BRAUCHST EINEN PFERDEANHÄNGER (IM LADEN).'},
+  {id:'winter',n:'WINTER-POKAL',desc:'DRESSUR IM SCHNEE. GANZ SCHÖN KALT!',tier:3,mode:'dressur',theme:'schnee',fee:90,prize:[500,300,180],col:'#a8dcf8',
+    req:()=>S.wins[2]>0?null:'GEWINNE ERST EIN MITTLERES TURNIER!'},
+  {id:'gala',n:'ZAUBERWALD-GALA',desc:'DER SCHWERSTE GELÄNDERITT DES JAHRES.',tier:4,mode:'gelaende',theme:'wald',fee:120,prize:[700,420,250],col:'#f08ac8',
+    req:()=>S.wins[3]>0?null:'GEWINNE ERST EIN GROSSES TURNIER!'}];
+function tourDef(tier,mode,name,theme){if(mode==='spring')return genSpring(tier,{name,theme});if(mode==='dressur')return genDressur(tier,{name,theme});if(mode==='rennen')return genRennen(tier,{name,theme});return genXC(tier,{name,theme});}
+function enterTournament(tier,mode,ev){const T=TIERS[tier-1],fee=ev?ev.fee:T.fee;if(ev){const why=ev.req();if(why){toast(why,COL.red);sfx('deny');return;}}
+  if(S.coins<fee){toast('STARTGEBÜHR: '+fee+' MÜNZEN. DU HAST ZU WENIG!',COL.red);sfx('deny');return;}if(!ridingCheck())return;
+  S.coins-=fee;save();G.tourPick=null;const name=ev?ev.n:T.n+' - '+DISC[mode].n;
+  const def=tourDef(tier,mode,name,ev?ev.theme:undefined);const cm=def.mode;
+  const t={tier,mode:cm,disc:mode,ev:ev?ev.id:null,prize:ev?ev.prize:null,cpu:cm==='rennen'?null:makeCpuField(tier,cm,def)};fadeTo(()=>startRide(def,activeHorse(),{def,tournament:t,back:'turnier'}));}
+G.tourTab=0;
+SCREENS.turnier={update(){setMusic('hof');},draw(){drawWorldBack(G.tourTab?'nacht':'turnier',G.t*5,G.t);topBar('TURNIERE','hof');
+  const tw=Math.min(120,Math.floor((VW-12)/2));['KLASSEN','SONDERTURNIERE'].forEach((t,i)=>btn('tt'+i,VW/2-tw-2+i*(tw+4),21,tw,14,tw<100&&i?'SONDER':t,()=>{G.tourTab=i;G.tourPick=null;},{col:G.tourTab===i?'#c8903a':'#6b4529',s:1}));
+  text('STARTE MIT '+activeHorse().name,VW/2,38,'#fff8ea',{al:'c',sh:2});
+  if(G.tourTab===0)cardList(TIERS.map((T,i)=>{const tier=i+1,prize=TPRIZE[i];
     return{id:'tu'+tier,title:T.n,desc:T.k+' · STARTGEBÜHR '+T.fee+' · 1. PLATZ: '+prize[0]+' MÜNZEN + POKAL',icon:(x,y)=>drawTrophy(x,y+2,tier),
-      locked:T.req&&!(S.wins[T.req]>0)?'GEWINNE ERST EIN '+TIERS[T.req-1].n+'!':null,
-      buttons:[['SPRINGEN',()=>enterTournament(tier,'spring')],['DRESSUR',()=>enterTournament(tier,'dressur'),'#3a7ad0'],['RENNEN',()=>enterTournament(tier,'rennen'),'#c8603a']]};}),36);
-  if(!G.focus)G.focus='tu1_0';}};
+      locked:T.req&&!(S.wins[T.req]>0)?'GEWINNE ERST EIN '+TIERS[T.req-1].n+'!':null,buttons:[['ANTRETEN',()=>{G.tourPick={tier};G.focus=null;}]]};}),50,2);
+  else cardList(SPECIALS.map(e=>{const why=e.req();const pony=why&&e.id==='ponycup';return{id:'sp_'+e.id,title:e.n,desc:e.desc+' · '+DISC[e.mode].n+' · GEBÜHR '+e.fee+' · 1. PLATZ: '+e.prize[0],icon:(x,y)=>drawTrophy(x,y+2,e.tier,1,e.col),
+      locked:why&&!pony?why:null,buttons:[[pony?'NUR MIT PONY':'ANTRETEN',()=>enterTournament(e.tier,e.mode,e),pony?'#7a6a5a':COL.green]]};}),50);
+  if(G.tourPick){UI.length=0;ctx.fillStyle='rgba(20,12,8,0.55)';ctx.fillRect(0,0,VW,VH);const T=TIERS[G.tourPick.tier-1];const w=Math.min(260,VW-10),bh=24,h=40+4*(bh+3)+22,x=Math.round(VW/2-w/2),y=Math.round(Math.max(20,VH/2-h/2));
+    paper(x,y,w,h);text(T.n,x+w/2,y+6,'#3a2a1a',{al:'c',sh:0});text('WÄHLE DIE DISZIPLIN',x+w/2,y+16,'#7a6048',{al:'c',sh:0});
+    Object.entries(DISC).forEach(([k,d],i)=>btn('dp_'+k,x+8,y+28+i*(bh+3),w-16,bh,'',()=>enterTournament(G.tourPick.tier,k),{col:d.col,draw:(bx,by,bw)=>{text(d.n,bx+6,by+4,'#fff',{});text(d.d,bx+6,by+13,'#f0e4c8',{sh:0});}}));
+    btn('dp_x',x+8,y+h-20,w-16,15,'ABBRECHEN',()=>{G.tourPick=null;},{col:'#7a5a3a'});if(!G.focus||!G.focus.startsWith('dp_'))G.focus='dp_spring';return;}
+  if(!G.focus)G.focus=G.tourTab?'sp_ponycup_0':'tu1_0';},keys(){if(press('escape')&&G.tourPick){G.tourPick=null;delete KP['escape'];}}};
 
 // ================= AUFGABEN & POKALE =================
 SCREENS.aufgaben={update(){setMusic('hof');},draw(){rect(0,0,VW,VH,'#5a3a24');topBar('AUFGABEN','hof');ensureDaily();
@@ -1336,7 +1397,7 @@ SCREENS.pokale={update(){setMusic('hof');},draw(){rect(0,0,VW,VH,'#4a2e1a');for(
   const w=Math.min(360,VW-8),x=Math.round(VW/2-w/2);
   // Regal
   const shelves=Math.max(2,Math.floor((VH-80)/34));for(let s=0;s<shelves;s++){const y=46+s*34;rect(x,y,w,4,'#8a5a34');rect(x,y+4,w,2,'#2a180c');}
-  const per=Math.floor(w/26);S.trophies.slice(-per*shelves).forEach((t,i)=>{const s=Math.floor(i/per),k=i%per;drawTrophy(x+14+k*26,46+s*34-11,t.tier);});
+  const per=Math.floor(w/26);S.trophies.slice(-per*shelves).forEach((t,i)=>{const s=Math.floor(i/per),k=i%per;const ev=t.ev&&SPECIALS.find(e=>e.id===t.ev);drawTrophy(x+14+k*26,46+s*34-11,t.tier,1,ev?ev.col:null);});
   if(!S.trophies.length)text('NOCH KEINE POKALE – GEWINNE EIN TURNIER!',VW/2,30,'#e8d0a0',{al:'c',sh:1});
   else text('POKALE: '+S.trophies.length,VW/2,24,COL.gold,{al:'c',sh:2});
   const y=VH-34;paper(x,y,w,30);drawRibbon(x+14,y+12,1,0.8);text('X'+S.ribbons.gold,x+24,y+9,'#3a2a1a',{sh:0});drawRibbon(x+60,y+12,2,0.8);text('X'+S.ribbons.silber,x+70,y+9,'#3a2a1a',{sh:0});drawRibbon(x+106,y+12,3,0.8);text('X'+S.ribbons.bronze,x+116,y+9,'#3a2a1a',{sh:0});
@@ -1507,7 +1568,7 @@ addEventListener('visibilitychange',()=>{if(document.hidden)save();});
 addEventListener('pagehide',save);
 resize();
 requestAnimationFrame(frame);
-window.__HS={NET,mpOpen,mpHostStart,G,get RD(){return RD;},get S(){return S;},startRide,COURSES,K,KP,TP,horseFrames,lookOf,BREEDS,HW,HH,genSpring,genDressur,genRennen,genGelaende,activeHorse,save};
+window.__HS={genXC,NET,mpOpen,mpHostStart,G,get RD(){return RD;},get S(){return S;},startRide,COURSES,K,KP,TP,horseFrames,lookOf,BREEDS,HW,HH,genSpring,genDressur,genRennen,genGelaende,activeHorse,save};
 })();
 </script>
 </body>
