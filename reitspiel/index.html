@@ -242,7 +242,7 @@ cv.addEventListener('pointerdown',e=>{initAudio();const p=toV(e);if(e.pointerTyp
   MX=p.x;MY=p.y;PT.set(e.pointerId,{x:p.x,y:p.y,sx:p.x,sy:p.y,id:e.pointerId});try{cv.setPointerCapture(e.pointerId);}catch(_){}
   for(let i=UIprev.length-1;i>=0;i--){const b=UIprev[i];if(inRect(p,b)){if(b.disabled){sfx('deny');return;}if(b.hold)TP[b.id]=true;else if(b.cb){sfx('click');G.focus=null;b.cb();}return;}}
   const sc=SCREENS[G.state];sc&&sc.pointer&&sc.pointer('down',p,e.pointerId);});
-cv.addEventListener('pointermove',e=>{const p=toV(e);MX=p.x;MY=p.y;if(e.pointerType==='mouse')mouseOn=true;const q=PT.get(e.pointerId);if(q){q.x=p.x;q.y=p.y;const sc=SCREENS[G.state];sc&&sc.pointer&&sc.pointer('move',p,e.pointerId);}});
+cv.addEventListener('pointermove',e=>{const p=toV(e);MX=p.x;MY=p.y;if(e.pointerType==='mouse')mouseOn=true;const q=PT.get(e.pointerId);const sc=SCREENS[G.state];if(q){q.x=p.x;q.y=p.y;sc&&sc.pointer&&sc.pointer('move',p,e.pointerId);}else if(e.pointerType==='mouse'&&sc&&sc.pointer)sc.pointer('hover',p,e.pointerId);});
 function ptrEnd(e){const p=toV(e);if(PT.has(e.pointerId)){PT.delete(e.pointerId);const sc=SCREENS[G.state];sc&&sc.pointer&&sc.pointer('up',p,e.pointerId);}}
 cv.addEventListener('pointerup',ptrEnd);cv.addEventListener('pointercancel',ptrEnd);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -266,7 +266,7 @@ function btn(id,x,y,w,h,label,cb,o={}){x=Math.round(x);y=Math.round(y);
   else if(label){const s=o.s||1;const lines=String(label).split('\n');const lh=9*s;const ty=y+Math.round((h-lines.length*lh+2*s)/2)+(down?1:0);
     lines.forEach((l,i)=>text(l,x+w/2,ty+i*lh,b.disabled?'#cfc6bc':(o.tc||COL.white),{al:'c',s,sh:1}));}
   ctx.globalAlpha=1;return b;}
-function navMenu(){const nav=UIprev.filter(b=>b.nav&&b.cb);if(!nav.length)return;
+function navMenu(){if(G.navLock>0)return;const nav=UIprev.filter(b=>b.nav&&b.cb);if(!nav.length)return;
   let cur=nav.find(b=>b.id===G.focus);if(G.focus&&!cur&&!UIprev.some(b=>b.id===G.focus))G.focus=null;
   const dir=press('arrowup','w')?[0,-1]:press('arrowdown','s')?[0,1]:press('arrowleft','a')?[-1,0]:press('arrowright','d')?[1,0]:press('tab')?[1,0.01]:null;
   if(dir){if(!cur){G.focus=nav[0].id;sfx('select');return;}
@@ -1024,6 +1024,7 @@ SCREENS.starter={update(){setMusic('hof');},draw(){drawWorldBack('koppel',G.t*4,
   if(!G.focus)G.focus='st0';}};
 
 // ================= HOF =================
+const HOFTIPS=['TIPP: GEPFLEGTE PFERDE SPRINGEN HÖHER UND LAUFEN SCHNELLER!','TIPP: IM SCHRITT ERHOLT SICH DEIN PFERD.','TIPP: SPRINGE, WENN DAS GELBE ▲ UNTER DEINEM PFERD IST.','TIPP: TRAINING IN DER REITHALLE MACHT DEIN PFERD BESSER.','TIPP: VERTRAUEN HILFT BEI DER DRESSUR UND BEIM SPRINGEN.','TIPP: IM LADEN GIBT ES NEUE PFERDE UND SCHÖNE SACHEN.','TIPP: JEDEN TAG GIBT ES NEUE AUFGABEN MIT MÜNZEN.'];
 const DECO={blumen:{name:'BLUMENBEETE',price:120,desc:'BUNTE BLUMEN AM ZAUN.'},fahnen:{name:'FAHNEN',price:150,desc:'FLATTERN IM WIND.'},huehner:{name:'HÜHNER',price:200,desc:'GACKERN FRÖHLICH.'},
   brunnen:{name:'BRUNNEN',price:300,desc:'PLÄTSCHERT AUF DEM HOF.'},hund:{name:'HOFHUND',price:350,desc:'BEWACHT DEINEN HOF.'},katze:{name:'STALLKATZE',price:250,desc:'SCHNURRT IM STROH.'},
   laterne:{name:'LATERNEN',price:180,desc:'GEMÜTLICHES LICHT.'},kutsche:{name:'KUTSCHE',price:600,desc:'EINE ALTE HOLZKUTSCHE.'}};
@@ -1086,6 +1087,8 @@ SCREENS.hof={update(dt){setMusic('hof');},draw(){drawHofScene();const h=activeHo
   text(h.name,5,5,'#fff8ea',{});drawHearts(measure(h.name)+12,5,hearts(h));
   const cs=String(S.coins),cw=measure(cs)+16;drawCoin(VW-cw-2,9);text(cs,VW-4,6,'#fff0a0',{al:'r'});
   if(careAvg(h)<45&&Math.sin(G.t*3)>-0.3){const s=h.name+' BRAUCHT PFLEGE!';const w=measure(s)+10;panel(VW/2-w/2,22,w,13,'#a04a2a');text(s,VW/2,25,'#fff',{al:'c'});}
+  const tips=HOFTIPS;const ti=Math.floor(G.t/7)%tips.length,ta=clamp(Math.min(G.t%7,7-G.t%7)*2,0,1);
+  if(!(careAvg(h)<45)){const tw=Math.min(VW-12,measure(tips[ti])+12);ctx.globalAlpha=ta*0.92;panel(VW/2-tw/2,22,tw,13,'#3a2818');text(tips[ti].length*6>VW-16?wrap(tips[ti],VW-20)[0]:tips[ti],VW/2,25,'#f6e7c4',{al:'c',sh:0});ctx.globalAlpha=1;}
   hubButtons();
   if(G.hofMenu){UI.length=0;ctx.fillStyle='rgba(20,12,8,0.55)';ctx.fillRect(0,0,VW,VH);const w=160,hh=100,x=VW/2-w/2,y=VH/2-hh/2;paper(x,y,w,hh);text('MENÜ',x+w/2,y+6,'#5a4028',{al:'c',s:2,sh:0});
     btn('m_back',x+12,y+26,w-24,16,'WEITER',()=>{G.hofMenu=false;},{col:COL.green});btn('m_mute',x+12,y+46,w-24,16,AU.muted?'TON: AUS':'TON: AN',()=>setMuted(!AU.muted));
@@ -1113,15 +1116,15 @@ function drawStallBG(l){const {sx,sw,sy,sh}=l;ctx.save();ctx.beginPath();ctx.rec
 function pileCount(h){return Math.max(0,Math.round((100-h.care.stall)/14));}
 function makePiles(l){const h=stallHorse(),n=pileCount(h);ST.piles=[];for(let i=0;i<n;i++)ST.piles.push({x:l.sx+12+hash(i,h.id,31)*(l.sw-30),y:l.hy-4+hash(i,h.id,32)*Math.max(4,l.sy+l.sh-l.hy),gone:0});}
 function makeSpots(l){const h=stallHorse(),n=Math.max(3,Math.round((100-h.care.fell)/7));ST.spots=[];const sz=BREEDS[h.breed].size*l.hs;
-  for(let i=0;i<n;i++){const a=R();let x,y;if(a<0.6){x=rand(-16,14);y=rand(-33,-21);}else if(a<0.8){x=rand(10,17);y=rand(-40,-28);}else{x=rand(-14,12)*1;y=rand(-14,-4);}ST.spots.push({x:l.hx+x*sz,y:l.hy+y*sz,d:1,r:rand(2.5,4)*l.hs});}}
+  for(let i=0;i<n;i++){const a=R();let x,y;if(a<0.6){x=rand(-16,14);y=rand(-33,-21);}else if(a<0.8){x=rand(10,17);y=rand(-40,-28);}else{x=pick([11.5,8.5,-9.5,-12.5])+rand(-0.8,0.8);y=rand(-13,-7);}ST.spots.push({x:l.hx+x*sz,y:l.hy+y*sz,d:1,r:rand(2.5,4)*l.hs});}}
 function drawStallHorse(l){const h=stallHorse();h.showBlanket=ST.mode!=='brush'&&ST.mode!=='hoof';const L=lookOf(h,false);const eating=ST.eat>0;const fr=horseFrame(L,0,eating?Math.floor(G.t*6)%2+1:G.t*0.5);
   pxEll(l.hx,l.hy,14*l.hs*BREEDS[h.breed].size,2*l.hs,'rgba(40,25,10,0.25)');
   if(l.hs===1)ctx.drawImage(fr,l.hx-HOX,l.hy-HOY);else ctx.drawImage(fr,l.hx-HOX*2,l.hy-HOY*2,HW*2,HH*2);
   if(eating){const bxx=l.hx+24*l.hs*BREEDS[h.breed].size,byy=l.hy-2;rect(bxx-7,byy-5,14,5,'#20141a');rect(bxx-6,byy-4,12,4,'#8a8a9a');rect(bxx-5,byy-5,10,2,ST.feedCol||'#e8c860');}}
 function hoofPos(l,i){const h=stallHorse(),sz=BREEDS[h.breed].size*l.hs;const xs=[11.5,8.5,-9.5,-12.5];return[l.hx+xs[i]*sz-(i%2?1:0),l.hy-2];}
-const CARE_DEF=[['futter','FUTTER','FÜTTERN','feed'],['fell','FELL','STRIEGELN','brush'],['hufe','HUFE','AUSKRATZEN','hoof'],['stall','STALL','AUSMISTEN','muck']];
+const CARE_DEF=[['futter','FUTTER','FÜTTERN','feed'],['fell','FELL','STRIEGELN','brush'],['hufe','HUFE','KRATZEN','hoof'],['stall','STALL','AUSMISTEN','muck']];
 function careDone(k,msg){const h=stallHorse();h.care[k]=100;gain(h,'vertrauen',0.5);S.count.care++;task('pflege');if(k==='stall')task('ausmisten');for(let i=0;i<5;i++)ST.hearts.push({x:stallLayout().hx+rand(-10,20),y:stallLayout().hy-50,t:-i*0.1});
-  sfx('perfect');toast(msg,COL.gold);if(R()<0.6)setTimeout(()=>neigh(1.1),400);ST.mode=null;save();}
+  sfx('perfect');toast(msg,COL.gold);if(R()<0.6)setTimeout(()=>neigh(1.1),400);ST.mode=null;G.focus=null;G.navLock=0.6;save();}
 SCREENS.stall={update(dt){setMusic('hof');const l=stallLayout();ST.eat=Math.max(0,ST.eat-dt);
   for(const p of ST.piles)if(p.gone)p.gone+=dt;for(const s of ST.stones)s.t+=dt;ST.stones=ST.stones.filter(s=>s.t<0.8);for(const hh of ST.hearts)hh.t+=dt;ST.hearts=ST.hearts.filter(q=>q.t<1.5);
   if(ST.mode==='brush'){// Tastatur-Bürste
@@ -1130,7 +1133,7 @@ SCREENS.stall={update(dt){setMusic('hof');const l=stallLayout();ST.eat=Math.max(
   if(ST.mode==='hoof'&&press(' ','enter'))hoofTap();
   if(ST.mode==='muck'&&press(' ','enter')){const p=ST.piles.find(p=>!p.gone);if(p)muckPile(p);}
   if(ST.mode&&press('escape'))ST.mode=null;},
-  pointer(type,p){if(ST.mode==='brush'&&(type==='down'||type==='move')){ST.bx=p.x;ST.by=p.y;ST.kb=false;brushAt(p.x,p.y);}
+  pointer(type,p){if(ST.mode==='brush'&&(type==='down'||type==='move'||type==='hover')){ST.bx=p.x;ST.by=p.y;ST.kb=false;brushAt(p.x,p.y);}
     if(ST.mode==='hoof'&&type==='down'){const l=stallLayout();const hp=hoofPos(l,ST.hoof);hoofTap();}
     if(ST.mode==='muck'&&type==='down'){let best=null,bd=1e9;for(const q of ST.piles){if(q.gone)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;best=q;}}if(best&&bd<22)muckPile(best);}},
   draw(){const l=stallLayout(),h=stallHorse();drawStallBG(l);
@@ -1298,7 +1301,7 @@ SCREENS.pokale={update(){setMusic('hof');},draw(){rect(0,0,VW,VH,'#4a2e1a');for(
 
 // ================= MAIN LOOP =================
 let last=performance.now();
-function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;G.t+=dt;
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;G.t+=dt;G.navLock=Math.max(0,(G.navLock||0)-dt);
   const sc=SCREENS[G.state];
   if(!G.typing){if(sc&&sc.keys)sc.keys();
     const inRide=G.state==='ride'&&!(sc.menu&&sc.menu());const inCare=G.state==='stall'&&ST.mode&&ST.mode!=='feed';
