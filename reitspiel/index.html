@@ -979,7 +979,7 @@ function drawResult(){const r=RD.result;if(!r)return;const rank=r.rank;const w=M
   else if(r.mode==='spring')head=r.faults===0?'FEHLERFREI!':'IM ZIEL!';else if(r.mode==='dressur')head=r.pct.toFixed(1).replace('.',',')+' %';else if(r.mode==='rennen')head='PLATZ '+r.place;else head='SCHÖNER AUSRITT!';
   if(r.tournament&&r.place>3)hc='#a0602a';text(head,x+w/2,y+16,hc,{al:'c',s:2,sh:0});
   let yy=y+36;
-  if(r.duel){for(let i=0;i<3;i++)drawStar(x+w/2-24+i*24,y+44,i<r.stars);yy=y+58;r.duel.rows.forEach((e,i)=>{const me=e[0]===activeHorse().name&&!r.duel.coop||(r.duel.coop&&i===2);if(me)rect(x+6,yy-1,w-12,9,'#f6dc90');text((r.duel.coop?'':(i+1)+'. ')+e[0],x+10,yy,'#3a2a1a',{sh:0});text(e[1],x+w-10,yy,'#3a2a1a',{al:'r',sh:0});yy+=10;});yy+=4;}
+  if(r.duel){for(let i=0;i<3;i++)drawStar(x+w/2-24+i*24,y+44,i<r.stars);yy=y+58;r.duel.rows.forEach((e,i)=>{const me=!!e[2];if(me)rect(x+6,yy-1,w-12,9,'#f6dc90');text((r.duel.coop?'':(i+1)+'. ')+e[0],x+10,yy,'#3a2a1a',{sh:0});text(e[1],x+w-10,yy,'#3a2a1a',{al:'r',sh:0});yy+=10;});yy+=4;}
   else if(rank){if(r.place<=3)drawRibbon(x+20,y+20,r.place);if(r.place===1)drawTrophy(x+w-22,y+30,r.tier);
     rank.forEach((e,i)=>{const c=e.me?'#b05a10':'#3a2a1a';if(e.me)rect(x+6,yy-1,w-12,9,'#f6dc90');text((i+1)+'.',x+10,yy,c,{sh:0});text(e.label.slice(0,22),x+24,yy,c,{sh:0});text(e.val,x+w-10,yy,c,{al:'r',sh:0});yy+=10;});yy+=4;}
   else{for(let i=0;i<3;i++)drawStar(x+w/2-24+i*24,y+46,i<r.stars);yy=y+60;}
@@ -1452,11 +1452,11 @@ function drawRemote(cam,gy){const o=RD.remote;if(!o)return;const p=proj(o.x,0,o.
   const nw=measure(o.name)+6;panel(Math.round(p[0])-nw/2,Math.round(p[1])-HOY+HOY-70-Math.round(o.h),nw,11,'#3a6cc7');text(o.name,Math.round(p[0]),Math.round(p[1])-68-Math.round(o.h),'#fff',{al:'c',sh:0});}
 function mpReady(){const r=RD,o=r.remote;if(!o)return true;if(o.fin!=null||o.left)return true;if(!NET.remote)return true;return r.waitT>40;}
 function mpResult(res){const r=RD,o=r.remote,m=r.mp.mode;const me={name:activeHorse().name},ot={name:o?o.name:'MITSPIELER'};let win=null;
-  if(m==='ausritt'){const team=res.shoes+(o?o.sh:0);res.team=team;res.coins=team*2+30;res.duel={coop:1,rows:[[me.name,res.shoes+' HUFEISEN'],[ot.name,(o?o.sh:0)+' HUFEISEN'],['ZUSAMMEN',team+' HUFEISEN']]};res.stars=team>=50?3:team>=25?2:1;return;}
+  if(m==='ausritt'){const team=res.shoes+(o?o.sh:0);res.team=team;res.coins=team*2+30;res.duel={coop:1,rows:[[me.name,res.shoes+' HUFEISEN'],[ot.name,(o?o.sh:0)+' HUFEISEN'],['ZUSAMMEN',team+' HUFEISEN',1]]};res.stars=team>=50?3:team>=25?2:1;return;}
   const oFin=o&&o.fin!=null&&!o.left;
   if(m==='spring'){const a=res.faults*1000+res.time,b=oFin?o.f*1000+o.fin:1e9;win=Math.abs(a-b)<0.05?null:a<b;
-    res.duel={rows:[[me.name,res.faults+' F / '+fmtTime(res.time)],[ot.name,oFin?o.f+' F / '+fmtTime(o.fin):'NICHT IM ZIEL']]};}
-  else{const b=oFin?o.fin:1e9;win=Math.abs(res.time-b)<0.05?null:res.time<b;res.duel={rows:[[me.name,fmtTime(res.time)],[ot.name,oFin?fmtTime(o.fin):'NICHT IM ZIEL']]};}
+    res.duel={rows:[[me.name,res.faults+' F / '+fmtTime(res.time),1],[ot.name,oFin?o.f+' F / '+fmtTime(o.fin):'NICHT IM ZIEL']]};}
+  else{const b=oFin?o.fin:1e9;win=Math.abs(res.time-b)<0.05?null:res.time<b;res.duel={rows:[[me.name,fmtTime(res.time),1],[ot.name,oFin?fmtTime(o.fin):'NICHT IM ZIEL']]};}
   if(win===false)res.duel.rows.reverse();res.duel.win=win;res.coins=win===true?50:win===null?35:25;res.stars=win===true?3:2;}
 SCREENS.mp={update(){setMusic('hof');},draw(){drawWorldBack('koppel',G.t*6,G.t);topBar('ZU ZWEIT SPIELEN','hof');
   const w=Math.min(330,VW-8),x=Math.round(VW/2-w/2);let y=24;
