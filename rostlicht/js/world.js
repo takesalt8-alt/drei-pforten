@@ -222,13 +222,18 @@ export class World {
       } cur++; if (cur > 64000) break;
     } return out;
   }
+  // gerade Strecke von (x,z) bis zur Zelle b ohne Stufe, Kante oder Hindernis
+  freeLine(x, z, b) {
+    const NW = this.NW, tx = b % NW + .5, tz = Math.floor(b / NW) + .5, n = Math.ceil(Math.hypot(tx - x, tz - z) / .25), cl = this.clr, nh = this.nh, bad = (a, c) => !cl[c] || Math.abs(nh[a] - nh[c]) > .4 || this.cutE(a, c); let q = this.node(x, z); if (q < 0) return false;
+    for (let i = 1; i <= n; i++) { const X = Math.floor(x + (tx - x) * i / n), Z = Math.floor(z + (tz - z) * i / n), w = Z * NW + X; if (w === q) continue; const h = Z * NW + q % NW, v = Math.floor(q / NW) * NW + X; if (h !== q && v !== q ? bad(q, h) || bad(q, v) || bad(h, w) || bad(v, w) : bad(q, w)) return false; q = w; } return true;
+  }
   // nächster Wegpunkt bergab im Feld
   descend(fld, x, z, y, res, ahead = 2) {
     let q = this.nearNode(x, z, y, 2); if (q < 0 || fld[q] === 65535) return false; const NW = this.NW;
     for (let s = 0; s < ahead; s++) {
       let b = q, bv = fld[q]; const i = q % NW;
       for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { if (!di && !dj) continue; const ni = i + di; if (ni < 0 || ni >= NW) continue; const w = q + dj * NW + di; if (w < 0 || w >= fld.length || fld[w] >= bv) continue; if (Math.abs(this.nh[w] - this.nh[q]) > .52) continue; if (di && dj && (fld[q + di] === 65535 || fld[q + dj * NW] === 65535)) continue; if (di && dj ? this.cutE(q, q + di) || this.cutE(q, q + dj * NW) || this.cutE(q + di, w) || this.cutE(q + dj * NW, w) : this.cutE(q, w)) continue; bv = fld[w]; b = w; }
-      if (b === q) break; q = b;
+      if (b === q || s && !this.freeLine(x, z, b)) break; q = b;
     } res.x = q % NW + 0.5; res.z = Math.floor(q / NW) + 0.5; res.d = fld[q]; return true;
   }
   pathTo(x, z, y, tx, tz, ty) { const f = this.field(tx, tz, ty, 60000, this._pf ||= new Uint16Array(this.W * this.D * 4)); const o = [], r = { x: 0, z: 0 }; let px = x, pz = z, py = y; for (let i = 0; i < 400; i++) { if (!this.descend(f, px, pz, py, r, 1)) break; if (r.x === px && r.z === pz) break; o.push([r.x, r.z]); px = r.x; pz = r.z; py = this.nh[this.node(px, pz)]; if (r.d === 0) break; } return o; }

@@ -85,7 +85,7 @@
   var bar=document.querySelector('#load .lb i'),txt=document.querySelector('#load p'),got=0,tot=0,sizes={},failed=false;
   window.__load=function(p,t){bar.style.transform='scaleX('+Math.max(0,Math.min(1,p))+')';if(t)txt.textContent=t};
   function fail(m){if(failed)return;failed=true;txt.innerHTML='';txt.textContent=m;var b=document.createElement('button');b.textContent='Neu laden';b.onclick=function(){location.reload()};document.getElementById('load').appendChild(b)}
-  window.__fail=fail;var EST=1300000;
+  window.__fail=fail;var EST=1120000;
   Promise.all(L.map(function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u);if(!r.body||!r.body.getReader)return r.arrayBuffer().then(function(b){got+=b.byteLength;__load(.5*got/EST)});var rd=r.body.getReader();return (function n(){return rd.read().then(function(x){if(x.done)return;got+=x.value.length;__load(.5*Math.min(1,got/EST));return n()})})()})})).then(function(){__load(.5,'Station wird hochgefahren …');return import('./js/main.js')}).catch(function(e){console.error(e);fail('Laden fehlgeschlagen. Prüfe deine Verbindung.')});
   var gl=document.createElement('canvas').getContext('webgl2');if(!gl)fail('Dieser Browser unterstützt kein WebGL 2. Bitte aktualisiere ihn.');
 })();

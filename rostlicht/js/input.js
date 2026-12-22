@@ -11,7 +11,7 @@ function down(b, t) {
 }
 function up(b, t) { b.el.classList.remove('on'); if (b.id === 'fire') inp.fire = false; if (b.id === 'use') inp.useHeld = false; if (b.id === 'swap') { clearTimeout(t.hold); if (t.wheel) ctl.wheel?.(null, t); else inp.next = 1; } }
 function start(e) {
-  if (!ctl.active) return; if (e.target.closest?.('[data-ui]')) return; e.preventDefault(); G.touch = true; const W = innerWidth, left = G.set.lefty;
+  if (!ctl.active) return; if (e.target.closest?.('#pause')) { if (e.cancelable) e.preventDefault(); ctl.onpause?.(); return; } if (e.target.closest?.('[data-ui]')) return; if (e.cancelable) e.preventDefault(); G.touch = true; const W = innerWidth, left = G.set.lefty;
   for (const c of e.changedTouches) {
     const x = c.clientX, y = c.clientY; let b = null, bd = 1e9; for (const q of btns) { if (q.el.classList.contains('off')) continue; const d = hyp(x - q.x, y - q.y) / (q.r * 1.22 + 3); if (d < 1 && d < bd) { bd = d; b = q; } }
     const t = { id: c.identifier, x, y, b, kind: 'look', t0: performance.now() }; if (b) { t.kind = 'btn'; touches.set(t.id, t); down(b, t); continue; }

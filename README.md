@@ -17,3 +17,15 @@ Pixel-Rätsel-Plattformer für drei Figuren (Ordner `garagenlicht/`). Laura spri
 # Sternensturm – Weltraum-Shooter
 
 Arcade-Weltraum-Shooter fürs Handy (Ordner `sternensturm/`). Vier Galaxien mit eigenen Bossen, Nova-Bombe, Streifschüsse, 16 Gegnertypen, Upgrades und Schiff-Skins. Online zu zweit spielbar: Unter „Mehrspieler“ erstellt einer einen Raum, der andere tritt mit dem Code bei. Spielen: https://takesalt8-alt.github.io/drei-pforten/sternensturm/
+
+# Rostlicht – 3D-Shooter
+
+Ego-Shooter fürs Handy (Ordner `rostlicht/`). Auf der verlassenen Raumstation Halde 9 sind die Wartungsroboter durchgedreht. Sechs Level in drei Gebieten, fünf Waffen, sechs Gegnertypen, zwei Bosse, eine Werkstatt für Verbesserungen und eine Geschichte über Funk. Nach dem Abspann gibt es einen Endlosmodus mit Wellen und Bestwert. Läuft offline und lässt sich zum Startbildschirm hinzufügen. Spielen: https://takesalt8-alt.github.io/drei-pforten/rostlicht/
+
+**Steuerung am Handy (Querformat):** Linker Daumen läuft, der Joystick erscheint dort, wo du aufsetzt. Rechts wischen zum Umsehen. Knöpfe für Schießen (halten und weiter zielen), Zielen, Nachladen, Ausweichen, Granate und Waffenwechsel (halten öffnet die Auswahl). In den Optionen: Empfindlichkeit, Knopfgröße, Linkshänder-Modus, Y-Achse, Zielhilfe, automatisches Schießen, Kamerawackeln und Grafikstufe.
+
+**Am PC:** WASD, Maus, linke/rechte Maustaste, R nachladen, Leertaste ausweichen, G Granate, 1 bis 5 oder Mausrad für Waffen, E benutzen, Esc Pause.
+
+**Technik:** Kein Build-Schritt, keine fremden Server, rund 1,6 MB. Der Spielstand liegt lokal im Browser. Wer am Spiel etwas ändert, erhöht `VERSION` in `rostlicht/sw.js`, sonst behalten installierte Geräte die alte Fassung.
+
+**Quellen:** [three.js](https://threejs.org/) r170 (MIT-Lizenz, liegt in `rostlicht/vendor/`). Modelle, Level, Texturen, Bilder, Symbole, Zierschrift, Geräusche und Musik sind selbst erzeugt, überwiegend per Code beim Laden.
