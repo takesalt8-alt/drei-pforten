@@ -79,7 +79,7 @@ svg.gr{width:16px;height:16px;flex:none}
 #bossbar i.x{background:#2d2248;box-shadow:none}
 #bossbar span{display:flex;gap:4px}
 body.boss #tip{top:auto;bottom:14px}
-body.boss.tui #tip{max-width:calc(100vw - 480px);font-size:13px;bottom:10px}
+body.boss.tui #tip{max-width:calc(100vw - 470px);font-size:13px;line-height:1.25;padding:3px 10px;bottom:5px}
 @media (max-height:500px){#bossbar{top:54px;padding:4px 10px;font-size:13px}#bossbar i{width:20px;height:8px}}
 @media (max-height:500px){.pc small{display:none}.pc{min-height:40px;padding-right:8px}.pc canvas{width:26px;height:26px}.pc b{font-size:13px}#info .pill{min-height:40px;font-size:13px}#info button{min-height:40px;min-width:40px}#tip{top:56px;font-size:13px;padding:5px 10px}#card{top:22%}}
 @media (max-width:620px){.pc small{display:none}.pc{padding-right:6px}.pc b{font-size:13px}#info .pill{padding:0 8px;font-size:13px}#tip{top:62px;font-size:14px}}
@@ -253,7 +253,7 @@ const LEVELS=[
 '#LGS........Aa.....W.w...#',
 '##########################',
 '##########################']},
-{name:'Der Rauschkönig',sub:'Kaum seid ihr oben, verzerrt sich das Signal – und aus dem Rauschen wächst etwas Großes.',theme:'storm',song:'boss',dark:.3,boss:true,viewRows:17,
+{name:'Der Rauschkönig',sub:'Kaum seid ihr oben, verzerrt sich das Signal – und aus dem Rauschen wächst etwas Großes.',theme:'storm',song:'boss',dark:.3,boss:true,viewRows:18,
  map:[
 '..............................',
 '..............................',
@@ -269,6 +269,7 @@ const LEVELS=[
 '#............................#',
 '#............................#',
 '#..LGS...w..........E........#',
+'##############################',
 '##############################',
 '##############################']}
 ];
@@ -795,14 +796,21 @@ function action(){
   const a=active;
   if(a===gb){
     if(gb.busy>0||gb.dead)return;
-    const m=machines.find(m=>!m.fixed&&ovr(gb,m.x*T-7,m.y*T-4,T+14,T+4));
+    const m=machines.find(m=>!m.fixed&&nearM(gb,m));
     if(m){gb.busy=1.1;gb.rep=m;gb.face=(m.x*T+8>gb.x+gb.w/2)?1:-1;gb.vx=0;}
-    else{sfx('no');}
-  }else if(a===laura){
-    const m=machines.find(m=>!m.fixed&&ovr(laura,m.x*T-7,m.y*T-4,T+14,T+4));
-    if(m)say('Das kann nur Garageboy reparieren.');else sfx('no');
-  }else sfx('no');
+    else{
+      sfx('no');
+      const br=machines.filter(m=>!m.fixed);
+      if(!br.length){if(LV.boss)say('Der Generator läuft schon. Jetzt ist Spirit dran!');}
+      else if(LV.boss&&Math.abs(gb.x+gb.w/2-(exitP.x*T+8))<28)say('Das ist der Sender – den braucht ihr erst am Ende. Der Generator mit dem roten Licht steht links davon.');
+      else say(`Stell dich direkt neben ${LV.boss?'den Generator':'die kaputte Maschine'} (rotes Blinklicht) und drück dann E.`);
+    }
+  }else{
+    sfx('no');
+    if(machines.some(m=>!m.fixed))say(`Reparieren kann nur Garageboy – wechsle zu ihm mit Taste 2${isTouch?' oder ⇄':''}.`);
+  }
 }
+function nearM(b,m){return ovr(b,m.x*T-10,m.y*T-6,T+20,T+6);}
 function finishRepair(b){
   const m=b.rep;if(!m||m.fixed)return;
   m.fixed=true;b.rep=null;const L=m.l.toUpperCase();bridgeOn[L]=true;sfx('fix');shake=.12;
@@ -813,7 +821,7 @@ function cycle(d){
   const order=[laura,gb,spirit];let i=order.indexOf(active);
   for(let n=0;n<3;n++){i=mod(i+d,3);if(!order[i].dead){select(order[i]);return;}}
 }
-function select(c){if(!c||c.dead||c===active)return;active=c;sfx('sw');refreshParty();poof(c.x+c.w/2,c.y-4,c===spirit?'#9ff4ff':c===laura?'#36b9a8':'#d6453b');}
+function select(c){if(!c||c.dead||c===active)return;active=c;if(msgT>0&&/wechsle/.test(msgTxt))msgT=0;sfx('sw');refreshParty();poof(c.x+c.w/2,c.y-4,c===spirit?'#9ff4ff':c===laura?'#36b9a8':'#d6453b');}
 function say(t){msgTxt=t;msgT=3.2;}
 
 // ---------------------------------------------------------------
@@ -1151,6 +1159,20 @@ function drawObjects(){
     else{g.fillStyle='#343a48';g.fillRect(px+5,py+4,6,9);g.fillStyle='#4a5266';g.fillRect(px+6,py+5,1,4);
       if(Math.sin(time*2.5+L.x)>.4){g.fillStyle='rgba(143,243,255,.5)';g.fillRect(px+7,py+9,2,2);}}
   }
+  // Stromkabel (Bosslevel)
+  if(LV.boss)for(const m of machines){
+    const on=m.fixed,fy=m.y*T+14;
+    for(const L of lanterns){
+      const wx=L.x<m.x?T+2:(W-1)*T-3,ly=(L.y+1)*T+16;
+      const segs=[[m.x*T+(L.x<m.x?1:15),fy,wx,fy],[wx,ly,wx,fy],[wx,ly,L.x*T+8,ly]];
+      for(const [x1,y1,x2,y2] of segs){
+        const xa=Math.min(x1,x2),ya=Math.min(y1,y2),w=Math.abs(x2-x1)+1,h=Math.abs(y2-y1)+1;
+        g.fillStyle=on?'#2f6f7d':'#2a2436';g.fillRect(xa,ya,w,h);
+        if(on){g.fillStyle='#9ff4ff';const len=w>h?w:h;for(let k=mod(time*40,10)|0;k<len;k+=10){if(w>h)g.fillRect(xa+k,ya,2,1);else g.fillRect(xa,ya+k,1,2);}}
+      }
+      g.fillStyle=on?'#2f6f7d':'#2a2436';g.fillRect(L.x*T+7,(L.y+1)*T-1,2,ly-((L.y+1)*T)+1);
+    }
+  }
   // Maschinen
   for(const m of machines){
     const px=m.x*T,py=m.y*T;
@@ -1165,6 +1187,7 @@ function drawObjects(){
       g.fillStyle='#8a8f99';g.fillRect(px+10,py+1,5,2);g.fillRect(px+14,py,1,2);
     }
     g.fillStyle='#e2b84a';g.fillRect(px+10,py+11,4,1);g.fillRect(px+10,py+13,4,1);
+    if(LV.boss){g.fillStyle=m.fixed?'#ffe27a':'#8a7a3a';g.fillRect(px+5,py+4,2,1);g.fillRect(px+4,py+5,2,1);g.fillRect(px+4,py+6,4,1);g.fillRect(px+6,py+7,2,1);g.fillRect(px+5,py+8,2,1);}
   }
   // Zahnräder
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(grid[y][x]==='g'){
@@ -1259,7 +1282,11 @@ function drawSpirit(s){
 const EKEY=['#####','#....','####.','#....','#####'];
 function drawPrompts(){
   if(state!=='play'||win)return;
-  if(active===gb&&!gb.busy)for(const m of machines)if(!m.fixed&&ovr(gb,m.x*T-7,m.y*T-4,T+14,T+4)){
+  if(boss&&boss.state!=='dead'&&boss.state!=='intro'&&!(active===gb&&gb.busy>0))for(const m of machines)if(!m.fixed&&!(active===gb&&nearM(gb,m))){
+    const px=m.x*T+8,py=m.y*T-14+Math.round(Math.sin(time*5)*2);
+    g.fillStyle='#e0574c';for(let k=0;k<4;k++)g.fillRect(px-3+k,py+k,7-k*2,1);g.fillRect(px-1,py-5,3,5);
+  }
+  if(active===gb&&!gb.busy)for(const m of machines)if(!m.fixed&&nearM(gb,m)){
     const px=m.x*T+3,py=m.y*T-12+Math.round(Math.sin(time*6));
     g.fillStyle='#1a1424';g.fillRect(px-1,py-1,11,11);g.fillStyle='#f6efe0';g.fillRect(px,py,9,9);g.fillStyle='#1a1424';
     EKEY.forEach((r,yy)=>{for(let xx=0;xx<5;xx++)if(r[xx]==='#')g.fillRect(px+2+xx,py+2+yy,1,1);});
@@ -1526,7 +1553,7 @@ function bossTip(){
   if(B.state==='dead')return 'Der Sender ist frei! Alle drei zum Sender.';
   if(B.state==='stun')return 'Er ist betäubt! Laura: auf den Kopf springen!';
   if(B.state==='hurt'||B.state==='rise')return 'Gleich geht es weiter – macht euch bereit!';
-  if(!machines.every(m=>m.fixed))return 'Garageboy: Generator reparieren (E). Weicht den Blitzen aus – unter den Brettern seid ihr sicher.';
+  if(!machines.every(m=>m.fixed))return active===gb?'Garageboy: zum Generator unter dem roten Pfeil laufen und E drücken. Unter den Brettern seid ihr vor Blitzen sicher.':`Zuerst muss Garageboy den Generator reparieren – wechsle zu ihm (${isTouch?'⇄':'Taste 2'}).`;
   return `Strom ist da! Spirit: beide Laternen anzünden (${lanterns.filter(l=>l.lit).length}/${lanterns.length}).`;
 }
 let bossBarKey='';
@@ -1694,7 +1721,7 @@ function boot(d){
   addEventListener('hashchange',()=>{if(location.hash==='#boss')toBoss();});
   requestAnimationFrame(t=>{last=t;frame(t);});
 }
-window.GL={get state(){return state;},get lvl(){return lvl;},get laura(){return laura;},get gb(){return gb;},get spirit(){return spirit;},get crates(){return crates;},get doors(){return doorSt;},get win(){return win;},startLevel,select:i=>select([laura,gb,spirit][i]),key:(k,v)=>{KH[k]=v;if(v)P[k]=true;},step:n=>{for(let i=0;i<n;i++){PF=P;P={};step(DT);}},cell,get gearsGot(){return gearsGot;},get bridgeOn(){return bridgeOn;},freeze:v=>{frozen=v;},get active(){return active;},get boss(){return boss;},god:v=>{god=v;}};
+window.GL={get state(){return state;},get lvl(){return lvl;},get laura(){return laura;},get gb(){return gb;},get spirit(){return spirit;},get crates(){return crates;},get doors(){return doorSt;},get win(){return win;},startLevel,select:i=>select([laura,gb,spirit][i]),key:(k,v)=>{KH[k]=v;if(v)P[k]=true;},step:n=>{for(let i=0;i<n;i++){PF=P;P={};step(DT);}},cell,get gearsGot(){return gearsGot;},get bridgeOn(){return bridgeOn;},freeze:v=>{frozen=v;},get active(){return active;},get boss(){return boss;},get machines(){return machines;},god:v=>{god=v;}};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>
