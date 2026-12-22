@@ -1,0 +1,22 @@
+import { collide, floorAt, zoneAt, ZONES } from './map.js';
+import { inp } from './input.js';
+import { save } from './save.js';
+import { clamp, damp } from './util.js';
+import * as A from './audio.js';
+export class Player {
+  constructor() { this.reset(107.3, 26.6, 0); }
+  reset(x, z, yaw) { Object.assign(this, { x, z, y: floorAt(x, z), yaw, pitch: 0, vy: 0, vx: 0, vz: 0, eye: 1.66, ey: floorAt(x, z) + 1.66, crouch: false, hidden: null, lamp: false, battery: 1, stam: 1, tired: false, bob: 0, stepT: 0, climb: 0, ledgeT: 0, speed: 0, noise: 0, roll: 0, hasLamp: false }); inp.crouch = false; }
+  update(dt, g) {
+    const s = save.set.sens; this.yaw -= inp.dx * s; this.pitch = clamp(this.pitch - inp.dy * s * (save.set.inv ? -1 : 1), -1.35, 1.35); inp.dx = inp.dy = 0; this.noise = Math.max(0, this.noise - dt * 1.5);
+    if (this.hidden) { const h = this.hidden; let d = (this.yaw - h.yaw) % 6.28319; if (d > Math.PI) d -= 6.28319; if (d < -Math.PI) d += 6.28319; const L = h.type === 'bed' ? .75 : .5; this.yaw = h.yaw + clamp(d, -L, L); this.pitch = clamp(this.pitch, -.3, .3); this.x = damp(this.x, h.x, 9, dt); this.z = damp(this.z, h.z, 9, dt); this.ey = damp(this.ey, h.y, 9, dt); this.stam = Math.min(1, this.stam + dt / 7); this.speed = 0; return; }
+    if (this.climb > 0) { this.climb -= dt; this.y = damp(this.y, this.climbY + .02, 7, dt); this.x += this.cdx * dt * 1.3; this.z += this.cdz * dt * 1.3; this.ey = this.y + this.eye; if (this.climb <= 0) { this.y = Math.max(this.y, floorAt(this.x, this.z)); g.noise(this.x, this.z, 5); A.step(ZONES[zoneAt(this.x, this.z)]?.step, 1); } return; }
+    this.crouch = inp.crouch; const mv = Math.hypot(inp.mx, inp.my); if (inp.run && this.crouch && mv > .5) { inp.crouch = this.crouch = false; } const run = inp.run && mv > .5 && !this.tired && !this.crouch;
+    if (run) { this.stam -= dt / (g.final ? 18 : 6.5); if (this.stam <= 0) { this.stam = 0; this.tired = true; A.ui('gasp'); } } else { this.stam = Math.min(1, this.stam + dt / (mv > .1 ? 11 : 7)); if (this.tired) { this.gaspT = (this.gaspT || 0) - dt; if (this.gaspT <= 0) { this.gaspT = 1.1; this.gi = !this.gi; A.ui(this.gi ? 'exh' : 'gasp'); g.noise(this.x, this.z, 5); } if (this.stam > .38) this.tired = false; } }
+    const sp = (this.crouch ? 1.2 : run ? 4.35 : 2.4) * (this.tired ? .85 : 1), c = Math.cos(this.yaw), n = Math.sin(this.yaw), tx = (inp.mx * c - inp.my * n) * sp, tz = (-inp.mx * n - inp.my * c) * sp; this.vx = damp(this.vx, tx, 11, dt); this.vz = damp(this.vz, tz, 11, dt);
+    const nx = this.x + this.vx * dt, nz = this.z + this.vz * dt, r = collide(nx, nz, this.y, .3), ox = this.x, oz = this.z; this.x = r.x; this.z = r.z; this.speed = Math.hypot(this.x - ox, this.z - oz) / Math.max(dt, .001); this.running = run && this.speed > 2.8;
+    if (r.ledge && mv > .5 && !this.crouch) { this.ledgeT += dt; if (this.ledgeT > .22) { this.ledgeT = 0; this.climb = .62; this.climbY = r.ledge; const l = Math.hypot(tx, tz) || 1; this.cdx = tx / l; this.cdz = tz / l; A.step('stone', .6); return; } } else this.ledgeT = 0;
+    const f = floorAt(this.x, this.z); if (this.y > f + .02) { const drop = this.y - f; if (drop < .34) { this.y = damp(this.y, f, 16, dt); this.vy = 0; } else { this.vy -= 12 * dt; this.y += this.vy * dt; if (this.y <= f) { this.y = f; this.dip = .16; this.vy = 0; const st = ZONES[zoneAt(this.x, this.z)]?.step; A.step(st, 1.6); g.noise(this.x, this.z, 9); } } } else { this.y = damp(this.y, f, 18, dt); this.vy = 0; }
+    this.eye = damp(this.eye, this.crouch ? .92 : 1.66, 9, dt); this.dip = damp(this.dip || 0, 0, 7, dt); this.bob += this.speed * dt * (run ? 1.75 : 2.1); this.amp = damp(this.amp || 0, clamp(this.speed / 2.4, 0, 1.5) * (this.crouch ? .6 : 1), 8, dt); const k = save.set.shake ? 1 : .15; this.by = -Math.abs(Math.sin(this.bob)) * .042 * this.amp * k; this.bx = Math.cos(this.bob) * .022 * this.amp * k; this.ey = this.y + this.eye + this.by - this.dip; this.roll = damp(this.roll, -inp.mx * .012 * k, 6, dt);
+    this.stepT += this.speed * dt; const sl = run ? 1.45 : this.crouch ? .75 : .95; if (this.stepT > sl) { this.stepT = 0; const z = ZONES[zoneAt(this.x, this.z)], st = z?.step || 'stone', m = { gravel: 1.45, wet: 1.35, metal: 1.2 }[st] || 1; A.step(st, this.crouch ? .28 : run ? 1.25 : .62); const R = (this.crouch ? 1.2 : run ? 13 : 4.8) * m; this.noise = clamp(R / 16, this.noise, 1); g.noise(this.x, this.z, R); }
+  }
+}

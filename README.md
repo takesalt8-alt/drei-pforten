@@ -40,3 +40,15 @@ Ego-Shooter fürs Handy (Ordner `rostlicht/`). Auf der verlassenen Raumstation H
 **Technik:** Kein Build-Schritt, keine fremden Server, rund 1,6 MB. Der Spielstand liegt lokal im Browser. Wer am Spiel etwas ändert, erhöht `VERSION` in `rostlicht/sw.js`, sonst behalten installierte Geräte die alte Fassung.
 
 **Quellen:** [three.js](https://threejs.org/) r170 (MIT-Lizenz, liegt in `rostlicht/vendor/`). Modelle, Level, Texturen, Bilder, Symbole, Zierschrift, Geräusche und Musik sind selbst erzeugt, überwiegend per Code beim Laden.
+
+# Letzter Zug – Horror im U-Bahnhof
+
+3D-Horrorspiel in der Ego-Perspektive für Handy und PC (Ordner `letzterzug/`). Du bist Nachtaufsicht im Bahnhof Hallgrund. Der letzte Zug ist weg, der Strom fällt aus, und etwas im nassen Mantel sucht nach dir. Finde fünf Sicherungen, bring sie ins Stellwerk und entkomme. Keine Waffen, nur Taschenlampe, Verstecke und Ruhe. Drei Schwierigkeitsgrade, sieben Dokumente, zwei Enden. Fundorte wechseln mit jeder Schicht. Spielen: https://takesalt8-alt.github.io/drei-pforten/letzterzug/
+
+**Steuerung am Handy:** Linker Daumen läuft, weit nach vorn ziehen rennt. Rechts wischen zum Umsehen. Knöpfe für Benutzen, Schleichen und Lampe.
+
+**Am PC:** WASD, Maus, Umschalt rennen, C schleichen, E benutzen, F Lampe, Esc Pause mit Fluchtplan.
+
+**Technik:** Kein Build-Schritt, keine fremden Server. Karte und Wegfindung in `js/map.js`, Einrichtung in `js/world.js`, Verhalten des Gegners in `js/monster.js`, Ablauf in `js/main.js`. Der Spielstand liegt lokal im Browser.
+
+**Quellen:** [three.js](https://threejs.org/) r170 (MIT, `letzterzug/vendor/`). Schriften: Overpass und Reenie Beanie (SIL Open Font License), Special Elite (Apache License 2.0). Modelle, Texturen, Schilder, Geräusche und Musik entstehen per Code.
