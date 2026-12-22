@@ -1684,10 +1684,14 @@ addEventListener('resize',resize);
 
 // Neuladen übersteht der Spielstand (Level und Bildschirm)
 window.claude?.hot?.snapshot?.(()=>({lvl,state}));
+// Direkt zum Endboss: Seite mit #boss öffnen
+function toBoss(){const i=LEVELS.findIndex(L=>L.boss);save.seenStory=true;save.unlocked=Math.max(save.unlocked,i);store();startLevel(i);}
 function boot(d){
   resize();drawPortraits();
-  if(d&&typeof d.lvl==='number'&&d.state==='play'&&d.lvl<LEVELS.length)startLevel(d.lvl);
+  if(location.hash==='#boss')toBoss();
+  else if(d&&typeof d.lvl==='number'&&d.state==='play'&&d.lvl<LEVELS.length)startLevel(d.lvl);
   else title();
+  addEventListener('hashchange',()=>{if(location.hash==='#boss')toBoss();});
   requestAnimationFrame(t=>{last=t;frame(t);});
 }
 window.GL={get state(){return state;},get lvl(){return lvl;},get laura(){return laura;},get gb(){return gb;},get spirit(){return spirit;},get crates(){return crates;},get doors(){return doorSt;},get win(){return win;},startLevel,select:i=>select([laura,gb,spirit][i]),key:(k,v)=>{KH[k]=v;if(v)P[k]=true;},step:n=>{for(let i=0;i<n;i++){PF=P;P={};step(DT);}},cell,get gearsGot(){return gearsGot;},get bridgeOn(){return bridgeOn;},freeze:v=>{frozen=v;},get active(){return active;},get boss(){return boss;},god:v=>{god=v;}};
