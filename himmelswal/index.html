@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Himmelswal</title>
+<meta name="claude:search" content="Himmelswal ist ein Sprung- und Schwimmspiel mit einem Finger: Ein kleiner Wal sammelt gefallene Sterne vom Meeresgrund, springt hoch in den Himmel und setzt sie zurück in ihre Sternbilder. Acht Sternbilder mit eigenen Regeln, ein Endboss, sechs Farbkleider und eine Endlose Nacht. Leuchtende, gemalte Meereslandschaft, ähnlich wie Tiny Wings oder Ecco.">
+<meta name="theme-color" content="#0b2740">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a85a8c'/%3E%3Cpath d='M0 21h32v11H0z' fill='%231b617c'/%3E%3Cpath d='M27 13q-1-7-10-7Q7 6 5 17q-4-1-4 3 3 1 6-1 8 6 16 0 4-3 4-6z' fill='%23e2f5f2'/%3E%3Ccircle cx='22' cy='12' r='1.5' fill='%230b2740'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Caprasimo;src:url(fonts/caprasimo.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
+:root{--cream:#fff4dc;--ink:#14213d;--sun:#ffc36b;color-scheme:dark;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0b2740;color:var(--cream);font:500 17px/1.5 Figtree,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas.full{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1,h2,.d{font-family:Caprasimo,Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance}
+button{font:700 18px/1.2 Figtree,system-ui,sans-serif;color:inherit;background:none;border:0;cursor:pointer;min-height:48px;padding:12px 24px;border-radius:99px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.go{background:var(--cream);color:var(--ink);box-shadow:0 5px 0 #0003;transition:transform .12s}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #0003}
+.sub{background:#0b1a3377;color:var(--cream)}
+.scr{position:fixed;inset:0;padding:calc(20px + var(--st)) calc(20px + var(--sr)) calc(20px + var(--sb)) calc(20px + var(--sl));display:none;flex-direction:column;align-items:center;z-index:5}
+.scr.on{display:flex;animation:in .45s both}
+@keyframes in{from{opacity:0}}
+#title{justify-content:space-between;text-align:center}
+#title h1{font-size:clamp(46px,14vmin,132px);text-shadow:0 4px 0 #0002,0 0 60px #0005;margin-top:3vh}
+#title p{font-size:19px;max-width:26em;text-shadow:0 1px 12px #0008;margin:10px auto 0;text-wrap:balance}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+.col{display:flex;flex-direction:column;gap:12px;align-items:center}
+.shade{background:#0a1430c4}
+#map{padding-left:0;padding-right:0;padding-bottom:0;gap:8px}
+#map header{width:100%;max-width:1100px;display:flex;align-items:center;gap:8px;padding:0 calc(16px + var(--sr)) 0 calc(16px + var(--sl))}
+#map h2{font-size:clamp(26px,6vmin,40px);flex:1}
+.moon{display:inline-block;width:15px;height:15px;border-radius:50%;background:#ffffff26;vertical-align:-2px;margin:0 2px;position:relative;overflow:hidden}
+.moon.on{background:var(--sun)}.moon.on::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:#c98a3e55;right:-4px;top:1px}
+#mcount{white-space:nowrap}
+#grid{flex:1;width:100%;max-width:1100px;overflow-y:auto;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,44%),1fr));gap:6px 4px;padding:4px 12px calc(30px + var(--sb));align-content:start;grid-auto-rows:max-content}
+.sb{border-radius:22px;padding:8px 6px 14px;font-weight:500;text-align:center;display:block}
+.sb:hover{background:#ffffff0f}
+.sb svg{width:100%;height:auto;max-height:180px;display:block}
+.sb b{display:block;font:400 20px/1.15 Caprasimo,Georgia,serif}
+.sb span{display:block;font-size:14px;opacity:.85;margin-bottom:4px}
+.sb[disabled]{opacity:.5;cursor:default;background:none}
+#story,#over,#pause,#skins,#opts,#end{justify-content:center;gap:24px;text-align:center}
+#story h2,#over h2,#pause h2,#skins h2,#opts h2{font-size:clamp(36px,9vmin,68px)}
+#story .t{max-width:27em;font-size:19px;display:grid;gap:12px}
+#story .t p{animation:up .8s both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.goal{font-size:16px;background:#0b1a3388;border-radius:18px;padding:12px 20px;max-width:28em;text-align:left;display:grid;gap:4px}
+#over{justify-content:flex-end;padding-bottom:calc(5vh + var(--sb))}#over h2{font-size:clamp(32px,7.5vmin,58px);text-shadow:0 2px 16px #0006}
+@media(orientation:landscape){#over{left:46%;justify-content:center;padding-bottom:20px}}
+#over .res{display:grid;gap:10px;font-size:18px;text-align:left}
+#over .res{background:#0b1a33b3}#over .res div{display:flex;gap:12px;align-items:center;animation:up .6s both}
+#over .moon{width:28px;height:28px;flex:none}#over .moon::after{width:22px!important;height:22px!important;right:-7px!important;top:2px!important}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:3;display:none}
+#hud.on{display:block}
+#hud button{pointer-events:auto}
+#pbtn{position:absolute;left:calc(10px + var(--sl));top:calc(10px + var(--st));width:48px;height:48px;padding:0;background:#0b1a3355;display:grid;place-items:center}
+#stat{position:absolute;right:calc(16px + var(--sr));top:calc(12px + var(--st));text-align:right;font-size:15px;line-height:1.35;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #0009}
+#stat b{font:400 24px/1.1 Caprasimo,Georgia,serif;display:block}
+#mini{position:absolute;left:50%;top:calc(6px + var(--st));transform:translateX(-50%);width:104px;height:78px;transition:opacity .4s}
+#dash{position:absolute;right:calc(22px + var(--sr));bottom:calc(26px + var(--sb));width:92px;height:92px;padding:0;border-radius:50%;background:#0b1a3344;display:none;touch-action:none}
+#dash svg{width:100%;height:100%;display:block}
+.touch #dash{display:block}
+#hint{position:absolute;left:50%;bottom:calc(30px + var(--sb));transform:translateX(-50%);width:min(560px,calc(100vw - 40px));text-align:center;font-size:18px;font-weight:600;line-height:1.35;text-shadow:0 1px 3px #000c,0 0 18px #000a;opacity:0;transition:opacity .4s;text-wrap:balance}
+#hint.on{opacity:1}
+@media(orientation:portrait){.touch #hint{bottom:calc(136px + var(--sb))}}
+@media(orientation:landscape){.touch #hint{width:min(520px,calc(100vw - 280px))}}
+#skl{display:flex;gap:10px;overflow-x:auto;touch-action:pan-x;max-width:100%;scroll-snap-type:x mandatory;padding:4px}
+#skl button{flex:none;width:172px;scroll-snap-align:center;border-radius:22px;padding:8px 8px 14px;background:#ffffff12;font-size:16px}
+#skl button.sel{background:var(--cream);color:var(--ink)}
+#skl button[disabled]{opacity:.55}
+#skl canvas{width:156px;height:92px;display:block}
+#skl small{display:block;font-weight:500;font-size:14px}
+#opts label{display:flex;justify-content:space-between;align-items:center;gap:40px;min-width:min(320px,80vw);min-height:48px;font-size:18px;cursor:pointer}
+#opts input{appearance:none;width:58px;height:34px;border-radius:99px;background:#ffffff2e;position:relative;transition:.2s;cursor:pointer;margin:0}
+#opts input::after{content:"";position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:var(--cream);transition:.2s}
+#opts input:checked{background:#e08a4a}#opts input:checked::after{left:28px}
+#opts input:focus-visible{outline:3px solid var(--sun)}
+#end{justify-content:flex-end;gap:16px;pointer-events:none}#end button{pointer-events:auto}
+#end p{font:400 clamp(22px,5.4vmin,34px)/1.3 Caprasimo,Georgia,serif;max-width:24em;min-height:2.6em;display:grid;align-content:end;text-shadow:0 2px 14px #000b;text-wrap:balance;transition:opacity .8s}
+#fade{position:fixed;inset:0;background:#070b1c;opacity:0;pointer-events:none;transition:opacity .45s;z-index:4}
+#fade.on{opacity:1}
+@media(max-height:460px){#title h1{margin-top:0;font-size:58px}#title p{font-size:16px;margin-top:4px}.scr{gap:12px!important;padding-top:calc(12px + var(--st));padding-bottom:calc(12px + var(--sb))}#story h2,#over h2,#pause h2,#skins h2,#opts h2{font-size:34px}#story .t{font-size:16px;gap:6px}.goal{padding:8px 16px;font-size:15px}#over .res{gap:4px;font-size:16px}#title .col{flex-direction:row}#mini{width:80px;height:60px}}
+@media(prefers-reduced-motion:reduce){.scr.on,#story .t p,#over .res div{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="bg" class="full"></canvas>
+<canvas id="fg" class="full" aria-label="Spielfeld: ein kleiner Wal zwischen Meer und Sternenhimmel"></canvas>
+<div id="hud">
+  <button id="pbtn" aria-label="Pause"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><rect x="3" y="2" width="5" height="16" rx="2"/><rect x="12" y="2" width="5" height="16" rx="2"/></svg></button>
+  <canvas id="mini" width="208" height="156"></canvas>
+  <div id="stat"><b id="s1"></b><span id="s2"></span></div>
+  <div id="hint" role="status"></div>
+  <button id="dash" aria-label="Flossenschlag"><svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="42" fill="none" stroke="#fff4dc44" stroke-width="4"/><circle id="ring" cx="46" cy="46" r="42" fill="none" stroke="#ffc36b" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100" transform="rotate(-90 46 46)"/><path d="M39 71C41 60 41 53 36 48 25 47 15 40 12 25 25 23 38 27 46 36 54 27 67 23 80 25 77 40 67 47 56 48 51 53 51 60 53 71Z" fill="#fff4dc"/></svg></button>
+</div>
+<div id="fade"></div>
+
+<section id="title" class="scr">
+  <div><h1>Himmelswal</h1><p id="tag">Die Sterne sind ins Meer gefallen. Bring sie zurück.</p></div>
+  <div class="col">
+    <button class="go" id="play">Losschwimmen</button>
+    <div class="row"><button class="sub" id="bmap">Sternkarte</button><button class="sub" id="bend">Endlose Nacht</button><button class="sub" id="bskin">Farbkleid</button><button class="sub" id="bopt">Optionen</button></div>
+  </div>
+</section>
+<section id="map" class="scr shade"><header><h2>Sternkarte</h2><span id="mcount"></span><button class="sub back">Zurück</button></header><div id="grid"></div></section>
+<section id="story" class="scr shade"><h2 id="stt"></h2><div class="t" id="stx"></div><div class="goal" id="stg"></div><div class="row"><button class="sub back">Zurück</button><button class="go" id="start">Eintauchen</button></div></section>
+<section id="over" class="scr"><h2 id="ovt"></h2><div class="res goal" id="ovr"></div><div class="row"><button class="sub" id="ovm">Sternkarte</button><button class="sub" id="ova">Nochmal</button><button class="go" id="ovn">Weiter</button></div></section>
+<section id="pause" class="scr shade"><h2>Pause</h2><div class="col"><button class="go" id="res">Weiterschwimmen</button><button class="sub" id="again">Neu beginnen</button><button class="sub" id="popt">Optionen</button><button class="sub" id="quit">Zum Titel</button></div></section>
+<section id="skins" class="scr shade"><h2>Farbkleid</h2><div id="skl"></div><button class="go back">Fertig</button></section>
+<section id="opts" class="scr shade"><h2>Optionen</h2><div><label>Musik<input type="checkbox" id="om"></label><label>Geräusche<input type="checkbox" id="os"></label><label>Vibration<input type="checkbox" id="ov"></label><label>Ruhiges Bild<input type="checkbox" id="oc"></label></div><button class="go back">Fertig</button></section>
+<section id="end" class="scr"><p id="ent"></p><button class="go" id="enb" style="visibility:hidden">Zum Titel</button></section>
+<script src="levels.js"></script>
+<script src="audio.js"></script>
+<script src="sky.js"></script>
+<script src="whale.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

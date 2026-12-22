@@ -40,3 +40,13 @@ Ego-Shooter fürs Handy (Ordner `rostlicht/`). Auf der verlassenen Raumstation H
 **Technik:** Kein Build-Schritt, keine fremden Server, rund 1,6 MB. Der Spielstand liegt lokal im Browser. Wer am Spiel etwas ändert, erhöht `VERSION` in `rostlicht/sw.js`, sonst behalten installierte Geräte die alte Fassung.
 
 **Quellen:** [three.js](https://threejs.org/) r170 (MIT-Lizenz, liegt in `rostlicht/vendor/`). Modelle, Level, Texturen, Bilder, Symbole, Zierschrift, Geräusche und Musik sind selbst erzeugt, überwiegend per Code beim Laden.
+
+# Himmelswal – Sprungspiel zwischen Meer und Sternen
+
+Ein-Finger-Spiel für Handy und PC (Ordner `himmelswal/`). Die Sterne sind ins Meer gefallen. Ein kleiner Wal sammelt sie am Grund ein, holt in der Tiefe Schwung und springt sie zurück in ihre Sternbilder. Acht Sternbilder mit eigenen Regeln (Laternen, Quallen, Schattenkalmare, Packeis, Nordlicht, Gewitter), ein Endboss, sechs Farbkleider und nach zwei Sternbildern die Endlose Nacht mit Bestwert. Spielen: https://takesalt8-alt.github.io/drei-pforten/himmelswal/
+
+**Steuerung am Handy (hoch oder quer):** Daumen irgendwo auflegen und ziehen, der Wal schwimmt dorthin. Knopf rechts, zweiter Finger oder kurzes Tippen ist der Flossenschlag, auch einmal in der Luft. Jeder gesetzte Stern gibt einen neuen.
+
+**Am PC:** Maus oder Pfeiltasten/WASD lenken, Klick oder Leertaste für den Flossenschlag, Esc Pause. Gamepad geht auch.
+
+**Technik:** Kein Build-Schritt, keine fremden Server, rund 170 KB. Landschaft per Shader (`sky.js`), Figuren per Canvas, Musik und Geräusche per WebAudio erzeugt. Der Spielstand liegt lokal im Browser. Schriften: Caprasimo und Figtree (OFL, Lizenz in `himmelswal/fonts/`).
