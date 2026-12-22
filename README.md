@@ -2,6 +2,17 @@
 
 Pixel-Dungeon-Spiel. Spielen: https://takesalt8-alt.github.io/drei-pforten/
 
+Zehn Helden, sechs Welten, drei Türen pro Raum, solo oder online zu zweit.
+
+- **Speichern:** Solo-Läufe werden beim Betreten jedes Raums gespeichert und lassen sich über „Weiterspielen“ fortsetzen. Der Raum beginnt dann von vorn.
+- **Halle der Seelen:** Jeder beendete Lauf bringt Seelen für acht dauerhafte Verbesserungen.
+- **Verfluchte Pforten:** Türen mit rotem Totenkopf führen in schwerere Räume (sechs Flüche) mit besserer Belohnung.
+- **Bündnisse:** Zwölf Artefakt-Paare geben zusammen einen Bonus. Übersicht im Pausenmenü.
+- **Perfektes Ausweichen:** Wer im letzten Moment durch einen Angriff rollt, landet als Nächstes einen kritischen Treffer und lädt den Skill schneller.
+- **Schwierigkeit:** Normal, Schwer und nach dem ersten Sieg Albtraum.
+
+Spielstand, Seelen und Optionen liegen lokal im Browser.
+
 # Hufschlag – Dein Reiterhof
 
 Pixel-Reitspiel (Ordner `reitspiel/`). Spielen: https://takesalt8-alt.github.io/drei-pforten/reitspiel/
