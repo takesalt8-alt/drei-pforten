@@ -75,13 +75,13 @@ const dock = {
 };
 /* ---------- Biosektor ---------- */
 const bio = {
-  name: 'Biosektor', floorStyle: 1, lamp: 0xdff6c8, lamp2: 0xff5ec8, accent: 0x7dffb0, warn: 0xffd24a, red: 0xff4a5a, plant: 0x4fbf5a,
-  floors: [0x7c8a80, 0x5f7468, 0x9aa694, 0x475850, 0x4a3b28, 0x0a4a40],
+  name: 'Biosektor', floorStyle: 1, lamp: 0xf4efb0, lamp2: 0xff5ec8, accent: 0x7dffb0, warn: 0xffd24a, red: 0xff4a5a, plant: 0x4fbf5a,
+  floors: [0x6c7c70, 0x74806a, 0x8a9684, 0x475850, 0x4a3b28, 0x0a4a40],
   ambS: [.07, .125, .105], ambG: [.045, .06, .045], fog: [.014, .058, .047], fogP: [.024, -.5, .5, .55], liqA: [.01, .16, .13], liqB: [.25, .95, .6],
-  sky: [[.004, .014, .02], [.012, .045, .045], [.05, .14, .1]], planet: [-.5, .6, -.8, .3], planetCol: [.45, .8, .72], exp: 1.12, sat: 1.15,
+  sky: [[.004, .014, .02], [.012, .045, .045], [.05, .14, .1]], planet: [-.5, .6, -.8, .3], planetCol: [.45, .8, .72], exp: .96, sat: 1.2,
   body: 0x5a665e,
   wall(K, G, len, h, r, o) {
-    const w = len / 2, A = 0xa9b5a4, B = 0x8c9c8c, top = Math.min(h - .3, 3); K.type(2).color(0x5c6e64).quad([-w, 0, 0], [w, 0, 0], [w, h, 0], [-w, h, 0]);
+    const w = len / 2, A = 0x8fa68c, B = 0x6f8c78, top = Math.min(h - .3, 3); K.type(2).color(0x5c6e64).quad([-w, 0, 0], [w, 0, 0], [w, h, 0], [-w, h, 0]);
     K.color(0x38473f).quad([-w, 0, .2], [w, 0, .2], [w, .3, .12], [-w, .3, .12]);
     const v = r();
     if (v < .42) { // gewölbtes Paneel

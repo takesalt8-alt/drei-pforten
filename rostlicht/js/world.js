@@ -3,7 +3,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { clamp, rng, lerp } from './util.js';
 import { Kit } from './kit.js';
 import { U, gfx, worldMat, glowMat, LM_SCALE } from './gfx.js';
-import { THEMES } from './themes.js';
+import { THEMES, leaf } from './themes.js';
 import { PROPS } from './props.js';
 
 export const CS = 2;               // Zellgröße in Metern
@@ -190,13 +190,18 @@ export class World {
       const q = j * NW + i, x = i + 0.5, z = j + 0.5, k = (j >> 1) * this.W + (i >> 1); nh[q] = NaN; if (this.solid[k] || this.pit[k]) continue;
       let h = this.hk(k, x, z), ok = true; const l = this.lists[k]; if (l) for (const p of l) { if (!p.on || p.only === 'p') continue; if (p.y1 <= h + STEP) { if (p.y1 > h && this.inside(p, x, z)) h = p.y1; } else if (p.y0 < h + 1.7 && this.inside(p, x, z, 0.34)) { ok = false; break; } } if (ok) nh[q] = h;
     }
+    // gesperrte Kanten: dünne Körper (Geländer, Glas) zwischen zwei Knoten. Bit 1 nach Osten, Bit 2 nach Süden
+    const eb = this.eb ||= new Uint8Array(n); eb.fill(0);
+    for (const p of this.prisms) { if (!p.on || p.only === 'p') continue; const i0 = Math.max(0, Math.floor(p.ax) - 1), i1 = Math.min(NW - 2, Math.floor(p.bx) + 1), j0 = Math.max(0, Math.floor(p.az) - 1), j1 = Math.min(ND - 2, Math.floor(p.bz) + 1); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const q = j * NW + i, h = nh[q]; if (h !== h || p.y1 <= h + STEP || p.y0 >= h + 1.7) continue; if (this.inside(p, i + 1, j + .5, .12) || this.inside(p, i + .8, j + .5, .12) || this.inside(p, i + 1.2, j + .5, .12)) eb[q] |= 1; if (this.inside(p, i + .5, j + 1, .12) || this.inside(p, i + .5, j + .8, .12) || this.inside(p, i + .5, j + 1.2, .12)) eb[q] |= 2; } }
     const clr = this.clr; for (let q = 0; q < n; q++) clr[q] = nh[q] === nh[q] ? 9 : 0;
-    const ok = (a, b) => b >= 0 && b < n && clr[b] && Math.abs(nh[a] - nh[b]) < 0.52;
+    const ok = (a, b) => b >= 0 && b < n && clr[b] && Math.abs(nh[a] - nh[b]) < 0.52 && !this.cutE(a, b);
     for (let j = 0; j < ND; j++) for (let i = 0; i < NW; i++) { const q = j * NW + i; if (clr[q] && (!i || !j || i === NW - 1 || j === ND - 1 || !ok(q, q - 1) || !ok(q, q + 1) || !ok(q, q - NW) || !ok(q, q + NW))) clr[q] = 1; }
     for (let j = 1; j < ND; j++) for (let i = 1; i < NW - 1; i++) { const q = j * NW + i; if (clr[q]) clr[q] = Math.min(clr[q], clr[q - 1] + 1, clr[q - NW] + 1, clr[q - NW - 1] + 1, clr[q - NW + 1] + 1); }
     for (let j = ND - 2; j >= 0; j--) for (let i = NW - 2; i > 0; i--) { const q = j * NW + i; if (clr[q]) clr[q] = Math.min(clr[q], clr[q + 1] + 1, clr[q + NW] + 1, clr[q + NW + 1] + 1, clr[q + NW - 1] + 1); }
     this.navDirty = false; this.navVer = (this.navVer || 0) + 1;
   }
+  // Kante zwischen Nachbarknoten gesperrt? (gerade Nachbarn)
+  cutE(a, b) { const d = b - a, eb = this.eb; return d === 1 ? eb[a] & 1 : d === -1 ? eb[b] & 1 : d === this.NW ? eb[a] & 2 : d === -this.NW ? eb[b] & 2 : 0; }
   node(x, z) { const i = clamp(Math.floor(x), 0, this.NW - 1), j = clamp(Math.floor(z), 0, this.ND - 1); return j * this.NW + i; }
   nearNode(x, z, y, R = 3) {
     let b = -1, bd = 1e9; const ci = Math.floor(x), cj = Math.floor(z);
@@ -210,8 +215,8 @@ export class World {
       const b = B[cur & 15]; while (b.length) {
         const q = b.pop(); left--; if (out[q] !== cur) continue; if (cur >= max) continue;
         for (let e = 0; e < 8; e++) {
-          const w = q + nb[e]; if (w < 0 || w >= clr.length || clr[w] < minClr && cur > 30) continue; if (!clr[w] || Math.abs(nh[w] - nh[q]) > 0.52) continue;
-          if (e > 3) { const a = e === 4 ? -1 : e === 5 ? 1 : e === 6 ? -1 : 1, c = e < 6 ? -NW : NW; if (!clr[q + a] || !clr[q + c] || Math.abs(nh[q + a] - nh[q]) > .52 || Math.abs(nh[q + c] - nh[q]) > .52) continue; }
+          const w = q + nb[e]; if (w < 0 || w >= clr.length || clr[w] < minClr && cur > 30) continue; if (!clr[w] || Math.abs(nh[w] - nh[q]) > 0.52 || e < 4 && this.cutE(q, w)) continue;
+          if (e > 3) { const a = e === 4 ? -1 : e === 5 ? 1 : e === 6 ? -1 : 1, c = e < 6 ? -NW : NW; if (!clr[q + a] || !clr[q + c] || Math.abs(nh[q + a] - nh[q]) > .52 || Math.abs(nh[q + c] - nh[q]) > .52 || this.cutE(q, q + a) || this.cutE(q, q + c) || this.cutE(q + a, w) || this.cutE(q + c, w)) continue; }
           const nd = cur + co[e] - (co[e] > 14 ? 0 : 0) + (clr[w] === 1 ? 1 : 0); if (nd < out[w]) { out[w] = nd; B[nd & 15].push(w); left++; }
         }
       } cur++; if (cur > 64000) break;
@@ -222,7 +227,7 @@ export class World {
     let q = this.nearNode(x, z, y, 2); if (q < 0 || fld[q] === 65535) return false; const NW = this.NW;
     for (let s = 0; s < ahead; s++) {
       let b = q, bv = fld[q]; const i = q % NW;
-      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { if (!di && !dj) continue; const ni = i + di; if (ni < 0 || ni >= NW) continue; const w = q + dj * NW + di; if (w < 0 || w >= fld.length || fld[w] >= bv) continue; if (Math.abs(this.nh[w] - this.nh[q]) > .52) continue; if (di && dj && (fld[q + di] === 65535 || fld[q + dj * NW] === 65535)) continue; bv = fld[w]; b = w; }
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { if (!di && !dj) continue; const ni = i + di; if (ni < 0 || ni >= NW) continue; const w = q + dj * NW + di; if (w < 0 || w >= fld.length || fld[w] >= bv) continue; if (Math.abs(this.nh[w] - this.nh[q]) > .52) continue; if (di && dj && (fld[q + di] === 65535 || fld[q + dj * NW] === 65535)) continue; if (di && dj ? this.cutE(q, q + di) || this.cutE(q, q + dj * NW) || this.cutE(q + di, w) || this.cutE(q + dj * NW, w) : this.cutE(q, w)) continue; bv = fld[w]; b = w; }
       if (b === q) break; q = b;
     } res.x = q % NW + 0.5; res.z = Math.floor(q / NW) + 0.5; res.d = fld[q]; return true;
   }
@@ -277,7 +282,7 @@ export class World {
       if (this.ramp[k] >= 0) { K.push().tr(X, f, Z).ry(ROT[this.ramp[k]]); th.stairs(K, this.fb[k] - f, r); K.pop(); }
       else {
         const t = this.ft[k]; K.color(th.floors[t] ?? th.floors[0]).type(t === 5 ? 5 : t === 3 ? 3 : t === 4 ? 4 : t === 2 ? 0 : 1); const y = f, p = K.jit; K.jit = t === 5 ? 0 : .03;
-        const a = X - 1, b = X + 1, d = Z - 1, e = Z + 1; if (t === 4) { const m = 0.06; const hh = [r() * m, r() * m, r() * m, r() * m]; K.quad([a, y + hh[0], e], [b, y + hh[1], e], [b, y + hh[2], d], [a, y + hh[3], d]); } else K.quad([a, y, e], [b, y, e], [b, y, d], [a, y, d]); K.jit = p; K.type(0);
+        const a = X - 1, b = X + 1, d = Z - 1, e = Z + 1; if (t === 4) { const H4 = (i, j) => (Math.sin(i * 12.9 + j * 78.2) * 43758.5 % 1 + 1) % 1 * .07, hh = [H4(x, z + 1), H4(x + 1, z + 1), H4(x + 1, z), H4(x, z)]; if (r.chance(.62)) { K.type(7); const n = 2 + (r() * 3 | 0), gx = (r() - .5) * 1.4, gz = (r() - .5) * 1.4; for (let q = 0; q < n; q++) leaf(K, X + gx + (r() - .5) * .3, y + .03, Z + gz + (r() - .5) * .3, r, r.pick([0x4f9a3e, 0x6ab04a, 0x3c7f3a, 0x86b84e]), .16 + r() * .2); K.type(4).color(r.pick([0x466f36, 0x4d7a3a, 0x3f6632])); } else K.color(r.pick([0x466f36, 0x4d7a3a, 0x54663a])); K.quad([a, y + hh[0], e], [b, y + hh[1], e], [b, y + hh[2], d], [a, y + hh[3], d]); } else K.quad([a, y, e], [b, y, e], [b, y, d], [a, y, d]); K.jit = p; K.type(0);
       }
       // Decke
       const ct = this.ct[k]; K.push().tr(X, c, Z); if (ct === 1) th.glass(K, x, z, r); else th.ceil(K, x, z, r, ct, c - f); K.pop();

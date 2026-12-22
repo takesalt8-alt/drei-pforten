@@ -68,7 +68,7 @@ async function boot() {
   let rt; const rs = () => { clearTimeout(rt); rt = setTimeout(() => { gfx.resize(); hud.layout(); scrollTo(0, 0); if (matchMedia('(orientation:portrait) and (max-width:900px)').matches) game.pause(); }, 120); }; addEventListener('resize', rs); addEventListener('orientationchange', rs); visualViewport?.addEventListener('resize', rs);
   gfx.onslow = () => { if (G.set.quality !== 'auto') return; const n = gfx.qk === 'high' ? 'mid' : gfx.qk === 'mid' ? 'low' : null; if (n) { gfx.setQuality(n); hud.toast('Grafik angepasst: ' + (n === 'mid' ? 'Mittel' : 'Niedrig')); } }; gfx.onlost = () => game.pause();
   ui.menu(); last = performance.now(); requestAnimationFrame(frame); const l = document.getElementById('load'); l.style.opacity = 0; setTimeout(() => l.remove(), 520);
-  if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost' && !location.search.includes('nosw')) navigator.serviceWorker?.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !location.search.includes('nosw')) navigator.serviceWorker?.register('sw.js').catch(() => {});
 }
 G.game = game; window.ROST = { G, game, gfx, fx, inp, U, THREE, LEVELS, audio, ui, hud, music }; boot().catch(e => { console.error(e); __fail('Start fehlgeschlagen: ' + e.message); });
 void volumes; void light; void damp; void fmtTime; void hyp; void isLocked;
