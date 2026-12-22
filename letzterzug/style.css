@@ -21,6 +21,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #bat::after{content:"";position:absolute;right:-5px;top:3px;width:3px;height:7px;background:#e9e4d2aa}
 #bat i{display:block;height:100%;background:var(--cream);transform-origin:left}
 #bat.low i{background:var(--red)}
+#guide{position:absolute;left:50%;top:calc(10px + var(--st));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;opacity:0;transition:opacity .4s;text-shadow:0 1px 4px #000,0 0 12px #000;font-size:15px;white-space:nowrap}
+#guide.on{opacity:1}
+#hud #guide svg{width:46px;height:46px;fill:var(--line);stroke:#07100d;stroke-width:2;margin:0 0 2px}
+#hud #guide.warn svg{fill:#e0482f}
 #dot{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fff6;transition:.15s}
 #dot.on{width:14px;height:14px;margin:-7px;background:none;border:2px solid var(--cream)}
 #act{position:absolute;left:50%;top:calc(50% + 34px);transform:translateX(-50%);display:flex;gap:9px;align-items:center;opacity:0;transition:opacity .12s;text-shadow:0 1px 4px #000,0 0 12px #000;white-space:nowrap}
@@ -31,7 +35,7 @@ kbd{font:800 14px/1 Overpass;padding:6px 8px 4px;border-radius:4px;background:va
 #sub p{margin:3px 0;animation:in .25s}
 #sub .sfx{color:#c9c5b4;font-size:15px}
 @keyframes in{from{opacity:0}}
-#tip{position:absolute;left:0;right:0;margin:auto;top:calc(20% + var(--st));width:fit-content;max-width:min(86vw,640px);padding:11px 18px 9px;background:var(--tile);color:var(--cream);opacity:0;transition:opacity .4s;text-align:center}
+#tip{position:absolute;left:0;right:0;margin:auto;top:max(calc(20% + var(--st)),calc(92px + var(--st)));width:fit-content;max-width:min(86vw,640px);padding:11px 18px 9px;background:var(--tile);color:var(--cream);opacity:0;transition:opacity .4s;text-align:center}
 #tip.on{opacity:.96}
 #stam{position:absolute;left:50%;bottom:calc(30px + var(--sb));width:130px;height:3px;margin-left:-65px;opacity:0;transition:opacity .4s}
 #stam.on{opacity:.7}
@@ -109,6 +113,7 @@ dl{display:grid;grid-template-columns:max-content 1fr;gap:5px 18px;margin:0}dt{c
 #logo span{font-weight:800;font-size:clamp(40px,10vw,86px);letter-spacing:-.02em;line-height:1}
 #lb{width:min(300px,60vw);height:6px;background:#1b2b26;margin:22px 0 12px}#lb i{display:block;height:100%;background:var(--line);transform:scaleX(0);transform-origin:left;transition:transform .2s}
 #lt{margin:0;color:#b9b5a4;font-size:15px;text-align:center;padding:0 20px}
-@media(max-width:560px){#goal{max-width:calc(100vw - 210px);font-size:15px}#sub{width:86vw;bottom:calc(220px + var(--sb))}#stam{bottom:calc(206px + var(--sb))}dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:9px}}
+@media(max-width:560px){#guide{top:calc(76px + var(--st))}#tip{top:calc(170px + var(--st))}#goal{max-width:calc(100vw - 210px);font-size:15px}#sub{width:86vw;bottom:calc(220px + var(--sb))}#stam{bottom:calc(206px + var(--sb))}dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:9px}}
 @media(max-height:430px){.plate h2{font-size:23px;margin-bottom:8px}#sub{font-size:15px;bottom:calc(34px + var(--sb))}#stam{bottom:calc(20px + var(--sb))}.stops button{min-height:42px}.levels button{min-height:0;padding:10px 14px}#map{max-height:46vh;object-fit:contain}.row{margin-top:10px}.foot{display:none}}
 #slats.on~#hud #act{top:auto;bottom:calc(12px + var(--sb));opacity:.7}#slats.on~#hud #dot{display:none}
+@media(min-width:561px){#goal{max-width:calc(50% - 100px)}}

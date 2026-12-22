@@ -43,7 +43,7 @@ Ego-Shooter fürs Handy (Ordner `rostlicht/`). Auf der verlassenen Raumstation H
 
 # Letzter Zug – Horror im U-Bahnhof
 
-3D-Horrorspiel in der Ego-Perspektive für Handy und PC (Ordner `letzterzug/`). Du bist Nachtaufsicht im Bahnhof Hallgrund. Der letzte Zug ist weg, der Strom fällt aus, und etwas im nassen Mantel sucht nach dir. Finde fünf Sicherungen, bring sie ins Stellwerk und entkomme. Keine Waffen, nur Taschenlampe, Verstecke und Ruhe. Drei Schwierigkeitsgrade, sieben Dokumente, zwei Enden. Fundorte wechseln mit jeder Schicht. Spielen: https://takesalt8-alt.github.io/drei-pforten/letzterzug/
+3D-Horrorspiel in der Ego-Perspektive für Handy und PC (Ordner `letzterzug/`). Du bist Nachtaufsicht im Bahnhof Hallgrund. Der letzte Zug ist weg, der Strom fällt aus, und etwas im nassen Mantel sucht nach dir. Finde fünf Sicherungen, bring sie ins Stellwerk und entkomme. Keine Waffen, nur Taschenlampe, Verstecke und Ruhe. Drei Schwierigkeitsgrade, sieben Dokumente, zwei Enden. Fundorte wechseln mit jeder Schicht. Ein Pfeil zeigt den Weg zum nächsten Ziel (abschaltbar). Spielen: https://takesalt8-alt.github.io/drei-pforten/letzterzug/
 
 **Steuerung am Handy:** Linker Daumen läuft, weit nach vorn ziehen rennt. Rechts wischen zum Umsehen. Knöpfe für Benutzen, Schleichen und Lampe.
 

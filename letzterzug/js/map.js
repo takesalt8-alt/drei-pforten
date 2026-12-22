@@ -96,7 +96,7 @@ export function addBox(b) { // {x0,z0,x1,z1,y0,y1}
   }
   return b;
 }
-const out = { x: 0, z: 0, hit: false, ledge: 0 };
+const out = { x: 0, z: 0, hit: false, ledge: null };
 function push(x0, z0, x1, z1, r) {
   const px = Math.max(x0, Math.min(out.x, x1)), pz = Math.max(z0, Math.min(out.z, z1)); let dx = out.x - px, dz = out.z - pz; const d2 = dx * dx + dz * dz;
   if (d2 >= r * r) return false;
@@ -105,7 +105,7 @@ function push(x0, z0, x1, z1, r) {
   return out.hit = true;
 }
 export function collide(x, z, y, r) {
-  out.x = x; out.z = z; out.hit = false; out.ledge = 0;
+  out.x = x; out.z = z; out.hit = false; out.ledge = null;
   for (let it = 0; it < 3; it++) {
     const cx = Math.floor(out.x), cz = Math.floor(out.z);
     for (let j = cz - 1; j <= cz + 1; j++) for (let i = cx - 1; i <= cx + 1; i++) {
@@ -132,11 +132,19 @@ export function sight(x0, z0, x1, z1) {
 
 // --- Wegfindung: Entfernungsfeld vom Ziel aus, der Weg folgt dem Gefälle
 const walk = c => !solid[c] && !navOff[c];
-function pass(a, b, dx, dz) { if (dx === 1 && edgeE[a] || dx === -1 && edgeE[b] || dz === 1 && edgeS[a] || dz === -1 && edgeS[b]) return 0; const d = Math.abs(fy[a] - fy[b]); return d < .6 ? 1 : d < 1.3 ? 4 : 0; }
+function pass(a, b, dx, dz) { if (dx === 1 && edgeE[a] || dx === -1 && edgeE[b] || dz === 1 && edgeS[a] || dz === -1 && edgeS[b]) return 0; if (jam[a] & (dx === 1 ? 1 : dx === -1 ? 2 : dz === 1 ? 4 : 8)) return 0; const d = Math.abs(fy[a] - fy[b]); return d < .6 ? 1 : d < 1.3 ? 4 : 0; }
 const heapC = new Int32Array(N * 6), heapD = new Float32Array(N * 6);
-const wallCost = new Float32Array(N);
-export function finishNav() {
-  setGate(false);
+const wallCost = new Float32Array(N), jam = new Uint8Array(N);
+// Läuft jeden Übergang einmal mit echter Kollision ab: Möbel, die nur einen Teil der Zelle füllen, sperren sonst den Weg, ohne dass die Wegsuche es weiß
+function findJams() {
+  const r = .3, D = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  for (let c = 0; c < N; c++) { if (!walk(c)) continue; const cx = c % W, cz = (c / W) | 0;
+    D.forEach(([dx, dz], k) => { if (!inside(cx + dx, cz + dz)) return; const e = c + dx + dz * W; if (!walk(e) || pass(c, e, dx, dz) !== 1) return; const x1 = cx + dx + .5, z1 = cz + dz + .5; let x = cx + .5, z = cz + .5; for (let i = 0; i < 30; i++) { const q = collide(x + dx * .06, z + dz * .06, floorAt(x, z), r); x = q.x; z = q.z; if ((x - x1) * dx + (z - z1) * dz > -.05) return; } if ((x - x1) * dx + (z - z1) * dz < -.3) jam[c] |= 1 << k; });
+  }
+}
+export function finishNav(start, doorBoxes) {
+  setGate(false); const was = doorBoxes.map(b => b.on); for (const b of doorBoxes) b.on = false; findJams(); doorBoxes.forEach((b, i) => { b.on = was[i]; });
+  const f = field(...start); for (let c = 0; c < N; c++) if (walk(c) && f[c] > 1e8) navOff[c] = 1; // Zellen, in die niemand mehr kommt
   for (let z = 1; z < H - 1; z++) for (let x = 1; x < W - 1; x++) { const c = I(x, z); let s = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (!walk(c + i + j * W)) s++; wallCost[c] = s * .06; }
   setGate(true);
 }

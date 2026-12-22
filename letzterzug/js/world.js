@@ -218,6 +218,6 @@ export async function buildWorld(step) {
   await step(.62, 'Gleise werden verlegt'); shell(); rails(); hall(); corridors(); rooms(); mezz(); tunnelStuff(); trainP(); dynamics(world.group);
   flush(world.group); M.placeTrain();
   for (const c of world.group.children) if (c.isMesh && (c.material === mat('ballast') || c.material.isMeshBasicMaterial)) c.castShadow = false;
-  await step(.8, 'Notlicht wird geprüft'); bakeLights(); M.finishNav(); await step(.9, 'Betriebsschluss');
+  await step(.8, 'Notlicht wird geprüft'); bakeLights(); M.finishNav([world.start.x, world.start.z], world.doors.map(d => d.box)); await step(.9, 'Betriebsschluss');
   return world;
 }
