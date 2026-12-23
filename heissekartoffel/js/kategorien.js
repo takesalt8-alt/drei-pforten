@@ -63,7 +63,7 @@ Dinge mit Rädern
 Dinge mit Knöpfen
 Dinge mit Löchern
 Dinge mit Batterien
-Ausreden fürs Zuspätkommen
+Ausreden, wenn man zu spät kommt
 Ausreden für vergessene Hausaufgaben
 Gründe, früher nach Hause zu gehen
 Gründe, nicht ans Telefon zu gehen

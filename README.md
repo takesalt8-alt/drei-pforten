@@ -56,7 +56,7 @@ Ego-Shooter fürs Handy (Ordner `rostlicht/`). Auf der verlassenen Raumstation H
 
 # Heiße Kartoffel – Partyspiel
 
-Wortspiel für ein Handy und 2 bis 12 Leute (Ordner `heissekartoffel/`). Eine Kategorie erscheint, oft mit Anfangsbuchstabe („Hobbys mit P“). Wer dran ist, sagt etwas Passendes, tippt auf „Gesagt!“ und gibt das Handy weiter. Nach zufälligen 30 bis 60 Sekunden platzt die Kartoffel, und wer sie hält, verliert ein Leben. Wer zuletzt übrig ist, gewinnt. Spielen: https://takesalt8-alt.github.io/drei-pforten/heissekartoffel/
+Wortspiel für ein Handy und 2 bis 12 Leute (Ordner `heissekartoffel/`). Eine Kategorie erscheint, oft mit Anfangsbuchstabe („Hobbys mit P“). Wer dran ist, sagt etwas Passendes, tippt auf „Gesagt!“ und gibt das Handy weiter. Nach zufälligen 30 bis 60 Sekunden platzt die Kartoffel, und wer sie hält, verliert ein Leben. Wer zuletzt übrig ist, gewinnt. Jeder Spieler hat eine eigene Kartoffelfigur, zwölf stehen zur Wahl. Spielen: https://takesalt8-alt.github.io/drei-pforten/heissekartoffel/
 
 **Technik:** Kein Build-Schritt, keine fremden Server, läuft offline. Kategorien stehen in `js/kategorien.js`, die Rundendauer (`MIN_SEK`, `MAX_SEK`) oben in `js/main.js`. Namen und Einstellungen liegen lokal im Browser.
 

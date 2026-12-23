@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Heiße Kartoffel</title>
-<meta name="claude:search" content="Heiße Kartoffel ist ein deutsches Partyspiel für ein Handy und zwei bis zwölf Leute. Eine Kategorie erscheint, oft mit Anfangsbuchstabe, etwa Hobbys mit P. Jeder nennt schnell etwas Passendes und gibt das Handy weiter, bis die Kartoffel nach zufälligen 30 bis 60 Sekunden platzt. Gezeichnete Kartoffel mit Gesicht auf gelbem Grund, der immer röter wird. Wortspiel mit tickender Bombe.">
+<meta name="claude:search" content="Heiße Kartoffel ist ein deutsches Partyspiel für ein Handy und zwei bis zwölf Leute. Eine Kategorie erscheint, oft mit Anfangsbuchstabe, etwa Hobbys mit P. Jeder nennt schnell etwas Passendes und gibt das Handy weiter, bis die Kartoffel nach zufälligen 30 bis 60 Sekunden platzt. Gezeichnete Küche: Die Kartoffel sitzt in der Pfanne über wachsendem Feuer, der Buchstabe hängt als Magnet am Kühlschrank, jeder Spieler hat eine eigene Kartoffelfigur. Wortspiel mit tickender Bombe.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Partyspiel: Nenne etwas zur Kategorie und gib das Handy weiter, bevor die Kartoffel platzt.">
-<meta name="theme-color" content="#ffd23c">
+<meta name="theme-color" content="#0f5f60">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="format-detection" content="telephone=no">
@@ -19,7 +19,8 @@
 
 <main id="start">
   <header>
-    <h1>Heiße Kartoffel</h1>
+    <div id="geraete"></div>
+    <h1><span>Heiße</span> Kartoffel</h1>
     <div id="titelbild"></div>
   </header>
   <div class="blatt">
@@ -27,7 +28,7 @@
     <button class="gross zweit" id="fortsetzen" hidden>Letztes Spiel fortsetzen</button>
     <section>
       <h2>Wer spielt mit?</h2>
-      <p class="klein">In der Reihenfolge, in der ihr sitzt.</p>
+      <p class="klein">In der Reihenfolge, in der ihr sitzt. Tippe auf eine Kartoffel, um die Figur zu wechseln.</p>
       <ol id="namen"></ol>
       <button class="leise" id="dazu">Spieler hinzufügen</button>
     </section>
@@ -50,6 +51,7 @@
 
 <main id="karte" hidden>
   <p class="oben"><span id="runde"></span><button class="leise" id="k-ende">Beenden</button></p>
+  <i class="griff"></i>
   <div class="zettel"><p class="kat" id="k-kat"></p><p class="buchstabe" id="k-buch"></p></div>
   <div class="unten">
     <p class="ansage" id="k-wer"></p>

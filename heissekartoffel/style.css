@@ -1,113 +1,157 @@
 @font-face{font-family:Lilita;src:url(fonts/lilita-one.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Nunito;src:url(fonts/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
-:root{color-scheme:light;--gelb:#ffd23c;--tinte:#3a1508;--creme:#fff6dc;--rot:#c9241c;--grund:var(--gelb);
+:root{color-scheme:light;--tinte:#2b1410;--creme:#fff4da;--rot:#d92d20;--gelb:#ffcf33;--wand:#12706f;--platte:#1b1d24;
   --o:env(safe-area-inset-top,0px);--u:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--grund);color:var(--tinte);font:600 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+/* Gekachelte Küchenwand */
+body{margin:0;color:var(--tinte);font:600 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;
+  background:var(--wand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88'%3E%3Cg fill='none'%3E%3Cpath d='M0 1h88M0 45h88M1 0v44M45 44v44' stroke='%230b5253' stroke-width='3'/%3E%3Cpath d='M5 5h79M0 49h41M49 49h39' stroke='%23fff' stroke-opacity='.13' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E") 50% 0}
+/* Feuerschein, wächst im Spiel mit */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:calc(.3 + var(--hitze,0)*.7);
+  background:radial-gradient(ellipse 95% 62% at 50% 62%,#ff8a1c,#f2521bcc 45%,#f2521b00 100%)}
 h1,h2,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
 h1,h2,.kat,.buchstabe,.ansage,.gross{font-family:Lilita,"Arial Black",sans-serif;font-weight:400;line-height:1.05}
-h2{font-size:24px}
+h2{font-size:25px}
 .klein{font-size:15px}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-:focus-visible{outline:4px solid #0b5fd6;outline-offset:3px}
+:focus-visible{outline:4px solid #1467d8;outline-offset:3px}
 main{max-width:560px;min-height:100%;margin:auto;padding:calc(16px + var(--o)) 20px calc(16px + var(--u))}
-.gross{display:block;width:100%;min-height:64px;padding:12px 18px;border:4px solid var(--tinte);border-radius:20px;background:var(--rot);color:#fff;font-size:27px;box-shadow:0 7px 0 var(--tinte);overflow-wrap:anywhere}
-.gross:active{transform:translateY(5px);box-shadow:0 2px 0 var(--tinte)}
-.gross.zweit{background:var(--creme);color:var(--tinte)}
-.leise{min-height:44px;padding:8px 16px;border:3px solid var(--tinte);border-radius:14px;background:transparent;font-weight:800;font-size:16px}
-.leise:active{background:#3a150822}
+svg{overflow:visible}
+
+.gross{display:block;width:100%;min-height:64px;padding:12px 18px;border:4px solid var(--tinte);border-radius:22px;color:#fff;font-size:28px;overflow-wrap:anywhere;
+  background:linear-gradient(#f0513a,var(--rot) 60%);box-shadow:inset 0 4px 0 #ffffff55,inset 0 -7px 0 #9c1a12,0 6px 0 var(--tinte);text-shadow:0 2px 0 #7d130d}
+.gross:active{transform:translateY(5px);box-shadow:inset 0 4px 0 #ffffff55,inset 0 -3px 0 #9c1a12,0 1px 0 var(--tinte)}
+.gross.zweit,#bumm .gross{background:linear-gradient(#ffe07a,var(--gelb) 60%);box-shadow:inset 0 4px 0 #ffffff99,inset 0 -7px 0 #e09a12,0 6px 0 var(--tinte);color:var(--tinte);text-shadow:none}
+.leise{min-height:44px;padding:8px 16px;border:3px solid var(--tinte);border-radius:14px;background:#fff;font-weight:800;font-size:16px;box-shadow:0 3px 0 var(--tinte)}
+.leise:active{transform:translateY(3px);box-shadow:none}
+.kopf{flex:none;display:block;width:46px;height:52px}
 
 /* Start */
 #start{padding-bottom:0}
-#start header{text-align:center}
-#start h1{font-size:clamp(44px,14vw,68px)}
-#titelbild svg{width:min(68%,290px);display:block;margin:-2px auto -34px;position:relative}
-.blatt{position:relative;margin:0 -20px;padding:26px 20px 28px;display:grid;gap:26px;background:var(--creme);
-  border-top:14px solid;border-image:repeating-linear-gradient(90deg,var(--rot) 0 20px,#fff 20px 40px) 14}
+#start header{position:relative;text-align:center}
+#geraete{position:absolute;inset:calc(-16px - var(--o)) -20px auto;border-image:linear-gradient(#0000 6px,#2b1410 6px 9px,#dfe9ea 9px 13px,#93a6a9 13px 16px,#2b1410 16px 19px,#0000 19px) fill 0//0 100vw}
+#geraete svg{display:block;width:100%;height:auto}
+#start h1,#ende h1{color:var(--creme);-webkit-text-stroke:12px var(--tinte);paint-order:stroke fill;stroke-linejoin:round;text-shadow:0 7px 0 var(--tinte)}
+#start h1{position:relative;padding-top:34px;font-size:clamp(52px,17.4vw,84px);line-height:.86;transform:rotate(-3deg)}
+#start h1 span{display:block;font-size:.72em;color:var(--gelb)}
+#titelbild svg{width:min(78%,320px);display:block;margin:-12px auto 0;position:relative}
+/* Herd: dunkle Platte, darunter die helle Front, beides randlos breit */
+.blatt,#spiel .unten{border-image:linear-gradient(#3d424f 0 4px,var(--platte) 4px 20px,var(--tinte) 20px 24px,var(--creme) 24px) fill 0//0 100vw}
+.blatt{padding:46px 0 24px;display:grid;gap:28px}
 .blatt section{display:grid;gap:10px;justify-items:start}
-#namen{display:grid;gap:8px;width:100%}
-#namen li{display:grid;grid-template-columns:1fr 48px;gap:8px}
-input,textarea{width:100%;min-height:48px;padding:10px 14px;border:3px solid var(--tinte);border-radius:14px;background:#fff;font-weight:700}
-::placeholder{color:#8a6a55;opacity:1}
-#namen button{border:0;background:none;padding:12px}
-#namen svg{width:22px;height:22px;display:block;stroke:var(--tinte);stroke-width:4;stroke-linecap:round}
-.wahl{display:flex;flex-wrap:wrap;gap:8px}
-.wahl button{min-width:52px;min-height:48px;padding:8px 16px;border:3px solid var(--tinte);border-radius:14px;background:#fff;font-weight:800}
-.wahl button[aria-pressed=true]{background:var(--tinte);color:var(--creme)}
+.regel{font-size:18px}
+#namen{display:grid;gap:10px;width:100%}
+#namen li{display:grid;grid-template-columns:54px 1fr 44px;gap:8px;align-items:center}
+input,textarea{width:100%;min-height:50px;padding:10px 14px;border:3px solid var(--tinte);border-radius:14px;background:#fff;font-weight:700;box-shadow:inset 0 4px 0 #2b141018}
+::placeholder{color:#80604f;opacity:1}
+#namen button{border:0;background:none;padding:11px;min-height:44px}
+#namen .figur{padding:0;border-radius:14px}#namen .figur svg{width:54px;height:60px}
+#namen [data-weg] svg{width:22px;height:22px;display:block;stroke:var(--tinte);stroke-width:4;stroke-linecap:round}
+.wahl{display:flex;flex-wrap:wrap;gap:10px}
+.wahl button{display:flex;align-items:center;gap:7px;min-height:50px;padding:8px 15px;border:3px solid var(--tinte);border-radius:14px;background:#fff;font-weight:800;box-shadow:0 3px 0 var(--tinte)}
+.wahl button[aria-pressed=true]{background:var(--wand);color:#fff;transform:translateY(3px);box-shadow:inset 0 4px 0 #0005}
+.wahl svg,.herz svg{width:26px;height:22px;fill:#d7934a;stroke:var(--tinte);stroke-width:2.2}
 #eigenfeld{width:100%;display:grid;gap:6px}
-.fuss{position:sticky;bottom:0;margin:0 -20px;padding:14px 20px calc(20px + var(--u))}
-#start .fuss{background:var(--creme)}
+.fuss{position:sticky;bottom:0;padding:14px 0 calc(22px + var(--u));z-index:2}
+#start .fuss{border-image:linear-gradient(#fff4da00,var(--creme) 14px) fill 0//0 100vw}
 #hinweis:not(:empty){padding-bottom:10px;color:#a3150f;font-weight:800}
 
-/* Karte und Spiel füllen genau einen Bildschirm */
-#karte,#spiel{height:100%;display:flex;flex-direction:column;gap:14px;position:relative}
-.oben{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;font-weight:800}
-#karte .oben{align-items:center}
-.oben button{flex:none}
-.kat{overflow-wrap:anywhere;hyphens:manual;text-wrap:balance}
-.zettel{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px;padding:20px;text-align:center;background:var(--creme);border:4px solid var(--tinte);border-radius:28px;box-shadow:0 7px 0 var(--tinte);overflow:auto}
-.zettel .kat{font-size:clamp(34px,11vw,56px);overflow-wrap:break-word;max-width:100%}
-.zettel .kat.lang{font-size:clamp(26px,8vw,40px)}
-.zettel .buchstabe{display:grid;place-items:center;width:132px;height:132px;flex:none;border-radius:50%;background:var(--rot);color:#fff;font-size:92px}
-.unten{display:grid;gap:12px;text-align:center;justify-items:center}
-.ansage{font-size:32px;overflow-wrap:anywhere}
-#spiel .kat{font-size:clamp(20px,6.8vw,28px);padding-top:6px;hyphens:auto}
-#spiel .kat b{display:inline-block;font-weight:400;background:var(--rot);color:#fff;border-radius:12px;padding:3px 12px}
-#s-bild{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);place-items:center}
-#s-bild svg{width:100%;height:100%;max-height:380px}
+/* Karte: die Kühlschranktür */
+#karte,#spiel{height:100%;display:flex;flex-direction:column;gap:16px;position:relative}
+body[data-seite=karte]{background:linear-gradient(100deg,#d9f1e8,#b4dfd2 55%,#93c9bb)}
+body[data-seite=karte]::before{display:none}
+.griff{position:absolute;left:20px;top:calc(84px + var(--o));width:22px;height:min(38%,250px);border:4px solid var(--tinte);border-radius:14px;background:linear-gradient(90deg,#8fa3a6,#fff 40%,#7b8f93);box-shadow:7px 7px 0 #2b141026}
+.oben{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;font-weight:800}
+#karte .oben{align-items:center;font:400 24px/1 Lilita,sans-serif}
+.oben button{flex:none;font-family:Nunito,sans-serif}
+.kat{overflow-wrap:anywhere;text-wrap:balance}
+.zettel{position:relative;flex:1;min-height:0;margin:10px 4px 6px 42px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(8px,2.5vh,22px);padding:30px 12px 14px;text-align:center;transform:rotate(1.2deg);
+  background:repeating-linear-gradient(#0000 0 33px,#b9dcef 33px 35px),#fffdf5;border:4px solid var(--tinte);border-radius:6px;box-shadow:9px 10px 0 #2b141030}
+.zettel::before{content:"";position:absolute;top:-17px;left:calc(50% - 19px);width:38px;height:38px;border:4px solid var(--tinte);border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb3a6 0 5px,var(--rot) 6px);box-shadow:4px 5px 0 #2b141030}
+.zettel .kat{font-size:clamp(26px,min(10vw,6.4vh),54px);overflow-wrap:break-word;max-width:100%}
+.zettel .kat.lang{font-size:clamp(20px,min(6.6vw,4.6vh),38px)}
+.zettel .buchstabe{font-size:clamp(84px,min(42vw,21vh),210px);line-height:.86;color:var(--magnet);-webkit-text-stroke:12px var(--tinte);paint-order:stroke fill;transform:rotate(-7deg);text-shadow:9px 10px 0 #2b141030}
+.unten{display:grid;gap:13px;text-align:center;justify-items:center}
+.ansage{font-size:clamp(25px,7.8vw,31px);overflow-wrap:anywhere}
+#k-wer{display:flex;align-items:center;gap:10px}#k-wer .kopf{width:60px;height:68px;margin-block:-6px}
+
+/* Spiel */
+#spiel{gap:0}
+#spiel .oben{position:relative;z-index:1}
+#spiel .kat{position:relative;padding:12px 16px;font-size:clamp(21px,6.6vw,29px);hyphens:auto;background:#fffdf5;border:4px solid var(--tinte);border-radius:6px;transform:rotate(-1.2deg);box-shadow:5px 6px 0 #2b141055}
+#spiel .kat b{display:inline-block;font-weight:400;background:var(--rot);color:#fff;border-radius:10px;padding:2px 11px 3px}
+#s-bild{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);justify-items:center;align-items:end;padding-top:8px}
+#s-bild svg{width:100%;height:100%;max-height:470px}
+#spiel .unten{padding:36px 0 6px;margin-bottom:calc(-16px - var(--u));padding-bottom:calc(20px + var(--u))}
 #spiel .ansage{font-size:clamp(38px,12vw,54px)}
-#s-weiter{min-height:clamp(88px,17vh,130px);font-size:32px}
-#s-weiter small{display:block;font:800 18px/1.3 Nunito,sans-serif}
-#pause{position:fixed;inset:0;z-index:5;display:grid;align-content:center;justify-items:center;gap:18px;padding:24px max(24px,calc(50% - 240px));background:var(--gelb);text-align:center}
-#pause h2{font-size:52px}
+#s-weiter{min-height:clamp(88px,16vh,124px);font-size:36px}
+#s-weiter small{display:block;font:800 18px/1.3 Nunito,sans-serif;text-shadow:none}
+#pause{position:fixed;inset:0;z-index:5;display:grid;align-content:center;justify-items:center;gap:20px;padding:24px max(24px,calc(50% - 240px));background:var(--creme);text-align:center}
+#pause h2{font-size:56px}
 
 /* Kartoffel */
-.kartoffel{overflow:visible}
-.glut{opacity:var(--glut,0)}
-.mund,.schweiss,.krone,.dampf{display:none}
-.ruhig .m-ruhig,.sieger .m-ruhig,.nervoes .m-nervoes,.panik .m-panik,.nervoes .schweiss,.panik .schweiss,.panik .dampf,.ruhig .dampf,.sieger .krone{display:inline}
+.glut{opacity:calc(var(--hitze,0)*.75)}
+.backen{opacity:.5}
+.mund,.schweiss,.dampf,.arme-oben{display:none}
+.ruhig .m-ruhig,.nervoes .m-nervoes,.panik .m-panik,.nervoes .schweiss,.panik .schweiss,.panik .dampf,.panik .arme-oben{display:inline}
+.panik .arme-unten,.kopf .arme-unten{display:none}
 .nervoes .b1,.panik .b1{transform:rotate(-16deg);transform-origin:130px 88px}
 .nervoes .b2,.panik .b2{transform:rotate(16deg);transform-origin:200px 88px}
 .panik .brauen{transform:translateY(-8px)}
 .koerper{transform-origin:168px 240px}
+.feuer{transform-origin:166px 334px;transform:scale(calc(.8 + var(--hitze,0)*.35),calc(.62 + var(--hitze,0)*1.05))}
+.feuer.vorn{transform:scaleY(calc(.8 + var(--hitze,0)*.3))}
 @media(prefers-reduced-motion:no-preference){
-  .ruhig .koerper,.sieger .koerper{animation:atmen 1.6s ease-in-out infinite}
-  .nervoes .koerper{animation:zittern .42s linear infinite}
-  .panik .koerper{animation:zittern .16s linear infinite}
+  .szene.ruhig .koerper{animation:atmen 1.6s ease-in-out infinite}
+  .szene.nervoes .koerper{animation:zittern .42s linear infinite}
+  .szene.panik .koerper{animation:zittern .16s linear infinite}
+  .feuer path{transform-box:fill-box;transform-origin:50% 100%}
+  .feuer.vorn path,.feuer path{animation:flackern .5s ease-in-out infinite alternate}
   .dampf path{animation:dampf 1.8s ease-in-out infinite}.dampf path:nth-child(2){animation-delay:-.6s}.dampf path:nth-child(3){animation-delay:-1.2s}
-  .wurf{animation:wurf .28s ease-out}.wurf.rueck{animation-name:wurfzurueck}
-  #b-bild svg{animation:platz .45s cubic-bezier(.2,1.7,.4,1)}
+  .wurf{animation:wurf .34s cubic-bezier(.3,.6,.4,1)}.wurf.rueck{animation-name:wurfzurueck}
+  body[data-seite=bumm] #b-bild{animation:platz .5s cubic-bezier(.2,1.8,.4,1)}
+  .konfetti i{animation:fallen 1.5s cubic-bezier(.3,.7,.5,1) var(--d) backwards}
 }
-@keyframes atmen{50%{transform:scale(1.025,.97)}}
-@keyframes zittern{25%{transform:translateX(-4px) rotate(-1.6deg)}75%{transform:translateX(4px) rotate(1.6deg)}}
-@keyframes dampf{0%,100%{opacity:.15;transform:translateY(8px)}50%{opacity:.95;transform:none}}
-@keyframes wurf{from{transform:translateX(-70vw) rotate(-60deg)}}
-@keyframes wurfzurueck{from{transform:translateX(70vw) rotate(60deg)}}
-@keyframes platz{from{transform:scale(.2) rotate(-12deg)}}
+@keyframes atmen{50%{transform:scale(1.025,.965)}}
+@keyframes zittern{25%{transform:translateX(-4px) rotate(-1.8deg)}75%{transform:translateX(4px) rotate(1.8deg)}}
+@keyframes flackern{from{transform:scaleY(.9) skewX(-2deg)}to{transform:scaleY(1.08) skewX(3deg)}}
+@keyframes dampf{0%,100%{opacity:.1;transform:translateY(8px)}50%{opacity:.9;transform:none}}
+@keyframes wurf{from{transform:translate(-340px,-40px) rotate(-50deg)}60%{transform:translate(-30px,-60px)}}
+@keyframes wurfzurueck{from{transform:translate(340px,-40px) rotate(50deg)}60%{transform:translate(30px,-60px)}}
+@keyframes platz{from{transform:scale(.15) rotate(-14deg)}}
+@keyframes fallen{from{transform:translateY(-70vh) rotate(0)}}
 
 /* Bumm und Ende */
-body[data-seite=bumm]{--grund:#c9241c;color:var(--creme)}
-#bumm,#ende{display:grid;align-content:start;gap:12px;text-align:center}
-#b-bild svg{width:min(76%,330px)}
-#bumm h1,#ende h1{font-size:clamp(34px,10vw,48px);overflow-wrap:anywhere}
-#b-liste,#e-liste{display:grid;gap:8px;text-align:left}
-#b-liste button,#e-liste li{width:100%;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;border:3px solid var(--tinte);border-radius:14px;background:var(--creme);color:var(--tinte);font-weight:800;font-size:18px;text-align:left}
-#b-liste span,#e-liste span{overflow-wrap:anywhere}
-#b-liste button[aria-pressed=true]{background:var(--gelb);box-shadow:0 0 0 4px #fff}
-.herz{flex:none;display:flex;gap:4px}
-.herz svg{width:26px;height:22px;fill:#c9803f;stroke:var(--tinte);stroke-width:2}
+body[data-seite=bumm]{background:#c4261b;color:var(--creme)}
+body[data-seite=bumm]::before{opacity:1;background:radial-gradient(circle at 50% 180px,#ff9d1c,#ff9d1c00 330px),repeating-conic-gradient(from 4deg at 50% 180px,#d93a26 0 10deg,#b71f16 10deg 20deg)}
+#bumm,#ende{display:flex;flex-direction:column;gap:12px;text-align:center}
+#bumm .fuss,#ende .fuss{margin-top:auto;margin-bottom:calc(-16px - var(--u))}
+#b-bild svg{width:min(82%,340px);display:block;margin:auto}
+#bumm h1{font-size:clamp(36px,10.5vw,50px);overflow-wrap:anywhere;text-shadow:0 4px 0 #6d0f0a}
+#b-liste,#e-liste{display:grid;gap:10px;text-align:left}
+#b-liste button,#e-liste li{width:100%;min-height:62px;display:flex;align-items:center;gap:12px;padding:4px 14px 4px 10px;border:3px solid var(--tinte);border-radius:16px;background:var(--creme);color:var(--tinte);font-weight:800;font-size:18px;text-align:left;box-shadow:0 4px 0 var(--tinte)}
+#b-liste span,#e-liste span{overflow-wrap:anywhere;flex:1}
+#b-liste button[aria-pressed=true]{background:var(--gelb);outline:4px solid #fff;outline-offset:0}
+#b-liste .herz{flex:0 1 auto;display:flex;flex-wrap:wrap;gap:4px}
 .herz .weg{fill:none;stroke-dasharray:3 2.5;opacity:.55}
-#bumm .fuss{background:#c9241c}
-#bumm .gross{background:var(--gelb);color:var(--tinte)}
-#e-bild svg{width:min(66%,280px);margin-top:10px}
-#ende .fuss{display:grid;gap:14px;justify-items:center;background:var(--gelb)}
-#e-liste li:first-child{background:var(--tinte);color:var(--creme)}
+#bumm .fuss{border-image:linear-gradient(#b71f1600,#b71f16 14px) fill 0//0 100vw}
+#e-bild{position:relative;padding-bottom:20px;border-image:linear-gradient(to top,var(--tinte) 4px,var(--platte) 4px 16px,#3d424f 16px 20px,#0000 20px) fill 0//0 100vw}
+#e-bild svg{width:min(70%,300px);display:block;margin:auto}
+#ende h1{margin-top:16px;font-size:clamp(42px,12.5vw,60px);overflow-wrap:anywhere}
+#ende .fuss{position:static;display:grid;gap:16px;justify-items:center}
+#e-liste b{font:400 26px/1 Lilita,sans-serif;width:20px;text-align:center}
+#e-liste .rest{flex:none;font-size:16px}
+#e-liste li:first-child{background:var(--gelb)}
+.konfetti{position:absolute;inset:-10px -10px 0;pointer-events:none}
+.konfetti i{position:absolute;width:10px;height:16px;border-radius:3px;rotate:var(--w)}
 
 @media(orientation:landscape) and (max-height:520px){
   #karte,#spiel{max-width:920px;display:grid;grid-template:auto minmax(0,1fr)/1fr 1fr;column-gap:24px}
   .oben{grid-column:1/-1}.unten{align-content:center}
-  .zettel{flex-direction:row;padding:14px}.zettel .kat{font-size:30px}.zettel .buchstabe{width:84px;height:84px;font-size:58px}
+  #spiel .unten{border-image:none;background:var(--creme);border:4px solid var(--tinte);border-radius:20px;margin:0;padding:12px 18px;align-self:center;gap:9px}
+  #s-weiter{min-height:76px}
+  .zettel .kat{font-size:28px}.zettel .buchstabe{font-size:104px}
 }
