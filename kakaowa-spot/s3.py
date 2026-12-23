@@ -102,7 +102,7 @@ def params(t):
     a = np.where(z < .7, a * (1 - off * np.exp(-((z - .0) / 1.8) ** 2) * 1.0) * (1 - float(smooth(1.95, 2.2, t))), a)
     pool = -4.0 - 14 * float(smooth(1.9, 2.9, t))
     tail = -6 + 0 * t
-    ringa = .50 * float(smooth(1.75, 1.95, t) * (1 - smooth(2.86, 3.08, t)))
+    ringa = .50 * float(smooth(1.75, 1.95, t) * (1 - smooth(2.72, 2.97, t)))
     ang = .52 * z + OM * t - .9 * np.sin(t * 1.5)
     return dict(ang=ang, zf=zf, tail=tail, rc=rc, a=a, fill=fill, wall=wall, lock=lock, pool=pool, front=front,
                 ringa=ringa, phase=(1.35 * t) % 1.0, rout=r_out(np.clip(z, 0, 20)))
@@ -195,7 +195,7 @@ def setup():
             o.hide_render = p['front'] < -.5
             o.data.update()
         far.location.z = p['pool']
-        fld = field(NX, NY, NZ, LO, H_V, t, **p)
+        fld = field(NX, NY, NZ, LO, H_V, t, **{**p, 'front': min(p['front'], 19.9)})   # Ring bleibt am Flaschenrand und läuft aus
         fld[:, :, -1] = -1
         v, fc = surface(fld, LO, H_V, 0, .7)
         r = np.hypot(v[:, 0], v[:, 1])
