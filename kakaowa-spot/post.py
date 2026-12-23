@@ -94,7 +94,7 @@ if __name__ == '__main__':
     ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', '60', '-i', '-',
                            '-i', a.audio, '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', a.crf,
                            '-profile:v', 'high', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
-                           '-c:a', 'aac', '-b:a', '256k', '-t', '15', '-movflags', '+faststart', a.out], stdin=subprocess.PIPE)
+                           '-af', 'volume=-1.6dB', '-c:a', 'aac', '-b:a', '256k', '-t', '15', '-movflags', '+faststart', a.out], stdin=subprocess.PIPE)
     with Pool(4) as p:
         for b in p.imap(_job, [(a.frames, n) for n in range(len(TL))], chunksize=4):
             ff.stdin.write(b)
