@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Heiße Kartoffel</title>
+<meta name="claude:search" content="Heiße Kartoffel ist ein deutsches Partyspiel für ein Handy und zwei bis zwölf Leute. Eine Kategorie erscheint, oft mit Anfangsbuchstabe, etwa Hobbys mit P. Jeder nennt schnell etwas Passendes und gibt das Handy weiter, bis die Kartoffel nach zufälligen 30 bis 60 Sekunden platzt. Gezeichnete Kartoffel mit Gesicht auf gelbem Grund, der immer röter wird. Wortspiel mit tickender Bombe.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Partyspiel: Nenne etwas zur Kategorie und gib das Handy weiter, bevor die Kartoffel platzt.">
+<meta name="theme-color" content="#ffd23c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-seite="start">
+
+<main id="start">
+  <header>
+    <h1>Heiße Kartoffel</h1>
+    <div id="titelbild"></div>
+  </header>
+  <div class="blatt">
+    <p class="regel">Sag etwas Passendes zur Kategorie und gib das Handy schnell weiter. Irgendwann zwischen 30 und 60 Sekunden platzt die Kartoffel. Wer sie dann hält, verliert ein Leben.</p>
+    <button class="gross zweit" id="fortsetzen" hidden>Letztes Spiel fortsetzen</button>
+    <section>
+      <h2>Wer spielt mit?</h2>
+      <p class="klein">In der Reihenfolge, in der ihr sitzt.</p>
+      <ol id="namen"></ol>
+      <button class="leise" id="dazu">Spieler hinzufügen</button>
+    </section>
+    <section>
+      <h2 id="l-leben">Leben pro Person</h2>
+      <div class="wahl" id="leben" role="group" aria-labelledby="l-leben"></div>
+    </section>
+    <section>
+      <h2 id="l-arten">Kategorien</h2>
+      <div class="wahl" id="arten" role="group" aria-labelledby="l-arten"></div>
+      <div id="eigenfeld" hidden>
+        <label for="eigene">Deine Kategorien, eine pro Zeile</label>
+        <textarea id="eigene" rows="4" placeholder="Dinge, die Papa immer sagt"></textarea>
+      </div>
+    </section>
+    <section><button class="leise ton" aria-pressed="true"></button></section>
+  </div>
+  <div class="fuss"><p id="hinweis" role="alert"></p><button class="gross" id="los">Spiel starten</button></div>
+</main>
+
+<main id="karte" hidden>
+  <p class="oben"><span id="runde"></span><button class="leise" id="k-ende">Beenden</button></p>
+  <div class="zettel"><p class="kat" id="k-kat"></p><p class="buchstabe" id="k-buch"></p></div>
+  <div class="unten">
+    <p class="ansage" id="k-wer"></p>
+    <button class="gross" id="k-los">Los, es tickt!</button>
+    <button class="leise" id="k-neu">Andere Kategorie</button>
+  </div>
+</main>
+
+<main id="spiel" hidden>
+  <div class="oben"><p class="kat" id="s-kat"></p><button class="leise" id="s-pause">Pause</button></div>
+  <div id="s-bild"></div>
+  <div class="unten">
+    <p class="ansage" id="s-wer" aria-live="polite"></p>
+    <button class="gross riesig" id="s-weiter"></button>
+    <button class="leise" id="s-zurueck">Zählt nicht, zurück</button>
+  </div>
+  <div id="pause" hidden role="dialog" aria-label="Pause">
+    <h2>Pause</h2><p>Die Kartoffel wartet. Nicht heimlich nachdenken!</p>
+    <button class="gross" id="p-weiter">Weiterspielen</button>
+    <button class="leise ton" aria-pressed="true"></button>
+    <button class="leise" id="p-ende">Spiel beenden</button>
+  </div>
+</main>
+
+<main id="bumm" hidden>
+  <div id="b-bild"></div>
+  <h1 id="b-titel"></h1>
+  <p id="b-zeit"></p>
+  <p class="klein">Jemand anders hatte das Handy? Dann tippe den Namen an.</p>
+  <ul id="b-liste"></ul>
+  <div class="fuss"><button class="gross" id="b-weiter"></button></div>
+</main>
+
+<main id="ende" hidden>
+  <div id="e-bild"></div>
+  <h1 id="e-titel"></h1>
+  <ol id="e-liste"></ol>
+  <div class="fuss"><button class="gross" id="e-nochmal">Nochmal spielen</button><button class="leise" id="e-start">Spieler ändern</button></div>
+</main>
+
+<script src="js/kategorien.js"></script>
+<script src="js/kartoffel.js"></script>
+<script src="js/ton.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
