@@ -120,6 +120,7 @@ function themaDazu() {
   opt.themen.unshift({ t, k: [] });
   fuelle(opt.themen[0]);
 }
+Themen.ki.then(da => { if (da) $('ki-wer').textContent = 'die KI'; });
 $('thema').value = opt.entwurf;
 $('thema').oninput = e => { opt.entwurf = e.target.value; optSichern(); };
 $('thema-form').onsubmit = e => { e.preventDefault(); themaDazu(); };
