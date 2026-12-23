@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Talwärts</title>
+<meta name="claude:search" content="Talwärts ist ein 3D-Skispiel auf Deutsch im Stil alter Wintersportplakate. Man fährt auf Zeit durch Tore, springt über Schanzen, dreht Saltos und jagt den Geist der eigenen Bestzeit. Fünf Pisten von Blau bis Schwarz, dazu ein Endlosmodus, in dem eine Lawine folgt. Spielbar mit Tastatur, Gamepad oder Touch, hoch und quer.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="3D-Skispiel: fünf Pisten, Schanzen, Tricks und eine Lawine im Nacken.">
+<meta name="theme-color" content="#14264f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-st="load">
+<canvas id="game"></canvas>
+<div id="white"></div>
+<div id="touch"></div>
+
+<div id="hud">
+  <div id="clock">0:00,00</div>
+  <div id="prog" aria-hidden="true"><i></i></div>
+  <div id="gap" aria-label="Vorsprung vor der Lawine"><span>Vorsprung</span><b id="gapt">46 m</b><i></i></div>
+  <div id="speed"><b>0</b><span>km/h</span></div>
+  <div id="pops" aria-live="polite"></div>
+  <div id="tip"></div>
+  <div id="count"></div>
+  <button id="b-pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg></button>
+  <div id="stick"><div id="knob"></div></div>
+  <div id="b-jump" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4l7 8h-4.500v3h-5v-3H5zM5 18h14v2.500H5z"/></svg></div>
+</div>
+
+<main id="menu">
+  <h1 aria-label="Talwärts"><span>T</span><span>a</span><span>l</span><span>w</span><span>ä</span><span>r</span><span>t</span><span>s</span></h1>
+  <section>
+    <div id="signs" role="group" aria-label="Pistenwahl"></div>
+    <div id="m-text"><h2 id="m-name"></h2><p id="m-info"></p><p id="m-best"></p></div>
+    <div id="m-act"><button id="b-go" class="main">Losfahren</button><div><button id="b-suit">Anzug</button><button id="b-help">Steuerung</button><button id="b-opt">Optionen</button></div></div>
+  </section>
+</main>
+<div id="ui"></div>
+<div id="cover"><b>Talwärts</b><p id="lt">Die Piste wird gewalzt</p></div>
+<script type="module">
+const c = document.getElementById('lt'), fail = m => { c.textContent = m; };
+if (!document.createElement('canvas').getContext('webgl2')) fail('Dieser Browser kann kein WebGL 2. Bitte aktualisiere ihn oder nimm einen anderen.');
+else import('./js/main.js').catch(e => { console.error(e); fail('Laden fehlgeschlagen. Prüfe deine Verbindung und lade die Seite neu.'); });
+</script>
+</body>
+</html>

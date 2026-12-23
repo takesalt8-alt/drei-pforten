@@ -52,3 +52,17 @@ Ego-Shooter fürs Handy (Ordner `rostlicht/`). Auf der verlassenen Raumstation H
 **Technik:** Kein Build-Schritt, keine fremden Server. Karte und Wegfindung in `js/map.js`, Einrichtung in `js/world.js`, Verhalten des Gegners in `js/monster.js`, Ablauf in `js/main.js`. Der Spielstand liegt lokal im Browser.
 
 **Quellen:** [three.js](https://threejs.org/) r170 (MIT, `letzterzug/vendor/`). Schriften: Overpass und Reenie Beanie (SIL Open Font License), Special Elite (Apache License 2.0). Modelle, Texturen, Schilder, Geräusche und Musik entstehen per Code.
+
+# Talwärts – Skirennen
+
+3D-Skispiel im Stil alter Wintersportplakate für Handy (hoch und quer) und PC (Ordner `talwaerts/`). Fünf Pisten vom Sonnenhang bis zur Schwarzen Wand, dazu der Endlosmodus „Lawine“. Es zählt nur die Uhr: Jedes verpasste Tor kostet 1,5 Sekunden, Drehungen, Saltos, Grabs, umgefahrene Schneemänner und knappe Vorbeifahrten ziehen Zeit ab. Der Geist der eigenen Bestzeit fährt mit. Medaillen schalten Anzüge frei. Spielen: https://takesalt8-alt.github.io/drei-pforten/talwaerts/
+
+**Steuerung am Handy:** Links ziehen lenkt, nach vorn geht in die Hocke, nach hinten bremst. Rechts tippen springt.
+
+**Am PC:** Pfeiltasten oder WASD, Leertaste springt, R neu starten, Esc Pause. Gamepads gehen auch.
+
+**In der Luft:** Seitlich halten dreht, hoch oder runter neu drücken macht einen Salto, Sprungtaste neu halten einen Grab.
+
+**Technik:** Kein Build-Schritt, keine fremden Server. Pisten und Farbwelten in `js/tracks.js`, Gelände als Höhenfeld in `js/course.js`, Fahrphysik in `js/player.js` (beide ohne three.js, also auch in Node testbar), Darstellung in `js/world.js`. Der Spielstand liegt lokal im Browser.
+
+**Quellen:** [three.js](https://threejs.org/) r170 (MIT, `talwaerts/vendor/`). Schrift: Jost (SIL Open Font License). Modelle, Geräusche und Musik entstehen per Code.
