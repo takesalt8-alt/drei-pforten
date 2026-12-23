@@ -201,13 +201,15 @@ def setup():
         r = np.hypot(v[:, 0], v[:, 1])
         ph = np.arctan2(v[:, 1], v[:, 0])
         k = np.clip(((v[:, 2] - LO[2]) / H_V).astype(int), 0, NZ - 1)
-        co_ph = ph - p['ang'][k]
+        ang = np.interp(v[:, 2], ZT, p['ang'])            # stufenlos, sonst Rillen je Gitterschicht
+        lock = np.interp(v[:, 2], ZT, p['lock'])
+        co_ph = ph - ang
         q = np.c_[np.cos(co_ph) * r * .35, np.sin(co_ph) * r * .35, v[:, 2] * .22 - t * 1.1]
         wp = np.c_[fbm(q, .9, 2, 1.), fbm(q, .9, 2, 5.), fbm(q, .9, 2, 9.)]
         s = fbm(q + 1.3 * wp, 1.3, 4, 2.)
-        calm = p['lock'][k] * float(smooth(2.2, 3.0, t))
+        calm = lock * float(smooth(2.2, 3.0, t))
         co = np.clip(.47 + s * .85 * (1 - calm), .20, .95)
-        w = OM * (1 - .9 * p['lock'][k]) * np.clip(1.4 - r / 8, 0, 1)
+        w = OM * (1 - .9 * lock) * np.clip(1.4 - r / 8, 0, 1)
         vel = np.c_[-v[:, 1] * w, v[:, 0] * w, 10 * (1 - float(smooth(.9, 1.6, t))) * np.ones(len(v))]
         vel[v[:, 2] < p['pool'] + .5] *= .3
         swap_mesh(liquid, v, fc, mm, vel=vel, attrs={'cocoa': co})
