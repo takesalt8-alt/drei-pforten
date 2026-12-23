@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Heiße Kartoffel</title>
-<meta name="claude:search" content="Heiße Kartoffel ist ein deutsches Partyspiel für ein Handy und zwei bis zwölf Leute. Eine Kategorie erscheint, oft mit Anfangsbuchstabe, etwa Hobbys mit P. Jeder nennt schnell etwas Passendes und gibt das Handy weiter, bis die Kartoffel nach zufälligen 30 bis 60 Sekunden platzt. Gezeichnete Küche: Die Kartoffel sitzt in der Pfanne über wachsendem Feuer, der Buchstabe hängt als Magnet am Kühlschrank, jeder Spieler hat eine eigene Kartoffelfigur. Wortspiel mit tickender Bombe.">
+<meta name="claude:search" content="Heiße Kartoffel ist ein deutsches Partyspiel für ein Handy und zwei bis zwölf Leute. Eine Kategorie erscheint, oft mit Anfangsbuchstabe, etwa Hobbys mit P. Jeder nennt schnell etwas Passendes und gibt das Handy weiter, bis die Kartoffel nach zufälligen 30 bis 60 Sekunden platzt. Gezeichnete Küche: Die Kartoffel sitzt in der Pfanne über wachsendem Feuer, der Buchstabe hängt als Magnet am Kühlschrank, jeder Spieler hat eine eigene Kartoffelfigur. Zu eigenen Themen schreibt die KI passende Aufgaben. Wortspiel mit tickender Bombe.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Partyspiel: Nenne etwas zur Kategorie und gib das Handy weiter, bevor die Kartoffel platzt.">
 <meta name="theme-color" content="#0f5f60">
@@ -40,8 +40,11 @@
       <h2 id="l-arten">Kategorien</h2>
       <div class="wahl" id="arten" role="group" aria-labelledby="l-arten"></div>
       <div id="eigenfeld" hidden>
-        <label for="eigene">Deine Kategorien, eine pro Zeile</label>
-        <textarea id="eigene" rows="4" placeholder="Dinge, die Papa immer sagt"></textarea>
+        <label for="thema">Gib ein Thema ein, die KI macht daraus Aufgaben. Aus „Berufe“ wird zum Beispiel „Berufe mit P“.</label>
+        <form id="thema-form"><input id="thema" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Berufe"><button class="leise">Hinzufügen</button></form>
+        <p id="ki-info" class="klein" role="status"></p>
+        <ul id="themen"></ul>
+        <p class="klein">Eigene Themen kommen besonders oft dran. Sollen nur sie kommen, schalte die anderen beiden Arten aus.</p>
       </div>
     </section>
     <section><button class="leise ton" aria-pressed="true"></button></section>
@@ -93,6 +96,7 @@
 </main>
 
 <script src="js/kategorien.js"></script>
+<script src="js/themen.js"></script>
 <script src="js/kartoffel.js"></script>
 <script src="js/ton.js"></script>
 <script src="js/main.js"></script>

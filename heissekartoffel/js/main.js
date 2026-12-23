@@ -4,13 +4,14 @@ const MAX_SPIELER = 12;
 document.body.insertAdjacentHTML('afterbegin', VERLAEUFE);
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const KREUZ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
 const zufall = liste => liste[Math.floor(Math.random() * liste.length)];
 
 /* ---------- Speichern ---------- */
 const laden = (k, sonst) => { try { return JSON.parse(localStorage.getItem('kartoffel.' + k)) ?? sonst; } catch (e) { return sonst; } };
 const sichern = (k, v) => { try { localStorage.setItem('kartoffel.' + k, JSON.stringify(v)); } catch (e) {} };
 
-const opt = Object.assign({ namen: ['', '', ''], leben: 3, arten: ['mit', 'ohne'], eigene: '', ton: true }, laden('opt', {}));
+const opt = Object.assign({ namen: ['', '', ''], leben: 3, arten: ['mit', 'ohne'], themen: null, entwurf: '', ton: true }, laden('opt', {}));
 let benutzt = laden('benutzt', []); // schon gezeigte Kategorien
 let S = laden('spiel', null);       // laufendes Spiel: {spieler:[{n,l,raus}], max, dran, runde}
 // Jeder Name hat eine feste Figur; ältere Spielstände kennen noch keine
@@ -19,6 +20,9 @@ if (!Array.isArray(opt.figuren)) opt.figuren = [];
 opt.figuren.length = Math.min(opt.figuren.length, opt.namen.length);
 while (opt.figuren.length < opt.namen.length) opt.figuren.push(freieFigur());
 S?.spieler.forEach((p, i) => { p.f ??= i; });
+if (!Array.isArray(opt.themen)) // die erste Fassung hatte ein Textfeld mit einer Kategorie pro Zeile
+  opt.themen = [...new Set(String(opt.eigene || '').split('\n').map(z => z.trim().slice(0, 60)).filter(Boolean))].map(t => ({ t, k: [{ w: t }] }));
+delete opt.eigene;
 const optSichern = () => sichern('opt', opt);
 const spielSichern = () => sichern('spiel', S);
 
@@ -31,12 +35,12 @@ function zeige(seite) {
 
 /* ---------- Startseite ---------- */
 function maleNamen() {
-  $('namen').innerHTML = opt.namen.map((n, i) => `<li><button class="figur" data-figur="${i}" aria-label="Figur wechseln: ${FIGUREN[opt.figuren[i]][0]}">${kopf(opt.figuren[i])}</button><input id="name-${i}" data-i="${i}" maxlength="16" autocomplete="off" enterkeyhint="next" aria-label="Name von Spieler ${i + 1}" placeholder="Spieler ${i + 1}" value="${esc(n)}">${opt.namen.length > 2 ? `<button data-weg="${i}" aria-label="Spieler ${i + 1} entfernen"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>` : ''}</li>`).join('');
+  $('namen').innerHTML = opt.namen.map((n, i) => `<li><button class="figur" data-figur="${i}" aria-label="Figur wechseln: ${FIGUREN[opt.figuren[i]][0]}">${kopf(opt.figuren[i])}</button><input id="name-${i}" data-i="${i}" maxlength="16" autocomplete="off" enterkeyhint="next" aria-label="Name von Spieler ${i + 1}" placeholder="Spieler ${i + 1}" value="${esc(n)}">${opt.namen.length > 2 ? `<button data-weg="${i}" aria-label="Spieler ${i + 1} entfernen">${KREUZ}</button>` : ''}</li>`).join('');
   $('dazu').hidden = opt.namen.length >= MAX_SPIELER;
 }
 function maleWahl() {
   $('leben').innerHTML = [1, 2, 3, 5].map(n => `<button data-v="${n}" aria-pressed="${opt.leben === n}" aria-label="${n} Leben">${n}${minikartoffel}</button>`).join('');
-  $('arten').innerHTML = [['mit', 'Mit Buchstabe'], ['ohne', 'Ohne Buchstabe'], ['eigene', 'Eigene']].map(([v, t]) => `<button data-v="${v}" aria-pressed="${opt.arten.includes(v)}">${t}</button>`).join('');
+  $('arten').innerHTML = [['mit', 'Mit Buchstabe'], ['ohne', 'Ohne Buchstabe'], ['eigene', 'Eigene Themen']].map(([v, t]) => `<button data-v="${v}" aria-pressed="${opt.arten.includes(v)}">${t}</button>`).join('');
   $('eigenfeld').hidden = !opt.arten.includes('eigene');
 }
 function maleTon() {
@@ -44,7 +48,7 @@ function maleTon() {
   for (const b of document.querySelectorAll('.ton')) { b.textContent = opt.ton ? 'Ton ist an' : 'Ton ist aus'; b.setAttribute('aria-pressed', opt.ton); }
 }
 function startseite() {
-  maleNamen(); maleWahl(); maleTon();
+  maleNamen(); maleWahl(); maleThemen(); maleTon();
   $('hinweis').textContent = '';
   $('fortsetzen').hidden = !S;
   zeige('start');
@@ -79,28 +83,79 @@ $('arten').onclick = e => {
   $('hinweis').textContent = '';
   optSichern(); maleWahl();
 };
-$('eigene').value = opt.eigene;
-$('eigene').oninput = e => { opt.eigene = e.target.value; $('hinweis').textContent = ''; optSichern(); };
+
+/* ---------- Eigene Themen ---------- */
+const laeuft = new Map(); // Thema -> AbortController, solange die KI schreibt
+let kiMeldung = '';
+const aufgabe = k => k.w + (k.b ? ' mit ' + k.b : '');
+function maleThemen() {
+  $('themen').innerHTML = opt.themen.map((t, i) => `<li><div><strong>${esc(t.t)}</strong><button class="weg" data-thema-weg="${i}" aria-label="Thema ${esc(t.t)} entfernen">${KREUZ}</button></div>
+    ${laeuft.has(t) ? '<p class="denkt">Die KI denkt sich Aufgaben aus …</p>' : `<div class="aufgaben">${t.k.map((k, j) => `<button data-t="${i}" data-k="${j}" aria-label="${esc(aufgabe(k))} entfernen">${esc(aufgabe(k))}${KREUZ}</button>`).join('')}</div><button class="leise" data-neu="${i}">Andere Aufgaben</button>`}</li>`).join('');
+  $('ki-info').textContent = kiMeldung;
+}
+async function fuelle(t, nochmal) {
+  t.k = Themen.aufgabenOhneKI(t.t); // sofort spielbar, die KI ersetzt sie gleich
+  const stopp = new AbortController();
+  laeuft.set(t, stopp); kiMeldung = '';
+  optSichern(); maleThemen();
+  try {
+    const k = await Themen.aufgabenMitKI(t.t, { signal: stopp.signal, ...(nochmal && { cache: false }) });
+    if (!stopp.signal.aborted) t.k = k;
+  } catch (e) {
+    if (stopp.signal.aborted || e?.code === 'cancelled') return;
+    kiMeldung = e?.code === 'keine_ki' ? 'Hier ist keine KI verfügbar. Die Buchstaben sind zufällig gewählt.'
+      : ['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(e?.code) ? 'Das Spiel darf die KI nicht benutzen. Die Buchstaben sind zufällig gewählt.'
+      : e?.code === 'rate_limited' ? 'Die KI ist gerade ausgelastet. Bis dahin gelten zufällige Buchstaben, versuch es später noch einmal.'
+      : 'Die KI hat nicht richtig geantwortet. Die Buchstaben sind zufällig gewählt, tippe auf „Andere Aufgaben“ für einen neuen Versuch.';
+  } finally {
+    if (laeuft.get(t) === stopp) laeuft.delete(t);
+    optSichern(); maleThemen();
+  }
+}
+function themaDazu() {
+  const t = $('thema').value.replace(/\s+/g, ' ').trim();
+  if (!t) return $('thema').focus();
+  $('thema').value = opt.entwurf = ''; $('hinweis').textContent = '';
+  if (opt.themen.some(x => x.t.toLowerCase() === t.toLowerCase())) return optSichern();
+  opt.themen.unshift({ t, k: [] });
+  fuelle(opt.themen[0]);
+}
+$('thema').value = opt.entwurf;
+$('thema').oninput = e => { opt.entwurf = e.target.value; optSichern(); };
+$('thema-form').onsubmit = e => { e.preventDefault(); themaDazu(); };
+$('themen').onclick = e => {
+  const d = e.target.closest('button')?.dataset; if (!d) return;
+  if (d.neu) return fuelle(opt.themen[d.neu], true);
+  const weg = d.themaWeg ?? d.t, t = opt.themen[weg];
+  if (d.k) t.k.splice(d.k, 1);
+  if (d.themaWeg || !t.k.length) { laeuft.get(t)?.abort(); laeuft.delete(t); opt.themen.splice(weg, 1); }
+  optSichern(); maleThemen();
+};
 for (const b of document.querySelectorAll('.ton')) b.onclick = () => { opt.ton = !opt.ton; optSichern(); maleTon(); };
 
 /* ---------- Kategorien ziehen, ohne Wiederholung ---------- */
 function topf() {
-  const t = [];
-  if (opt.arten.includes('mit')) for (const [w, bs] of MIT_BUCHSTABE) t.push([...bs].map(b => ({ w, b })));
-  if (opt.arten.includes('ohne')) for (const w of OHNE_BUCHSTABE) t.push([{ w }]);
-  if (opt.arten.includes('eigene')) for (const w of new Set(opt.eigene.split('\n').map(z => z.trim().slice(0, 80)).filter(Boolean))) t.push([{ w }]);
-  return t; // je Wort eine Gruppe
+  const t = { // je Art eine Liste von Gruppen, eine Gruppe ist ein Wort oder ein Thema
+    mit: () => MIT_BUCHSTABE.map(([w, bs]) => [...bs].map(b => ({ w, b }))),
+    ohne: () => OHNE_BUCHSTABE.map(w => [{ w }]),
+    eigene: () => opt.themen.map(x => x.k).filter(k => k.length),
+  };
+  return opt.arten.map(a => ({ a, g: t[a]() })).filter(x => x.g.length);
 }
 const schluessel = k => k.w + '|' + (k.b || '');
 let kat = null;
 function zieheKategorie() {
-  const alle = topf(), frisch = l => l.map(g => g.filter(k => !benutzt.includes(schluessel(k)))).filter(g => g.length);
-  let rest = frisch(alle);
-  if (!rest.length) { benutzt = []; rest = alle; }
-  // Mit und ohne Buchstabe kommen gleich oft vor; dasselbe Wort nicht zweimal nacheinander
-  const mit = rest.filter(g => g[0].b), ohne = rest.filter(g => !g[0].b);
-  let l = !mit.length ? ohne : !ohne.length ? mit : Math.random() < .5 ? mit : ohne;
-  const anders = l.filter(g => g[0].w !== kat?.w);
+  // Mit und ohne Buchstabe kommen gleich oft vor, eigene Themen in der Hälfte der Runden
+  const { g: alle } = zufall(topf().flatMap(x => x.a === 'eigene' ? [x, x] : [x]));
+  const ohne = weg => alle.map(g => g.filter(k => !weg(k))).filter(g => g.length);
+  let l = ohne(k => benutzt.includes(schluessel(k)));
+  if (!l.length) { // alle durch: diese Art von vorn, nur nicht gleich dieselbe Aufgabe
+    const s = new Set(alle.flat().map(schluessel));
+    benutzt = benutzt.filter(b => !s.has(b));
+    l = ohne(k => kat && schluessel(k) === schluessel(kat));
+    if (!l.length) l = alle;
+  }
+  const anders = l.filter(g => !g.some(k => k.w === kat?.w));
   if (anders.length) l = anders;
   kat = zufall(zufall(l));
   benutzt.push(schluessel(kat));
@@ -115,7 +170,7 @@ function naechster(i, schritt = 1) {
   return i;
 }
 function neuesSpiel() {
-  if (!topf().length) { $('hinweis').textContent = opt.arten.includes('eigene') ? 'Trag mindestens eine eigene Kategorie ein.' : 'Wähle mindestens eine Art von Kategorien.'; return; }
+  if (!topf().length) { $('hinweis').textContent = opt.arten.includes('eigene') ? 'Trag mindestens ein eigenes Thema ein.' : 'Wähle mindestens eine Art von Kategorien.'; return; }
   S = { spieler: opt.namen.map((n, i) => ({ n: n.trim() || 'Spieler ' + (i + 1), f: opt.figuren[i], l: opt.leben, raus: 0 })), max: opt.leben, dran: 0, runde: 1 };
   S.dran = Math.floor(Math.random() * S.spieler.length);
   Ton.start();
