@@ -1,0 +1,47 @@
+partdown 2
+part "Eisenlaschen am Spant" {
+  material "Wrought iron" (density: 0.0077 g/mm3)
+  color "#3d4042"
+  made by forge then weld
+  or made by cast
+
+  // Laschen über den Stößen, vorn und hinten
+  sketch front_plate on xz(20) {
+    front_plate_0 = polygon([[6.59, 381.7], [9.53, 402.1], [12.99, 422.42], [16.98, 442.63], [21.53, 462.72], [26.65, 482.66], [-1.86, 490.91], [-7.72, 470.27], [-12.98, 449.47], [-17.67, 428.55], [-21.8, 407.52], [-25.39, 386.39]])
+  }
+  front_lash = extrude(front_plate, 3.4)
+  front_lash_edge = chamfer(edges(front_lash.end), 1.1)
+  sketch back_plate on xz(-18.8) {
+    back_plate_0 = polygon([[1.26, 183.92], [0.16, 204.63], [-0.6, 225.33], [-1.01, 246.03], [-1.05, 266.72], [-0.69, 287.4], [-35.4, 288.86], [-36.31, 267.51], [-36.81, 246.16], [-36.92, 224.82], [-36.67, 203.5], [-36.09, 182.2]])
+  }
+  back_lash = extrude(back_plate, 3.4, down: true)
+  back_lash_edge = chamfer(edges(back_lash.end), 1.1)
+  sketch low_plate on xz(20) {
+    low_plate_0 = polygon([[-3.46, 196.72], [-4.31, 216.19], [-4.85, 235.66], [-5.07, 255.13], [-4.96, 274.6], [-32.02, 275.4], [-32.64, 255.46], [-32.91, 235.51], [-32.85, 215.58], [-32.49, 195.66]])
+  }
+  low_lash = extrude(low_plate, 3.2)
+  low_lash_edge = chamfer(edges(low_lash.end), 1)
+  sketch foot_plate on xz(20.5) { foot_plate = polygon([[22.36, 6.27], [19.21, 29.65], [16.17, 52.97], [13.28, 76.27], [-30.6, 71.61], [-28.27, 47.9], [-25.78, 24.26], [-23.21, 0.68]]) }
+  shoe = extrude(foot_plate, 3)
+  shoe_edge = chamfer(edges(shoe.end), 1)
+  // Durchgehende Bolzen
+  sketch bolt_plan on xz(22.6) { bolts = repeat(ngon(6, across: 7.5), at: [[-18.2, 398.79], [3.35, 395.28], [-13.39, 424.98], [7.69, 420.83], [-7.72, 451], [12.88, 446.22], [-1.15, 476.83], [18.94, 471.41], [-15.92, 24.55], [9.56, 27.61], [-18.84, 50.75], [6.34, 53.61]]) + repeat(ngon(6, across: 7.5), at: [[-27.75, 209.07], [-9.07, 209.57], [-27.85, 262.02], [-9.7, 261.7]]) }
+  bolts = extrude(bolt_plan, 5, draft: 8 deg)
+  sketch back_bolt_plan on xz(-21) { bolts = repeat(ngon(6, across: 7.5), at: [[-30.2, 195.74], [-5.75, 196.63], [-30.78, 222.26], [-6.66, 222.65], [-30.79, 248.8], [-7.01, 248.66], [-30.2, 275.35], [-6.78, 274.65]]) }
+  back_bolts = extrude(back_bolt_plan, 5, down: true, draft: 8 deg)
+  // Umlaufende Bänder
+  frame band_seat_0 = place(origin: [-12.923, 1.2, 117.528], z: [-0.086, 0, 0.996], x: [0, 1, 0])
+  sketch band_plan_0 on band_seat_0 { outline = rect(45.5, 52.43, corner: 2) - rect(41, 48.23, corner: 1.2) }
+  band_0 = extrude(band_plan_0, 9, both: true)
+  band_edge_0 = chamfer(edges(band_0.start + band_0.end, band_0.sides), 0.6)
+  frame band_seat_1 = place(origin: [-16.657, 1.2, 314.368], z: [0.068, 0, 0.998], x: [0, 1, 0])
+  sketch band_plan_1 on band_seat_1 { outline = rect(45.5, 47.48, corner: 2) - rect(41, 43.28, corner: 1.2) }
+  band_1 = extrude(band_plan_1, 9, both: true)
+  band_edge_1 = chamfer(edges(band_1.start + band_1.end, band_1.sides), 0.6)
+  frame band_seat_2 = place(origin: [25.739, 1.2, 528.485], z: [0.338, 0, 0.941], x: [0, 1, 0])
+  sketch band_plan_2 on band_seat_2 { outline = rect(45.5, 41.98, corner: 2) - rect(41, 37.78, corner: 1.2) }
+  band_2 = extrude(band_plan_2, 8, both: true)
+  band_edge_2 = chamfer(edges(band_2.start + band_2.end, band_2.sides), 0.6)
+  foot_cut = cut(below: xy(0))
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,35 @@
+partdown 2
+part "Relingstützen" {
+  material "Wrought iron" (density: 0.0077 g/mm3)
+  color "#3d4042"
+  made by forge then weld
+  or made by cast
+
+  param tall: length = 105 in 90..120 "Höhe"
+  // Fußplatte über dem Fußholz
+  sketch saddle_side on yz { saddle = polygon([[-11, 0], [-11, 8], [-7.2, 13], [7.2, 13], [11, 8], [11, 0], [9, 0], [9, 7], [6, 11], [-6, 11], [-9, 7], [-9, 0]]) }
+  saddle = extrude(saddle_side, 15, both: true)
+  // Geschmiedete Stütze mit Kugelbunden
+  sketch stanchion_half on xz { half = polygon([[0, 11], [5.5, 11], [5.5, 15], [3.4, 19], [2.7, 22], [2.7, 46], [4, 47.5], [5, 50], [5, 53], [4, 55.5], [2.7, 57], [2.7, 82], [3.6, 85], [5.5, 88], [5.5, 91], [0, 91]]) }
+  stanchion = revolve(stanchion_half, axis: y)
+  // Bügel über den Handlauf
+  sketch strap_side on yz { strap = polygon([[-12.4, tall - 16], [-12.4, tall - 3.4], [-8.6, tall + 1.6], [8.6, tall + 1.6], [12.4, tall - 3.4], [12.4, tall - 16], [10.8, tall - 16], [10.8, tall - 4], [7.9, tall - 0.2], [-7.9, tall - 0.2], [-10.8, tall - 4], [-10.8, tall - 16]]) }
+  strap = extrude(strap_side, 9, both: true)
+  sketch yoke_plan on xy(87) { yoke = rect(9, 24.8) }
+  yoke = extrude(yoke_plan, 3.5)
+  // Schrägstrebe nach hinten ins Deck
+  stay = tube(along: [[0, 0, 70], [0, 15, 46], [0, 34, 1]], d: 3.6, bend: 8)
+  sketch stay_foot_plan on xy { stay_foot = rect(14, 18, center: [0, 34], corner: 3) }
+  stay_foot = extrude(stay_foot_plan, 2.6)
+  stay_foot_edge = chamfer(edges(stay_foot.end), 0.8)
+  // Bolzen
+  sketch bolts_plan on xy(2) { bolts = repeat(ngon(6, across: 4), at: [[0, 28.5], [0, 39.5]]) }
+  bolts = extrude(bolts_plan, 2.4)
+  sketch side_bolts_plan on xz(10) { side_bolts = repeat(ngon(6, across: 3.6), at: [[-4.5, 4], [4.5, 4]]) }
+  side_bolts = extrude(side_bolts_plan, 2.6)
+  sketch top_bolts_plan on xz(12) { top_bolts = repeat(ngon(6, across: 3.4), at: [[0, tall - 7], [0, tall - 13]]) }
+  top_bolts = extrude(top_bolts_plan, 1.6)
+  // Durchlaufende Eisenstange auf halber Höhe
+  mid_rod = tube(along: [[-100, 0, 51.5], [100, 0, 51.5]], d: 2.8)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

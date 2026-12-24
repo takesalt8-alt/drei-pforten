@@ -1,0 +1,43 @@
+partdown 2
+part "Schiffslaterne" {
+  material "Wrought iron" (density: 0.0077 g/mm3)
+  color "#3d4042"
+  made by forge then weld
+  or made by cast
+
+  // Vierkantfuß mit Bolzen
+  sketch foot_plan on xy { foot = rect(34, 34, corner: 4) }
+  foot = extrude(foot_plan, 5)
+  foot_edge = chamfer(edges(foot.end), 1.5)
+  sketch bolt_plan on xy(4) { bolts = repeat(ngon(6, across: 5), at: grid(center: [0, 0], count: [2, 2], step: [24, 24])) }
+  bolts = extrude(bolt_plan, 4)
+  // Profilierter Sockel
+  sketch plinth_half on xz { half = polygon([[0, 4], [12, 4], [12, 8], [8, 13], [6.5, 20], [6.5, 34], [8.5, 36], [8.5, 40], [5, 43], [0, 43]]) }
+  plinth = revolve(plinth_half, axis: y)
+  // Geschwungener Mast wie ein Hirtenstab
+  post = tube(along: [[0, 0, 38], [-5, 0, 130], [6, 0, 234], [52, 0, 238], [52, 0, 212]], d: 7, bend: 18)
+  curl = tube(along: [[-1, 0, 184], [8, 0, 212], [28, 0, 211], [26, 0, 193], [14, 0, 196]], d: 4, bend: 7)
+  sketch cuff_low on xy(92) { cuff = circle(r: 5.6, center: [-3, 0]) }
+  cuff = extrude(cuff_low, 7)
+  sketch cuff_high on xy(168) { cuff = circle(r: 5.6, center: [-1, 0]) }
+  cuff_top = extrude(cuff_high, 6)
+  // Ring und Haken
+  hook = tube(along: [[52, 0, 217], [52, 0, 205]], d: 5)
+  sketch eye_plan on xz { eye = circle(r: 6, center: [52, 203]) - circle(r: 3.6, center: [52, 203]) }
+  eye = extrude(eye_plan, 3, both: true)
+  // Haube
+  sketch hood_half on xz { half = polygon([[52, 200], [55, 200], [55, 196], [59, 194], [59, 190], [63, 187], [63, 183], [76, 174], [76, 171], [70, 171], [52, 180]]) }
+  hood = revolve(hood_half, axis: y, at: 52)
+  // Boden
+  sketch floor_half on xz { half = polygon([[52, 118], [56, 119], [59, 123], [70, 126], [73, 129], [73, 133], [52, 133]]) }
+  floor_cup = revolve(floor_half, axis: y, at: 52)
+  // Käfig aus sechs Stäben und zwei Ringen
+  sketch cage_plan on xy(131) { bars = move(spin(rect(3.2, 3.2, center: [19, 0]), count: 6), by: [52, 0]) }
+  cage = extrude(cage_plan, 42)
+  sketch ring_plan on xy(150) { outline = circle(r: 21.2, center: [52, 0]) - circle(r: 18, center: [52, 0]) }
+  cage_ring = extrude(ring_plan, 3)
+  // Tropfen unter dem Boden
+  sketch drop_half on xz { half = polygon([[52, 108], [54, 110], [55, 114], [53, 119], [52, 119]]) }
+  drop = revolve(drop_half, axis: y, at: 52)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

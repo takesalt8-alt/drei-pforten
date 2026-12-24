@@ -1,0 +1,108 @@
+partdown 2
+part "Blitzfängerturm" {
+  material "Wrought iron" (density: 0.0077 g/mm3)
+  color "#3d4042"
+  made by forge then weld
+  or made by cast
+
+  // Genieteter Gitterfuß
+  frame leg_0_seat = place(origin: [-62.275, -62.275, -1.962], z: [0.137, 0.137, 0.981], x: [-0.707, 0.707, 0])
+  sketch leg_0_plan on leg_0_seat { outline = rect(9, 9) }
+  leg_0 = extrude(leg_0_plan, 211.96)
+  frame leg_1_seat = place(origin: [62.275, -62.275, -1.962], z: [-0.137, 0.137, 0.981], x: [-0.707, -0.707, 0])
+  sketch leg_1_plan on leg_1_seat { outline = rect(9, 9) }
+  leg_1 = extrude(leg_1_plan, 211.96)
+  frame leg_2_seat = place(origin: [62.275, 62.275, -1.962], z: [-0.137, -0.137, 0.981], x: [0.707, -0.707, 0])
+  sketch leg_2_plan on leg_2_seat { outline = rect(9, 9) }
+  leg_2 = extrude(leg_2_plan, 211.96)
+  frame leg_3_seat = place(origin: [-62.275, 62.275, -1.962], z: [0.137, -0.137, 0.981], x: [0.707, 0.707, 0])
+  sketch leg_3_plan on leg_3_seat { outline = rect(9, 9) }
+  leg_3 = extrude(leg_3_plan, 211.96)
+  frame brace_0_0a_seat = place(origin: [-61.16, -61.16, 6], z: [0.739, 0.093, 0.667], x: [-0.125, 0.992, 0])
+  sketch brace_0_0a_plan on brace_0_0a_seat { outline = rect(5, 3) }
+  brace_0_0a = extrude(brace_0_0a_plan, 146.92)
+  frame brace_0_0b_seat = place(origin: [61.16, -61.16, 6], z: [-0.739, 0.093, 0.667], x: [-0.125, -0.992, 0])
+  sketch brace_0_0b_plan on brace_0_0b_seat { outline = rect(3, 5) }
+  brace_0_0b = extrude(brace_0_0b_plan, 146.92)
+  frame brace_0_1a_seat = place(origin: [-47.44, -47.44, 104], z: [0.652, 0.105, 0.751], x: [-0.159, 0.987, 0])
+  sketch brace_0_1a_plan on brace_0_1a_seat { outline = rect(5, 3) }
+  brace_0_1a = extrude(brace_0_1a_plan, 125.25)
+  frame brace_0_1b_seat = place(origin: [47.44, -47.44, 104], z: [-0.652, 0.105, 0.751], x: [-0.159, -0.987, 0])
+  sketch brace_0_1b_plan on brace_0_1b_seat { outline = rect(3, 5) }
+  brace_0_1b = extrude(brace_0_1b_plan, 125.25)
+  frame girt_0_seat = place(origin: [-47.44, -47.44, 104], z: [1, 0, 0], x: [0, 1, 0])
+  sketch girt_0_plan on girt_0_seat { outline = rect(6, 6) }
+  girt_0 = extrude(girt_0_plan, 94.88)
+  frame brace_1_0a_seat = place(origin: [61.16, -61.16, 6], z: [-0.093, 0.739, 0.667], x: [-0.992, -0.125, 0])
+  sketch brace_1_0a_plan on brace_1_0a_seat { outline = rect(5, 3) }
+  brace_1_0a = extrude(brace_1_0a_plan, 146.92)
+  frame brace_1_0b_seat = place(origin: [61.16, 61.16, 6], z: [-0.093, -0.739, 0.667], x: [0.992, -0.125, 0])
+  sketch brace_1_0b_plan on brace_1_0b_seat { outline = rect(3, 5) }
+  brace_1_0b = extrude(brace_1_0b_plan, 146.92)
+  frame brace_1_1a_seat = place(origin: [47.44, -47.44, 104], z: [-0.105, 0.652, 0.751], x: [-0.987, -0.159, 0])
+  sketch brace_1_1a_plan on brace_1_1a_seat { outline = rect(5, 3) }
+  brace_1_1a = extrude(brace_1_1a_plan, 125.25)
+  frame brace_1_1b_seat = place(origin: [47.44, 47.44, 104], z: [-0.105, -0.652, 0.751], x: [0.987, -0.159, 0])
+  sketch brace_1_1b_plan on brace_1_1b_seat { outline = rect(3, 5) }
+  brace_1_1b = extrude(brace_1_1b_plan, 125.25)
+  frame girt_1_seat = place(origin: [47.44, -47.44, 104], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch girt_1_plan on girt_1_seat { outline = rect(6, 6) }
+  girt_1 = extrude(girt_1_plan, 94.88)
+  frame brace_2_0a_seat = place(origin: [61.16, 61.16, 6], z: [-0.739, -0.093, 0.667], x: [0.125, -0.992, 0])
+  sketch brace_2_0a_plan on brace_2_0a_seat { outline = rect(5, 3) }
+  brace_2_0a = extrude(brace_2_0a_plan, 146.92)
+  frame brace_2_0b_seat = place(origin: [-61.16, 61.16, 6], z: [0.739, -0.093, 0.667], x: [0.125, 0.992, 0])
+  sketch brace_2_0b_plan on brace_2_0b_seat { outline = rect(3, 5) }
+  brace_2_0b = extrude(brace_2_0b_plan, 146.92)
+  frame brace_2_1a_seat = place(origin: [47.44, 47.44, 104], z: [-0.652, -0.105, 0.751], x: [0.159, -0.987, 0])
+  sketch brace_2_1a_plan on brace_2_1a_seat { outline = rect(5, 3) }
+  brace_2_1a = extrude(brace_2_1a_plan, 125.25)
+  frame brace_2_1b_seat = place(origin: [-47.44, 47.44, 104], z: [0.652, -0.105, 0.751], x: [0.159, 0.987, 0])
+  sketch brace_2_1b_plan on brace_2_1b_seat { outline = rect(3, 5) }
+  brace_2_1b = extrude(brace_2_1b_plan, 125.25)
+  frame girt_2_seat = place(origin: [47.44, 47.44, 104], z: [-1, 0, 0], x: [0, -1, 0])
+  sketch girt_2_plan on girt_2_seat { outline = rect(6, 6) }
+  girt_2 = extrude(girt_2_plan, 94.88)
+  frame brace_3_0a_seat = place(origin: [-61.16, 61.16, 6], z: [0.093, -0.739, 0.667], x: [0.992, 0.125, 0])
+  sketch brace_3_0a_plan on brace_3_0a_seat { outline = rect(5, 3) }
+  brace_3_0a = extrude(brace_3_0a_plan, 146.92)
+  frame brace_3_0b_seat = place(origin: [-61.16, -61.16, 6], z: [0.093, 0.739, 0.667], x: [-0.992, 0.125, 0])
+  sketch brace_3_0b_plan on brace_3_0b_seat { outline = rect(3, 5) }
+  brace_3_0b = extrude(brace_3_0b_plan, 146.92)
+  frame brace_3_1a_seat = place(origin: [-47.44, 47.44, 104], z: [0.105, -0.652, 0.751], x: [0.987, 0.159, 0])
+  sketch brace_3_1a_plan on brace_3_1a_seat { outline = rect(5, 3) }
+  brace_3_1a = extrude(brace_3_1a_plan, 125.25)
+  frame brace_3_1b_seat = place(origin: [-47.44, -47.44, 104], z: [0.105, 0.652, 0.751], x: [-0.987, 0.159, 0])
+  sketch brace_3_1b_plan on brace_3_1b_seat { outline = rect(3, 5) }
+  brace_3_1b = extrude(brace_3_1b_plan, 125.25)
+  frame girt_3_seat = place(origin: [-47.44, 47.44, 104], z: [0, -1, 0], x: [1, 0, 0])
+  sketch girt_3_plan on girt_3_seat { outline = rect(6, 6) }
+  girt_3 = extrude(girt_3_plan, 94.88)
+  // Fußplatten mit Ankerbolzen
+  sketch pad_plan on xy { pads = repeat(rect(26, 26, corner: 3), at: grid(center: [0, 0], count: [2, 2], step: [124, 124])) }
+  pads = extrude(pad_plan, 6)
+  pads_edge = chamfer(edges(pads.end), 1.4)
+  sketch pad_bolts on xy(5) { bolts = spin(repeat(ngon(6, across: 5), at: [[53.5, 53.5], [70.5, 53.5], [53.5, 70.5], [70.5, 70.5]]), count: 4) }
+  pad_bolt = extrude(pad_bolts, 4)
+  // Kopfplatte
+  sketch deck_plan on xy(200) { deck = turn(ngon(8, across: 92), 22.5 deg) }
+  deck = extrude(deck_plan, 9)
+  deck_edges = chamfer(edges(deck.end + deck.start, deck.sides), 2)
+  sketch deck_bolts on xy(208) { bolts = spin(ngon(6, across: 6, center: [39, 0]), count: 8) }
+  deck_bolt = extrude(deck_bolts, 4)
+  // Kern unter der Wicklung, mit Endscheiben
+  sketch core_half on xz { half = polygon([[0, 208], [38, 208], [38, 215], [30, 217], [30, 324], [38, 326], [38, 333], [32, 337], [0, 337]]) }
+  core = revolve(core_half, axis: y)
+  // Isolatorenstapel, nach oben schmaler
+  sketch stack_half on xz { half = polygon([[0, 336], [15, 336], [15, 340.84], [33, 343.92], [33, 347], [18, 351.84], [15, 353.6], [15, 358], [15, 362.84], [33, 365.92], [33, 369], [18, 373.84], [15, 375.6], [15, 380], [15, 384.84], [33, 387.92], [33, 391], [18, 395.84], [15, 397.6], [15, 402], [0, 402]]) }
+  stack = revolve(stack_half, axis: y)
+  sketch stack_top_half on xz { half = polygon([[0, 401], [12, 401], [12, 404.96], [26, 407.48], [26, 410], [15, 413.96], [12, 415.4], [12, 419], [12, 422.96], [26, 425.48], [26, 428], [15, 431.96], [12, 433.4], [12, 437], [12, 440.96], [26, 443.48], [26, 446], [15, 449.96], [12, 451.4], [12, 455], [0, 455]]) }
+  stack_top = revolve(stack_top_half, axis: y)
+  // Kelch trägt den Käfig
+  sketch cup_half on xz { half = polygon([[0, 454], [13, 454], [13, 460], [21, 466], [26, 474], [26, 480], [20, 480], [15, 476], [0, 476]]) }
+  cup = revolve(cup_half, axis: y)
+  // Vier Zugstangen spannen die Wicklung
+  sketch rod_plan on xy(205) { rods = spin(circle(r: 2, center: [35, 0]), count: 4) }
+  rods = extrude(rod_plan, 130)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

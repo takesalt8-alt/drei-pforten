@@ -1,0 +1,188 @@
+partdown 2
+part "Schornstein" {
+  material "Wrought iron" (density: 0.0077 g/mm3)
+  color "#3d4042"
+  made by forge then weld
+  or made by cast
+
+  // Schräg stehender, genieteter Schlot; Mantel aus vier Blechschüssen
+  frame low_seat = place(origin: [-4.693, 0, -29.631], z: [0.156, 0, 0.988], x: [0.988, 0, -0.156])
+  sketch low_plan on low_seat { outline = turn(ngon(40, across: 156), 4.5 deg) }
+  low = extrude(low_plan, 175)
+  frame mid_seat = place(origin: [21.901, 0, 138.276], z: [0.156, 0, 0.988], x: [0.988, 0, -0.156])
+  sketch mid_plan on mid_seat { outline = turn(ngon(40, across: 151), 4.5 deg) }
+  mid = extrude(mid_plan, 125)
+  frame high_seat = place(origin: [40.673, 0, 256.799], z: [0.156, 0, 0.988], x: [0.988, 0, -0.156])
+  sketch high_plan on high_seat { outline = turn(ngon(40, across: 156), 4.5 deg) }
+  high = extrude(high_plan, 125)
+  frame top_seat = place(origin: [59.445, 0, 375.322], z: [0.156, 0, 0.988], x: [0.988, 0, -0.156])
+  sketch top_plan on top_seat { outline = turn(ngon(40, across: 151), 4.5 deg) }
+  top_shell = extrude(top_plan, 130)
+  // Innen hohl
+  frame bore_seat = place(origin: [25.03, 0, 158.03], z: [0.156, 0, 0.988], x: [0.988, 0, -0.156])
+  sketch bore_plan on bore_seat { bore = turn(ngon(40, across: 143), 4.5 deg) }
+  bore_body = cut(bore_plan, from: -400, depth: 400)
+  // Aufgerissener Rand, vorn und hinten verschieden
+  sketch tear_front on xz { outline = polygon([[-60, 752], [-60, 505.8], [-36.53, 509.97], [-18.35, 489.39], [5.59, 509.74], [27.71, 481.64], [49.31, 506.65], [71.04, 474.22], [90.25, 510.8], [113.4, 485.39], [134.17, 514.96], [153.98, 472.69], [178.04, 515.57], [197.48, 487.46], [220, 506.01], [220, 752]]) }
+  torn_front = cut(tear_front, from: -130, depth: 130)
+  sketch tear_back on xz { outline = polygon([[-60, 738], [-60, 492.14], [-34.87, 493.51], [-10.91, 457.33], [15.11, 511.01], [42.35, 469.14], [68.21, 498.95], [95.32, 449.86], [118.27, 504.75], [144.82, 452.69], [171.95, 492.18], [193.71, 458.23], [220, 477.13], [220, 738]]) }
+  torn_back = cut(tear_back, depth: 130)
+  // Rostloch vorn
+  sketch rust_hole on xz { outline = polygon([[84, 398], [96, 404], [104, 398], [112, 408], [109, 421], [114, 432], [101, 437], [95, 430], [86, 434], [83, 420], [77, 411]]) }
+  rust = cut(rust_hole, from: -120, depth: 90)
+  // Senkrechte Stoßlaschen, je Schuss versetzt
+  frame lap_a_seat = place(origin: [0.626, 0, 3.951], z: [0.156, 0, 0.988], x: [0.988, 0, -0.156])
+  sketch lap_a_plan on lap_a_seat { laps = spin(rect(5, 17, center: [78, 0]), count: 5) }
+  lap_a = extrude(lap_a_plan, 134)
+  frame lap_b_seat = place(origin: [23.152, 0, 146.178], z: [0.156, 0, 0.988], x: [0.988, 0, -0.156])
+  sketch lap_b_plan on lap_b_seat { laps = spin(turn(rect(5, 17, center: [75.5, 0]), 36 deg), count: 5) }
+  lap_b = extrude(lap_b_plan, 110)
+  frame lap_c_seat = place(origin: [41.612, 0, 262.725], z: [0.156, 0, 0.988], x: [0.988, 0, -0.156])
+  sketch lap_c_plan on lap_c_seat { laps = spin(rect(5, 17, center: [78, 0]), count: 5) }
+  lap_c = extrude(lap_c_plan, 112)
+  // Fußring mit Ankerbolzen
+  sketch foot_plan on xy { foot = ngon(32, across: 196) }
+  foot = extrude(foot_plan, 7)
+  foot_edge = chamfer(edges(foot.end), 1.6)
+  sketch foot_bolt_plan on xy(6) { bolts = spin(ngon(6, across: 9, center: [89, 0]), count: 12) }
+  foot_bolts = extrude(foot_bolt_plan, 6)
+  // Knaggen stützen den Mantel
+  sketch gusset_side on xz { gusset = polygon([[60, 5], [94, 5], [94, 11], [83, 46], [60, 46]]) }
+  gusset = extrude(gusset_side, 5, both: true)
+  gussets = spin(gusset, count: 6, about: z)
+  // Nietreihen an den Schüssen
+  frame rivet_a_seat = place(origin: [20.649, 0, 130.375], z: [0.156, 0, 0.988], x: [0.988, 0, -0.156])
+  sketch rivet_a_plan on rivet_a_seat { outline = spin(ngon(6, across: 5, center: [78.6, 0]), count: 34) }
+  rivet_a = extrude(rivet_a_plan, 4.2)
+  frame rivet_b_seat = place(origin: [23.622, 0, 149.141], z: [0.156, 0, 0.988], x: [0.988, 0, -0.156])
+  sketch rivet_b_plan on rivet_b_seat { outline = spin(ngon(6, across: 5, center: [76.1, 0]), count: 34) }
+  rivet_b = extrude(rivet_b_plan, 4.2)
+  frame rivet_c_seat = place(origin: [39.421, 0, 248.897], z: [0.156, 0, 0.988], x: [0.988, 0, -0.156])
+  sketch rivet_c_plan on rivet_c_seat { outline = spin(ngon(6, across: 5, center: [76.1, 0]), count: 34) }
+  rivet_c = extrude(rivet_c_plan, 4.2)
+  frame rivet_d_seat = place(origin: [41.924, 0, 264.7], z: [0.156, 0, 0.988], x: [0.988, 0, -0.156])
+  sketch rivet_d_plan on rivet_d_seat { outline = spin(ngon(6, across: 5, center: [78.6, 0]), count: 34) }
+  rivet_d = extrude(rivet_d_plan, 4.2)
+  frame rivet_e_seat = place(origin: [58.506, 0, 369.395], z: [0.156, 0, 0.988], x: [0.988, 0, -0.156])
+  sketch rivet_e_plan on rivet_e_seat { outline = spin(ngon(6, across: 5, center: [78.6, 0]), count: 34) }
+  rivet_e = extrude(rivet_e_plan, 4.2)
+  frame rivet_f_seat = place(origin: [61.322, 0, 387.174], z: [0.156, 0, 0.988], x: [0.988, 0, -0.156])
+  sketch rivet_f_plan on rivet_f_seat { outline = spin(ngon(6, across: 5, center: [76.1, 0]), count: 34) }
+  rivet_f = extrude(rivet_f_plan, 4.2)
+  frame rivet_g_seat = place(origin: [70.083, 0, 442.484], z: [0.156, 0, 0.988], x: [0.988, 0, -0.156])
+  sketch rivet_g_plan on rivet_g_seat { outline = spin(ngon(6, across: 5, center: [76.1, 0]), count: 30) }
+  rivet_g = extrude(rivet_g_plan, 4.2)
+  // Steigeisen rechts vorn
+  frame rung_0_0_seat = place(origin: [31.562, -68.862, 35.5], z: [0.312, -0.949, -0.049], x: [0.95, 0.313, 0])
+  sketch rung_0_0_plan on rung_0_0_seat { outline = ngon(6, across: 4) }
+  rung_0_0 = extrude(rung_0_0_plan, 24.54)
+  frame rung_0_1_seat = place(origin: [40.029, -90.871, 34.159], z: [-0.982, -0.107, 0.156], x: [0.109, -0.994, 0])
+  sketch rung_0_1_plan on rung_0_1_seat { outline = ngon(6, across: 4) }
+  rung_0_1 = extrude(rung_0_1_plan, 39.62)
+  frame rung_0_2_seat = place(origin: [2.307, -96.2, 40.133], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch rung_0_2_plan on rung_0_2_seat { outline = ngon(6, across: 4) }
+  rung_0_2 = extrude(rung_0_2_plan, 25.40)
+  frame rung_1_0_seat = place(origin: [37.194, -68.862, 71.056], z: [0.312, -0.949, -0.049], x: [0.95, 0.313, 0])
+  sketch rung_1_0_plan on rung_1_0_seat { outline = ngon(6, across: 4) }
+  rung_1_0 = extrude(rung_1_0_plan, 24.54)
+  frame rung_1_1_seat = place(origin: [45.661, -90.871, 69.715], z: [-0.982, -0.107, 0.156], x: [0.109, -0.994, 0])
+  sketch rung_1_1_plan on rung_1_1_seat { outline = ngon(6, across: 4) }
+  rung_1_1 = extrude(rung_1_1_plan, 39.62)
+  frame rung_1_2_seat = place(origin: [7.938, -96.2, 75.69], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch rung_1_2_plan on rung_1_2_seat { outline = ngon(6, across: 4) }
+  rung_1_2 = extrude(rung_1_2_plan, 25.40)
+  frame rung_2_0_seat = place(origin: [42.826, -68.862, 106.613], z: [0.312, -0.949, -0.049], x: [0.95, 0.313, 0])
+  sketch rung_2_0_plan on rung_2_0_seat { outline = ngon(6, across: 4) }
+  rung_2_0 = extrude(rung_2_0_plan, 24.54)
+  frame rung_2_1_seat = place(origin: [51.293, -90.871, 105.272], z: [-0.982, -0.107, 0.156], x: [0.109, -0.994, 0])
+  sketch rung_2_1_plan on rung_2_1_seat { outline = ngon(6, across: 4) }
+  rung_2_1 = extrude(rung_2_1_plan, 39.62)
+  frame rung_2_2_seat = place(origin: [13.57, -96.2, 111.247], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch rung_2_2_plan on rung_2_2_seat { outline = ngon(6, across: 4) }
+  rung_2_2 = extrude(rung_2_2_plan, 25.40)
+  frame rung_3_0_seat = place(origin: [48.457, -68.862, 142.17], z: [0.312, -0.949, -0.049], x: [0.95, 0.313, 0])
+  sketch rung_3_0_plan on rung_3_0_seat { outline = ngon(6, across: 4) }
+  rung_3_0 = extrude(rung_3_0_plan, 24.54)
+  frame rung_3_1_seat = place(origin: [56.924, -90.871, 140.829], z: [-0.982, -0.107, 0.156], x: [0.109, -0.994, 0])
+  sketch rung_3_1_plan on rung_3_1_seat { outline = ngon(6, across: 4) }
+  rung_3_1 = extrude(rung_3_1_plan, 39.62)
+  frame rung_3_2_seat = place(origin: [19.202, -96.2, 146.804], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch rung_3_2_plan on rung_3_2_seat { outline = ngon(6, across: 4) }
+  rung_3_2 = extrude(rung_3_2_plan, 25.40)
+  frame rung_4_0_seat = place(origin: [54.089, -68.862, 177.727], z: [0.312, -0.949, -0.049], x: [0.95, 0.313, 0])
+  sketch rung_4_0_plan on rung_4_0_seat { outline = ngon(6, across: 4) }
+  rung_4_0 = extrude(rung_4_0_plan, 24.54)
+  frame rung_4_1_seat = place(origin: [62.556, -90.871, 176.386], z: [-0.982, -0.107, 0.156], x: [0.109, -0.994, 0])
+  sketch rung_4_1_plan on rung_4_1_seat { outline = ngon(6, across: 4) }
+  rung_4_1 = extrude(rung_4_1_plan, 39.62)
+  frame rung_4_2_seat = place(origin: [24.833, -96.2, 182.36], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch rung_4_2_plan on rung_4_2_seat { outline = ngon(6, across: 4) }
+  rung_4_2 = extrude(rung_4_2_plan, 25.40)
+  frame rung_5_0_seat = place(origin: [59.721, -68.862, 213.284], z: [0.312, -0.949, -0.049], x: [0.95, 0.313, 0])
+  sketch rung_5_0_plan on rung_5_0_seat { outline = ngon(6, across: 4) }
+  rung_5_0 = extrude(rung_5_0_plan, 24.54)
+  frame rung_5_1_seat = place(origin: [68.188, -90.871, 211.942], z: [-0.982, -0.107, 0.156], x: [0.109, -0.994, 0])
+  sketch rung_5_1_plan on rung_5_1_seat { outline = ngon(6, across: 4) }
+  rung_5_1 = extrude(rung_5_1_plan, 39.62)
+  frame rung_5_2_seat = place(origin: [30.465, -96.2, 217.917], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch rung_5_2_plan on rung_5_2_seat { outline = ngon(6, across: 4) }
+  rung_5_2 = extrude(rung_5_2_plan, 25.40)
+  frame rung_6_0_seat = place(origin: [65.352, -68.862, 248.84], z: [0.312, -0.949, -0.049], x: [0.95, 0.313, 0])
+  sketch rung_6_0_plan on rung_6_0_seat { outline = ngon(6, across: 4) }
+  rung_6_0 = extrude(rung_6_0_plan, 24.54)
+  frame rung_6_1_seat = place(origin: [73.819, -90.871, 247.499], z: [-0.982, -0.107, 0.156], x: [0.109, -0.994, 0])
+  sketch rung_6_1_plan on rung_6_1_seat { outline = ngon(6, across: 4) }
+  rung_6_1 = extrude(rung_6_1_plan, 39.62)
+  frame rung_6_2_seat = place(origin: [36.096, -96.2, 253.474], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch rung_6_2_plan on rung_6_2_seat { outline = ngon(6, across: 4) }
+  rung_6_2 = extrude(rung_6_2_plan, 25.40)
+  frame rung_7_0_seat = place(origin: [70.984, -68.862, 284.397], z: [0.312, -0.949, -0.049], x: [0.95, 0.313, 0])
+  sketch rung_7_0_plan on rung_7_0_seat { outline = ngon(6, across: 4) }
+  rung_7_0 = extrude(rung_7_0_plan, 24.54)
+  frame rung_7_1_seat = place(origin: [79.451, -90.871, 283.056], z: [-0.982, -0.107, 0.156], x: [0.109, -0.994, 0])
+  sketch rung_7_1_plan on rung_7_1_seat { outline = ngon(6, across: 4) }
+  rung_7_1 = extrude(rung_7_1_plan, 39.62)
+  frame rung_7_2_seat = place(origin: [41.728, -96.2, 289.031], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch rung_7_2_plan on rung_7_2_seat { outline = ngon(6, across: 4) }
+  rung_7_2 = extrude(rung_7_2_plan, 25.40)
+  frame rung_8_0_seat = place(origin: [76.616, -68.862, 319.954], z: [0.312, -0.949, -0.049], x: [0.95, 0.313, 0])
+  sketch rung_8_0_plan on rung_8_0_seat { outline = ngon(6, across: 4) }
+  rung_8_0 = extrude(rung_8_0_plan, 24.54)
+  frame rung_8_1_seat = place(origin: [85.083, -90.871, 318.613], z: [-0.982, -0.107, 0.156], x: [0.109, -0.994, 0])
+  sketch rung_8_1_plan on rung_8_1_seat { outline = ngon(6, across: 4) }
+  rung_8_1 = extrude(rung_8_1_plan, 39.62)
+  frame rung_8_2_seat = place(origin: [47.36, -96.2, 324.588], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch rung_8_2_plan on rung_8_2_seat { outline = ngon(6, across: 4) }
+  rung_8_2 = extrude(rung_8_2_plan, 25.40)
+  frame rung_9_0_seat = place(origin: [82.247, -68.862, 355.511], z: [0.312, -0.949, -0.049], x: [0.95, 0.313, 0])
+  sketch rung_9_0_plan on rung_9_0_seat { outline = ngon(6, across: 4) }
+  rung_9_0 = extrude(rung_9_0_plan, 24.54)
+  frame rung_9_1_seat = place(origin: [90.714, -90.871, 354.17], z: [-0.982, -0.107, 0.156], x: [0.109, -0.994, 0])
+  sketch rung_9_1_plan on rung_9_1_seat { outline = ngon(6, across: 4) }
+  rung_9_1 = extrude(rung_9_1_plan, 39.62)
+  frame rung_9_2_seat = place(origin: [52.991, -96.2, 360.144], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch rung_9_2_plan on rung_9_2_seat { outline = ngon(6, across: 4) }
+  rung_9_2 = extrude(rung_9_2_plan, 25.40)
+  frame rung_10_0_seat = place(origin: [87.879, -68.862, 391.067], z: [0.312, -0.949, -0.049], x: [0.95, 0.313, 0])
+  sketch rung_10_0_plan on rung_10_0_seat { outline = ngon(6, across: 4) }
+  rung_10_0 = extrude(rung_10_0_plan, 24.54)
+  frame rung_10_1_seat = place(origin: [96.346, -90.871, 389.726], z: [-0.982, -0.107, 0.156], x: [0.109, -0.994, 0])
+  sketch rung_10_1_plan on rung_10_1_seat { outline = ngon(6, across: 4) }
+  rung_10_1 = extrude(rung_10_1_plan, 39.62)
+  frame rung_10_2_seat = place(origin: [58.623, -96.2, 395.701], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch rung_10_2_plan on rung_10_2_seat { outline = ngon(6, across: 4) }
+  rung_10_2 = extrude(rung_10_2_plan, 25.40)
+  frame rung_11_0_seat = place(origin: [93.511, -68.862, 426.624], z: [0.312, -0.949, -0.049], x: [0.95, 0.313, 0])
+  sketch rung_11_0_plan on rung_11_0_seat { outline = ngon(6, across: 4) }
+  rung_11_0 = extrude(rung_11_0_plan, 24.54)
+  frame rung_11_1_seat = place(origin: [101.978, -90.871, 425.283], z: [-0.982, -0.107, 0.156], x: [0.109, -0.994, 0])
+  sketch rung_11_1_plan on rung_11_1_seat { outline = ngon(6, across: 4) }
+  rung_11_1 = extrude(rung_11_1_plan, 39.62)
+  frame rung_11_2_seat = place(origin: [64.255, -96.2, 431.258], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch rung_11_2_plan on rung_11_2_seat { outline = ngon(6, across: 4) }
+  rung_11_2 = extrude(rung_11_2_plan, 25.40)
+  // Dampfrohr zur Pfeife, links
+  steam = tube(along: [[-70, -20, 20], [-96, -24, 60], [-44.377, -24, 386], [5.881, -24, 404]], d: 9, bend: 14)
+  foot_cut = cut(below: xy(0))
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

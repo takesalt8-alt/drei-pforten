@@ -1,0 +1,12 @@
+partdown 2
+part "Laternenlicht" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ffc46a"
+  made by cast
+  or made by form
+
+  // Glaszylinder im Käfig, leicht gebaucht
+  sketch glass_half on xz { half = polygon([[52, 132], [64, 132], [67, 141], [67.6, 152], [66, 163], [62, 173], [52, 173]]) }
+  glass = revolve(glass_half, axis: y, at: 52)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

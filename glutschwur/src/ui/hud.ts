@@ -48,7 +48,7 @@ export class Hud {
     const sec = m.opt.training ? '∞' : String(Math.ceil(m.clock / 60)); this.set('clock', sec, () => { this.q.clock.textContent = sec; this.q.clock.classList.toggle('low', +sec <= 10); });
     this.root.classList.toggle('cine', m.phase === 'intro' || m.phase === 'finisher' || m.phase === 'end' || (m.phase === 'ko' && m.matchOver));
     if (this.q.train) {
-      const f = m.f[0], o = m.f[1], v = f.move; const s = v ? `<b>${v.name}</b>\nSchaden ${v.damage || '-'}\nStart ${v.startup}  Aktiv ${v.active}  Ende ${v.recovery}\nBild ${f.t} von ${f.total || v.script?.len || 0}\nBetäubung ${v.hitstun}  Block ${v.blockstun}` : `<b>${debug ? 'Trefferzonen an' : 'Training'}</b>\nF1 Trefferzonen  F2 Einzelbild\nF3 Gegner: steht, duckt, springt, blockt, kämpft\nAbstand ${Math.abs(f.x - o.x).toFixed(2)} m`;
+      const f = m.f[0], o = m.f[1], v = f.move; const s = v ? `<b>${v.name}</b>\nSchaden ${v.damage || (v.onHit ? 'im Griff' : v.script?.hits?.reduce((n, q) => n + q.damage, 0)) || '-'}\nStart ${v.startup}  Aktiv ${v.active}  Ende ${v.recovery}\nBild ${f.t} von ${f.total || v.script?.len || 0}\nBetäubung ${v.hitstun}  Block ${v.blockstun}` : `<b>${debug ? 'Trefferzonen an' : 'Training'}</b>\nF1 Trefferzonen  F2 Einzelbild\nF3 Gegner: steht, duckt, springt, blockt, kämpft\nAbstand ${Math.abs(f.x - o.x).toFixed(2)} m`;
       this.set('train', s, () => (this.q.train.innerHTML = s));
       const k = glyph(input, dev); if (k !== this.lastKeys) { this.lastKeys = k; if (k) { this.keyLog.unshift(k); this.keyLog.length = Math.min(12, this.keyLog.length); this.q.keys.textContent = this.keyLog.join('\n'); } }
     }

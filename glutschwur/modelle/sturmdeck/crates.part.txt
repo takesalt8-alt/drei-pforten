@@ -1,0 +1,127 @@
+partdown 2
+part "Kistenstapel mit Fass" {
+  material "Weathered oak" (density: 0.00076 g/mm3)
+  color "#6b5a48"
+  made by saw then carve
+  or made by cast
+
+  // Drei Kisten mit Rahmen, Diagonalen und Bretterfugen, dazu ein liegendes Fass
+  frame big_seat = place(origin: [-62, 8, 0], z: [0, 0, 1], x: [0.998, 0.07, 0])
+  sketch big_box on big_seat { box = rect(100, 80) }
+  big_body = extrude(big_box, 82, from: 1)
+  frame big_f_seat = place(origin: [-59.21, -31.903, 0], z: [0.07, -0.998, 0], x: [0.998, 0.07, 0])
+  sketch big_f_rim on big_f_seat { outline = rect(104, 84, center: [0, 42.0]) - rect(84, 64, center: [0, 42.0]) + move(turn(rect(105.60, 9), 37.30 deg), by: [0, 42.0]) - polygon([[2, 14], [16, 17], [24, 13], [38, 20], [33, 30], [41, 38], [30, 46], [34, 54], [18, 50], [8, 57], [3, 46], [-9, 50], [-6, 36], [-14, 28], [-3, 24]]) }
+  big_f_frame = extrude(big_f_rim, 2.6)
+  frame big_b_seat = place(origin: [-64.79, 47.903, 0], z: [-0.07, 0.998, 0], x: [-0.998, -0.07, 0])
+  sketch big_b_rim on big_b_seat { outline = rect(104, 84, center: [0, 42.0]) - rect(84, 64, center: [0, 42.0]) + move(turn(rect(105.60, 9), -37.30 deg), by: [0, 42.0]) }
+  big_b_frame = extrude(big_b_rim, 2.6)
+  frame big_r_seat = place(origin: [-12.122, 11.488, 0], z: [0.998, 0.07, 0], x: [-0.07, 0.998, 0])
+  sketch big_r_rim on big_r_seat { outline = rect(84, 84, center: [0, 42.0]) - rect(64, 64, center: [0, 42.0]) + move(turn(rect(90.51, 9), 45.00 deg), by: [0, 42.0]) }
+  big_r_frame = extrude(big_r_rim, 2.6)
+  frame big_l_seat = place(origin: [-111.878, 4.512, 0], z: [-0.998, -0.07, 0], x: [0.07, -0.998, 0])
+  sketch big_l_rim on big_l_seat { outline = rect(84, 84, center: [0, 42.0]) - rect(64, 64, center: [0, 42.0]) + move(turn(rect(90.51, 9), -45.00 deg), by: [0, 42.0]) }
+  big_l_frame = extrude(big_l_rim, 2.6)
+  sketch big_lid on big_seat {
+    board_0 = rect(103.4, 15.80, center: [-0.7, -33.60])
+    board_1 = rect(104.0, 15.80, center: [-0.1, -16.80])
+    board_2 = rect(104.7, 15.80, center: [0.1, 0.00])
+    board_3 = rect(105.4, 15.80, center: [0.2, 16.80])
+    board_4 = rect(106.0, 15.80, center: [-0.3, 33.60])
+  }
+  big_top = extrude(big_lid, 4, from: 81.8)
+  big_top_edge = chamfer(edges(big_top.end), 0.8)
+  sketch big_f_slits on big_f_seat { slits = rect(82, 1.3, center: [0.9, 22.8]) + rect(82, 1.3, center: [0.1, 35.6]) + rect(82, 1.3, center: [0.4, 48.4]) + rect(82, 1.3, center: [-0.6, 61.2]) }
+  big_f_groove = cut(big_f_slits, depth: 1.8)
+  sketch big_f_gap_0 on big_f_seat { gap = polygon([[2, 14], [16, 17], [24, 13], [38, 20], [33, 30], [41, 38], [30, 46], [34, 54], [18, 50], [8, 57], [3, 46], [-9, 50], [-6, 36], [-14, 28], [-3, 24]]) }
+  big_f_break_0 = cut(big_f_gap_0, from: -4, depth: 14)
+  sketch big_b_slits on big_b_seat { slits = rect(82, 1.3, center: [-0.9, 22.8]) + rect(82, 1.3, center: [0.5, 35.6]) + rect(82, 1.3, center: [0.8, 48.4]) + rect(82, 1.3, center: [0.8, 61.2]) }
+  big_b_groove = cut(big_b_slits, depth: 1.8)
+  sketch big_r_slits on big_r_seat { slits = rect(62, 1.3, center: [0.9, 22.8]) + rect(62, 1.3, center: [-0.2, 35.6]) + rect(62, 1.3, center: [-0.0, 48.4]) + rect(62, 1.3, center: [-0.5, 61.2]) }
+  big_r_groove = cut(big_r_slits, depth: 1.8)
+  sketch big_l_slits on big_l_seat { slits = rect(62, 1.3, center: [0.5, 22.8]) + rect(62, 1.3, center: [-0.5, 35.6]) + rect(62, 1.3, center: [0.3, 48.4]) + rect(62, 1.3, center: [-0.8, 61.2]) }
+  big_l_groove = cut(big_l_slits, depth: 1.8)
+  frame mid_seat = place(origin: [39, 32, 0], z: [0, 0, 1], x: [0.982, -0.191, 0])
+  sketch mid_box on mid_seat { box = rect(68, 62) }
+  mid_body = extrude(mid_box, 60, from: 1)
+  frame mid_f_seat = place(origin: [33.085, 1.57, 0], z: [-0.191, -0.982, 0], x: [0.982, -0.191, 0])
+  sketch mid_f_rim on mid_f_seat { outline = rect(72, 62, center: [0, 31.0]) - rect(52, 42, center: [0, 31.0]) + move(turn(rect(66.84, 9), 38.93 deg), by: [0, 31.0]) }
+  mid_f_frame = extrude(mid_f_rim, 2.6)
+  frame mid_b_seat = place(origin: [44.915, 62.43, 0], z: [0.191, 0.982, 0], x: [-0.982, 0.191, 0])
+  sketch mid_b_rim on mid_b_seat { outline = rect(72, 62, center: [0, 31.0]) - rect(52, 42, center: [0, 31.0]) + move(turn(rect(66.84, 9), -38.93 deg), by: [0, 31.0]) }
+  mid_b_frame = extrude(mid_b_rim, 2.6)
+  frame mid_r_seat = place(origin: [72.375, 25.512, 0], z: [0.982, -0.191, 0], x: [0.191, 0.982, 0])
+  sketch mid_r_rim on mid_r_seat { outline = rect(66, 62, center: [0, 31.0]) - rect(46, 42, center: [0, 31.0]) + move(turn(rect(62.29, 9), 42.40 deg), by: [0, 31.0]) }
+  mid_r_frame = extrude(mid_r_rim, 2.6)
+  frame mid_l_seat = place(origin: [5.625, 38.488, 0], z: [-0.982, 0.191, 0], x: [-0.191, -0.982, 0])
+  sketch mid_l_rim on mid_l_seat { outline = rect(66, 62, center: [0, 31.0]) - rect(46, 42, center: [0, 31.0]) + move(turn(rect(62.29, 9), -42.40 deg), by: [0, 31.0]) }
+  mid_l_frame = extrude(mid_l_rim, 2.6)
+  sketch mid_lid on mid_seat {
+    board_0 = rect(72.8, 12.20, center: [-0.4, -26.40])
+    board_1 = rect(71.3, 12.20, center: [-0.6, -13.20])
+    board_2 = rect(73.4, 12.20, center: [-0.4, 0.00])
+    board_3 = rect(71.4, 12.20, center: [-0.5, 13.20])
+    board_4 = rect(70.9, 12.20, center: [-0.6, 26.40])
+  }
+  mid_top = extrude(mid_lid, 4, from: 59.8)
+  mid_top_edge = chamfer(edges(mid_top.end), 0.8)
+  sketch mid_f_slits on mid_f_seat { slits = rect(50, 1.3, center: [0.7, 20.5]) + rect(50, 1.3, center: [-0.2, 31.0]) + rect(50, 1.3, center: [1.0, 41.5]) }
+  mid_f_groove = cut(mid_f_slits, depth: 1.8)
+  sketch mid_b_slits on mid_b_seat { slits = rect(50, 1.3, center: [-1.0, 20.5]) + rect(50, 1.3, center: [0.7, 31.0]) + rect(50, 1.3, center: [-1.0, 41.5]) }
+  mid_b_groove = cut(mid_b_slits, depth: 1.8)
+  sketch mid_r_slits on mid_r_seat { slits = rect(44, 1.3, center: [-0.7, 20.5]) + rect(44, 1.3, center: [-0.4, 31.0]) + rect(44, 1.3, center: [0.7, 41.5]) }
+  mid_r_groove = cut(mid_r_slits, depth: 1.8)
+  sketch mid_l_slits on mid_l_seat { slits = rect(44, 1.3, center: [-0.8, 20.5]) + rect(44, 1.3, center: [0.4, 31.0]) + rect(44, 1.3, center: [0.9, 41.5]) }
+  mid_l_groove = cut(mid_l_slits, depth: 1.8)
+  frame small_seat = place(origin: [-44, 12, 85.6], z: [0, 0, 1], x: [0.946, 0.326, 0])
+  sketch small_box on small_seat { box = rect(58, 52) }
+  small_body = extrude(small_box, 52, from: 1)
+  sketch small_inner on small_seat { inner = rect(52, 46) }
+  small_hollow = cut(small_inner, from: -74, depth: 68)
+  frame small_f_seat = place(origin: [-35.535, -12.583, 85.6], z: [0.326, -0.946, 0], x: [0.946, 0.326, 0])
+  sketch small_f_rim on small_f_seat { outline = rect(62, 54, center: [0, 27.0]) - rect(42, 34, center: [0, 27.0]) + move(turn(rect(54.04, 9), 38.99 deg), by: [0, 27.0]) - polygon([[-20, 60], [-14, 40], [-6, 46], [0, 32], [8, 42], [15, 36], [19, 60]]) }
+  small_f_frame = extrude(small_f_rim, 2.6)
+  frame small_b_seat = place(origin: [-52.465, 36.583, 85.6], z: [-0.326, 0.946, 0], x: [-0.946, -0.326, 0])
+  sketch small_b_rim on small_b_seat { outline = rect(62, 54, center: [0, 27.0]) - rect(42, 34, center: [0, 27.0]) + move(turn(rect(54.04, 9), -38.99 deg), by: [0, 27.0]) }
+  small_b_frame = extrude(small_b_rim, 2.6)
+  frame small_r_seat = place(origin: [-16.58, 21.441, 85.6], z: [0.946, 0.326, 0], x: [-0.326, 0.946, 0])
+  sketch small_r_rim on small_r_seat { outline = rect(56, 54, center: [0, 27.0]) - rect(36, 34, center: [0, 27.0]) + move(turn(rect(49.52, 9), 43.36 deg), by: [0, 27.0]) }
+  small_r_frame = extrude(small_r_rim, 2.6)
+  frame small_l_seat = place(origin: [-71.42, 2.559, 85.6], z: [-0.946, -0.326, 0], x: [0.326, -0.946, 0])
+  sketch small_l_rim on small_l_seat { outline = rect(56, 54, center: [0, 27.0]) - rect(36, 34, center: [0, 27.0]) + move(turn(rect(49.52, 9), -43.36 deg), by: [0, 27.0]) }
+  small_l_frame = extrude(small_l_rim, 2.6)
+  sketch small_f_slits on small_f_seat { slits = rect(40, 1.3, center: [-0.2, 18.5]) + rect(40, 1.3, center: [0.1, 27.0]) + rect(40, 1.3, center: [0.6, 35.5]) }
+  small_f_groove = cut(small_f_slits, depth: 1.8)
+  sketch small_f_gap_0 on small_f_seat { gap = polygon([[-20, 60], [-14, 40], [-6, 46], [0, 32], [8, 42], [15, 36], [19, 60]]) }
+  small_f_break_0 = cut(small_f_gap_0, from: -4, depth: 14)
+  sketch small_b_slits on small_b_seat { slits = rect(40, 1.3, center: [-0.4, 18.5]) + rect(40, 1.3, center: [0.9, 27.0]) + rect(40, 1.3, center: [0.2, 35.5]) }
+  small_b_groove = cut(small_b_slits, depth: 1.8)
+  sketch small_r_slits on small_r_seat { slits = rect(34, 1.3, center: [0.7, 18.5]) + rect(34, 1.3, center: [0.3, 27.0]) + rect(34, 1.3, center: [-0.4, 35.5]) }
+  small_r_groove = cut(small_r_slits, depth: 1.8)
+  sketch small_l_slits on small_l_seat { slits = rect(34, 1.3, center: [-0.9, 18.5]) + rect(34, 1.3, center: [-0.6, 27.0]) + rect(34, 1.3, center: [0.0, 35.5]) }
+  small_l_groove = cut(small_l_slits, depth: 1.8)
+  // Fass: jede Daube eine ebene Fläche
+  frame barrel_seat = place(origin: [47.682, -64.779, 29], z: [0.883, 0.469, 0], x: [0, 0, 1])
+  frame barrel_mid = place(origin: [83, -46, 29], z: [0.883, 0.469, 0], x: [0, 0, 1])
+  frame barrel_end = place(origin: [118.318, -27.221, 29], z: [0.883, 0.469, 0], x: [0, 0, 1])
+  frame barrel_low = place(origin: [65.341, -55.389, 29], z: [0.883, 0.469, 0], x: [0, 0, 1])
+  frame barrel_high = place(origin: [100.659, -36.611, 29], z: [0.883, 0.469, 0], x: [0, 0, 1])
+  let staves = formula(a, is: ngon(16, across: a))
+  sketch stave_a on barrel_seat { outline = staves(46) }
+  sketch stave_b on barrel_low { outline = staves(55.5) }
+  sketch stave_c on barrel_mid { outline = staves(58) }
+  sketch stave_d on barrel_high { outline = staves(55.5) }
+  sketch stave_e on barrel_end { outline = staves(46) }
+  barrel = loft([stave_a, stave_b, stave_c, stave_d, stave_e])
+  sketch head_b on barrel_end { head = circle(r: 19.5) }
+  recess_b = cut(head_b, from: -1, depth: 4.5)
+  // Lose Bretter davor
+  frame plank_seat = place(origin: [-20, -68, 0], z: [0, 0, 1], x: [0.98, 0.199, 0])
+  sketch plank_plan on plank_seat { plank = polygon([[-46, -7], [40, -7.4], [47, -4], [41, -1], [52, 2], [44, 7], [-44, 7.4], [-54, 4], [-47, 1], [-52, -3]]) }
+  plank = extrude(plank_plan, 4)
+  plank_edge = chamfer(edges(plank.end), 0.8)
+  frame prop_seat = place(origin: [-96, -40, 1], z: [-0.28, -0.8, 0.53], x: [0.94, -0.341, 0])
+  sketch prop_plan on prop_seat { prop = polygon([[-6, -3], [6.5, -3.4], [6, 30], [7, 64], [3, 60], [1, 72], [-3, 61], [-6.4, 68], [-6, 30]]) }
+  prop = extrude(prop_plan, 3.6)
+  foot_cut = cut(below: xy(0))
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

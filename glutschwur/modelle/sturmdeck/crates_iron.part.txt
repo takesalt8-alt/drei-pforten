@@ -1,0 +1,40 @@
+partdown 2
+part "Beschläge an Kisten und Fass" {
+  material "Wrought iron" (density: 0.0077 g/mm3)
+  color "#3d4042"
+  made by forge then weld
+  or made by cast
+
+  // Eckwinkel der Kisten
+  frame big_seat = place(origin: [-62, 8, 0], z: [0, 0, 1], x: [0.998, 0.07, 0])
+  sketch big_low_plan on big_seat { outline = polygon([[-53.8, -43.8], [-39.6, -43.8], [-39.6, -42.2], [-52.2, -42.2], [-52.2, -29.6], [-53.8, -29.6]]) + polygon([[-53.8, 43.8], [-39.6, 43.8], [-39.6, 42.2], [-52.2, 42.2], [-52.2, 29.6], [-53.8, 29.6]]) + polygon([[53.8, -43.8], [39.6, -43.8], [39.6, -42.2], [52.2, -42.2], [52.2, -29.6], [53.8, -29.6]]) + polygon([[53.8, 43.8], [39.6, 43.8], [39.6, 42.2], [52.2, 42.2], [52.2, 29.6], [53.8, 29.6]]) }
+  big_low = extrude(big_low_plan, 11, from: 1.5)
+  sketch big_high_plan on big_seat { outline = polygon([[-53.8, -43.8], [-39.6, -43.8], [-39.6, -42.2], [-52.2, -42.2], [-52.2, -29.6], [-53.8, -29.6]]) + polygon([[-53.8, 43.8], [-39.6, 43.8], [-39.6, 42.2], [-52.2, 42.2], [-52.2, 29.6], [-53.8, 29.6]]) + polygon([[53.8, -43.8], [39.6, -43.8], [39.6, -42.2], [52.2, -42.2], [52.2, -29.6], [53.8, -29.6]]) + polygon([[53.8, 43.8], [39.6, 43.8], [39.6, 42.2], [52.2, 42.2], [52.2, 29.6], [53.8, 29.6]]) }
+  big_high = extrude(big_high_plan, 11, from: 69.5)
+  frame mid_seat = place(origin: [39, 32, 0], z: [0, 0, 1], x: [0.982, -0.191, 0])
+  sketch mid_low_plan on mid_seat { outline = polygon([[-37.8, -34.8], [-23.6, -34.8], [-23.6, -33.2], [-36.2, -33.2], [-36.2, -20.6], [-37.8, -20.6]]) + polygon([[-37.8, 34.8], [-23.6, 34.8], [-23.6, 33.2], [-36.2, 33.2], [-36.2, 20.6], [-37.8, 20.6]]) + polygon([[37.8, -34.8], [23.6, -34.8], [23.6, -33.2], [36.2, -33.2], [36.2, -20.6], [37.8, -20.6]]) + polygon([[37.8, 34.8], [23.6, 34.8], [23.6, 33.2], [36.2, 33.2], [36.2, 20.6], [37.8, 20.6]]) }
+  mid_low = extrude(mid_low_plan, 11, from: 1.5)
+  sketch mid_high_plan on mid_seat { outline = polygon([[-37.8, -34.8], [-23.6, -34.8], [-23.6, -33.2], [-36.2, -33.2], [-36.2, -20.6], [-37.8, -20.6]]) + polygon([[-37.8, 34.8], [-23.6, 34.8], [-23.6, 33.2], [-36.2, 33.2], [-36.2, 20.6], [-37.8, 20.6]]) + polygon([[37.8, -34.8], [23.6, -34.8], [23.6, -33.2], [36.2, -33.2], [36.2, -20.6], [37.8, -20.6]]) + polygon([[37.8, 34.8], [23.6, 34.8], [23.6, 33.2], [36.2, 33.2], [36.2, 20.6], [37.8, 20.6]]) }
+  mid_high = extrude(mid_high_plan, 11, from: 47.5)
+  frame small_seat = place(origin: [-44, 12, 85.6], z: [0, 0, 1], x: [0.946, 0.326, 0])
+  sketch small_low_plan on small_seat { outline = polygon([[-32.8, -29.8], [-18.6, -29.8], [-18.6, -28.2], [-31.2, -28.2], [-31.2, -15.6], [-32.8, -15.6]]) + polygon([[-32.8, 29.8], [-18.6, 29.8], [-18.6, 28.2], [-31.2, 28.2], [-31.2, 15.6], [-32.8, 15.6]]) + polygon([[32.8, -29.8], [18.6, -29.8], [18.6, -28.2], [31.2, -28.2], [31.2, -15.6], [32.8, -15.6]]) + polygon([[32.8, 29.8], [18.6, 29.8], [18.6, 28.2], [31.2, 28.2], [31.2, 15.6], [32.8, 15.6]]) }
+  small_low = extrude(small_low_plan, 11, from: 1.5)
+  sketch small_high_plan on small_seat { outline = polygon([[-32.8, -29.8], [-18.6, -29.8], [-18.6, -28.2], [-31.2, -28.2], [-31.2, -15.6], [-32.8, -15.6]]) + polygon([[-32.8, 29.8], [-18.6, 29.8], [-18.6, 28.2], [-31.2, 28.2], [-31.2, 15.6], [-32.8, 15.6]]) + polygon([[32.8, -29.8], [18.6, -29.8], [18.6, -28.2], [31.2, -28.2], [31.2, -15.6], [32.8, -15.6]]) + polygon([[32.8, 29.8], [18.6, 29.8], [18.6, 28.2], [31.2, 28.2], [31.2, 15.6], [32.8, 15.6]]) }
+  small_high = extrude(small_high_plan, 11, from: 39.5)
+  // Fassreifen
+  frame hoop_a_seat = place(origin: [50.772, -63.136, 29], z: [0.883, 0.469, 0], x: [0, 0, 1])
+  sketch hoop_a_plan on hoop_a_seat { outline = ngon(16, across: 52.400000000000006) - ngon(16, across: 46.2) }
+  hoop_a = extrude(hoop_a_plan, 5)
+  frame hoop_b_seat = place(origin: [65.783, -55.155, 29], z: [0.883, 0.469, 0], x: [0, 0, 1])
+  sketch hoop_b_plan on hoop_b_seat { outline = ngon(16, across: 59.6) - ngon(16, across: 53.4) }
+  hoop_b = extrude(hoop_b_plan, 5)
+  frame hoop_c_seat = place(origin: [95.803, -39.193, 29], z: [0.883, 0.469, 0], x: [0, 0, 1])
+  sketch hoop_c_plan on hoop_c_seat { outline = ngon(16, across: 59.6) - ngon(16, across: 53.4) }
+  hoop_c = extrude(hoop_c_plan, 5)
+  frame hoop_d_seat = place(origin: [110.813, -31.212, 29], z: [0.883, 0.469, 0], x: [0, 0, 1])
+  sketch hoop_d_plan on hoop_d_seat { outline = ngon(16, across: 52.400000000000006) - ngon(16, across: 46.2) }
+  hoop_d = extrude(hoop_d_plan, 5)
+  // Tragring an der großen Kiste
+  ring = tube(along: [[-116, -8, 52], [-124, -8, 52], [-124, -8, 38], [-124, 12, 38], [-124, 12, 52], [-116, 12, 52]], d: 3, bend: 4)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

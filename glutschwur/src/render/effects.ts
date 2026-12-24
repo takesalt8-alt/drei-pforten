@@ -99,19 +99,19 @@ class Bolt {
     this.mesh.geometry.attributes.position.needsUpdate = true;
   }
 }
-const _d = V(), _s = V(), _u = V(), _q = V();
+const _d = V(), _s = V(), _u = V(), _q = V(), _col = new THREE.Color();
 
 /** Einschlagstern und Bodenring */
 class Flash {
   readonly mesh: THREE.Mesh; life = 0; private max = 1; private size = 1; readonly mat: THREE.ShaderMaterial;
   constructor(readonly ring: boolean) {
-    this.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: ring, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uT: { value: 0 }, uC: { value: new THREE.Color() }, uS: { value: 0 } },
+    this.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: ring, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uT: { value: 0 }, uC: { value: new THREE.Color() }, uS: { value: 0 }, uK: { value: 1 } },
       vertexShader: ring ? 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }' : 'varying vec2 vUv; void main(){ vUv = uv; vec4 o = modelViewMatrix * vec4(0.0,0.0,0.0,1.0); o.xy += position.xy * length(modelMatrix[0].xyz); gl_Position = projectionMatrix * o; }',
       fragmentShader: ring ? `${NOISE} varying vec2 vUv; uniform float uT, uS; uniform vec3 uC; void main(){ vec2 p = (vUv - 0.5) * 2.0; float r = length(p), a = atan(p.y, p.x); float e = 1.0 - (1.0 - uT) * (1.0 - uT); float n = fbm(vec2(a * 3.0 + uS, r * 3.0)); float ring = smoothstep(0.16, 0.0, abs(r - e * 0.86) + n * 0.1 - 0.03); gl_FragColor = vec4(uC * ring * (1.0 - uT) * 1.2, 1.0); }`
-        : `${NOISE} varying vec2 vUv; uniform float uT, uS; uniform vec3 uC; void main(){ vec2 p = (vUv - 0.5) * 2.0; float r = length(p), a = atan(p.y, p.x) + uS; float rays = pow(vn(vec2(a * 4.2, uS * 9.0)), 3.0) * 1.9; float f = 1.0 - uT; float star = smoothstep(0.1 + rays * (0.35 + 0.75 * uT), 0.0, r - uT * 0.12) * f; float core = exp(-r * r * mix(16.0, 40.0, uT)) * f * f * 2.2; float ring = smoothstep(0.05, 0.0, abs(r - sqrt(uT) * 0.9)) * f * f * 0.22; gl_FragColor = vec4(uC * (star + ring) + vec3(1.0,0.96,0.9) * core * 2.0, 1.0); }` });
+        : `${NOISE} varying vec2 vUv; uniform float uT, uS, uK; uniform vec3 uC; void main(){ vec2 p = (vUv - 0.5) * 2.0; float r = length(p), a = atan(p.y, p.x) + uS; float rays = pow(vn(vec2(a * 4.2, uS * 9.0)), 3.0) * 1.9; float f = 1.0 - uT; float star = smoothstep(0.1 + rays * (0.35 + 0.75 * uT), 0.0, r - uT * 0.12) * f; float core = exp(-r * r * mix(34.0, 80.0, uT)) * f * f * 1.7; float ring = smoothstep(0.05, 0.0, abs(r - sqrt(uT) * 0.9)) * f * f * mix(0.42, 0.2, uK); gl_FragColor = vec4(uC * (star * uK + ring) + vec3(1.0,0.96,0.9) * core * uK * 1.5, 1.0); }` });
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), this.mat); this.mesh.visible = false; this.mesh.frustumCulled = false; this.mesh.renderOrder = 10; if (ring) this.mesh.rotation.x = -Math.PI / 2;
   }
-  fire(x: number, y: number, z: number, size: number, life: number, c: THREE.Color) { this.mesh.position.set(x, y, z); this.size = size; this.life = this.max = life; this.mat.uniforms.uC.value.copy(c); this.mat.uniforms.uS.value = Math.random() * 6; this.mesh.visible = true; this.mesh.scale.setScalar(size); }
+  fire(x: number, y: number, z: number, size: number, life: number, c: THREE.Color, k = 1) { this.mat.uniforms.uK.value = k; this.mesh.position.set(x, y, z); this.size = size; this.life = this.max = life; this.mat.uniforms.uC.value.copy(c); this.mat.uniforms.uS.value = Math.random() * 6; this.mesh.visible = true; this.mesh.scale.setScalar(size); }
   update(dt: number) { if (this.life <= 0) return; this.life -= dt; this.mat.uniforms.uT.value = 1 - Math.max(0, this.life / this.max); this.mesh.scale.setScalar(this.size); if (this.life <= 0) this.mesh.visible = false; }
 }
 
@@ -231,12 +231,15 @@ export class Effects {
     this.crack = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), this.crackMat); this.crack.rotation.x = -Math.PI / 2; this.crack.visible = false; this.crack.renderOrder = 5; this.group.add(this.crack);
   }
 
+  /** Blendschutz: Jeder Blitz senkt die Stärke der nächsten. Mehrfachtreffer bleiben so lesbar. */
+  private glare = 0;
+  private star(x: number, y: number, z: number, size: number, life: number, c: THREE.Color, weight = 1) { const k = 1 / (1 + this.glare * 1.5); this.glare += weight; this.free(this.stars).fire(x, y, z, size * (0.55 + 0.45 * k), life, _col.copy(c).multiplyScalar(k * Math.min(1, 3 / Math.max(c.r, c.g, c.b))), k); return k; }
   private free<T extends { life: number }>(l: T[]) { return l.reduce((a, b) => (b.life < a.life ? b : a)); }
   flashLight(x: number, y: number, z: number, c: THREE.Color, power: number, life: number) { this.light.position.set(x, y, z); this.light.color.copy(c).multiplyScalar(1 / Math.max(c.r, c.g, c.b)); this.lightPow = power; this.lightLife = this.lightMax = life; }
 
   hit(x: number, y: number, dir: number, power: number, fx: string) {
     const p = PALETTES[fx] ?? PALETTES[''], q = this.level > 0 ? 1 : 0.5;
-    this.free(this.stars).fire(x, y, 0.32, 0.75 + power * 0.5, 0.13 + power * 0.045, p.mid);
+    const k = this.star(x, y, 0.32, 0.75 + power * 0.42, 0.11 + power * 0.035, p.mid, power / 3);
     const n = Math.round([0, 12, 26, 54][power] * q);
     for (let i = 0; i < n; i++) { const a = rnd(1.15), s = rnd(2, 5 + power * 2.6); this.sparks.add(x, y, 0.2, Math.cos(a) * s * dir + rnd(0.8), Math.sin(a) * s + 1.2, rnd(2.2), Math.random() < 0.4 ? p.hot : p.mid, rnd(0.018, 0.042), rnd(0.18, 0.5 + power * 0.16), 9, 2.2); }
     if (power > 1) for (let i = 0; i < 5 * q; i++) this.smoke.add(x, y, 0.15, dir * rnd(0.3, 1.6), rnd(0.2, 1), rnd(0.6), p.smoke, rnd(0.2, 0.42), rnd(0.35, 0.7), -0.5, 3, 0.26);
@@ -245,10 +248,10 @@ export class Effects {
     if (fx === 'mist') this.cloud(x, y, 0.1, power * 3, 'mist', 0.2, 0.8, 1.2, 0.34);
     if (fx === 'klang') this.wave(x, y, 1.3 + power * 0.7);
     if (fx === 'prism') for (let i = 0; i < power + 2; i++) { const a = (i / (power + 2)) * 6.28 + rnd(0.3), l = rnd(0.5, 1) * (0.5 + power * 0.25); this.bolt(V(x, y, 0.2), V(x + Math.cos(a) * l, y + Math.sin(a) * l, 0.2 + rnd(0.2)), 0.13, 0.014, 0, i % 2 ? p.hot : p.mid); }
-    this.flashLight(x, y, 1, p.mid, 10 + power * 14, 0.16 + power * 0.05);
+    this.flashLight(x, y, 1, p.mid, (8 + power * 7) * k, 0.14 + power * 0.04);
   }
   block(x: number, y: number, dir: number, power: number, fx: string) {
-    const p = PALETTES.block; this.free(this.stars).fire(x, y, 0.34, 0.55 + power * 0.22, 0.14, p.mid);
+    const p = PALETTES.block; this.star(x, y, 0.34, 0.55 + power * 0.22, 0.14, p.mid, 0.3);
     for (let i = 0; i < 8 + power * 5; i++) { const a = rnd(1.5); this.sparks.add(x, y, 0.25, -Math.cos(a) * rnd(1, 4.5) * dir, Math.sin(a) * rnd(1, 4), rnd(1.6), i % 3 ? p.mid : (PALETTES[fx] ?? p).hot, rnd(0.014, 0.03), rnd(0.12, 0.34), 7, 3); }
     this.flashLight(x, y, 1, p.mid, 9, 0.14);
   }
@@ -257,7 +260,7 @@ export class Effects {
   bolt(a: THREE.Vector3, b: THREE.Vector3, life: number, width = 0.03, jag = 0.16, c?: THREE.Color, smooth = false) { this.free(this.bolts).fire(a, b, life, width, jag, c, smooth); }
   ember(x: number, y: number, z: number, n: number, fx: string, spread = 0.12, up = 1.4) { const p = PALETTES[fx] ?? PALETTES.ember; for (let i = 0; i < n; i++) this.sparks.add(x + rnd(spread), y + rnd(spread), z + rnd(spread), rnd(0.7), rnd(0.2, up), rnd(0.6), i % 3 ? p.mid : p.hot, rnd(0.012, 0.028), rnd(0.25, 0.8), -0.8, 1.4); }
   splash(x: number, y: number, z: number) { this.sparks.add(x + rnd(0.08), y, z + rnd(0.08), rnd(1.5), rnd(1.2, 3.6), rnd(1.3), Math.random() < 0.4 ? PALETTES.ember.hot : PALETTES.ember.mid, rnd(0.014, 0.034), rnd(0.35, 0.9), 9.8, 0.5); }
-  burst(x: number, y: number, fx: string, n: number, speed: number) { const p = PALETTES[fx] ?? PALETTES['']; for (let i = 0; i < n; i++) { const d = _d.set(rnd(), rnd(), rnd()).normalize().multiplyScalar(rnd(0.3, 1) * speed); this.sparks.add(x, y, 0.1, d.x, d.y + 0.6, d.z, i % 3 ? p.mid : p.hot, rnd(0.02, 0.05), rnd(0.3, 1), 5, 2); } this.free(this.stars).fire(x, y, 0.35, 1.9, 0.26, p.mid); this.flashLight(x, y, 1.2, p.mid, 30, 0.36); }
+  burst(x: number, y: number, fx: string, n: number, speed: number) { const p = PALETTES[fx] ?? PALETTES['']; for (let i = 0; i < n; i++) { const d = _d.set(rnd(), rnd(), rnd()).normalize().multiplyScalar(rnd(0.3, 1) * speed); this.sparks.add(x, y, 0.1, d.x, d.y + 0.6, d.z, i % 3 ? p.mid : p.hot, rnd(0.02, 0.05), rnd(0.3, 1), 5, 2); } const k = this.star(x, y, 0.35, 1.9, 0.24, p.mid); this.flashLight(x, y, 1.2, p.mid, 20 * k, 0.32); }
 
   /** Geschosse zeichnen */
   shots(list: ShotView[], t: number, dt: number) {
@@ -275,7 +278,7 @@ export class Effects {
   /** Ein Funke, der langsam herabrieselt */
   fall(x: number, y: number, z: number, fx: string) { const c = PALETTES[fx] ?? PALETTES.steam; this.sparks.add(x, y, z, rnd(0.2), -0.4, rnd(0.2), c.mid, rnd(0.014, 0.03), 1.8, 0.6, 1.2); }
   /** Senkrechte Schallwelle */
-  wave(x: number, y: number, size: number, fx = 'klang', life = 0.36) { this.free(this.stars).fire(x, y, 0.2, size, life, (PALETTES[fx] ?? PALETTES.klang).mid); }
+  wave(x: number, y: number, size: number, fx = 'klang', life = 0.36) { this.free(this.stars).fire(x, y, 0.2, size, life, _col.copy((PALETTES[fx] ?? PALETTES.klang).mid).multiplyScalar(0.8), 0); }
 
   private readonly beams: (THREE.Mesh | null)[] = [null, null];
   /** Lichtstrahl von x0 nach x1. `w` 0 blendet ihn aus. */
@@ -283,10 +286,10 @@ export class Effects {
     if (w <= 0.01) { const o = this.beams[i]; if (o) o.visible = false; return; }
     if (!this.beams[i]) {
       const bm = this.beams[i] = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uTime: { value: 0 }, uA: { value: PALETTES.prism.mid }, uB: { value: PALETTES.prism.hot } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-        fragmentShader: `${NOISE} varying vec2 vUv; uniform float uTime; uniform vec3 uA, uB; void main(){ float y = abs(vUv.y - 0.5) * 2.0; float s = smoothstep(0.0, 0.03, vUv.x); float n = fbm(vec2(vUv.x * 14.0 - uTime * 16.0, vUv.y * 3.0)); float open = mix(0.25, 1.0, smoothstep(0.0, 0.12, vUv.x)); y /= open; float k = smoothstep(0.34, 0.0, y), g = smoothstep(1.0, 0.0, y + (n - 0.5) * 0.5); vec3 rb = 0.5 + 0.5 * cos(6.283 * (vec3(0.0, 0.33, 0.67) + vUv.y * 1.6 + vUv.x)); gl_FragColor = vec4((uA * g * 0.5 + rb * g * (1.0 - k) * 0.7 + uB * k * 0.75) * s, 1.0); }` })); bm.frustumCulled = false; bm.renderOrder = 9; this.group.add(bm);
+        fragmentShader: `${NOISE} varying vec2 vUv; uniform float uTime; uniform vec3 uA, uB; void main(){ float y = abs(vUv.y - 0.5) * 2.0; float s = smoothstep(0.0, 0.03, vUv.x); float n = fbm(vec2(vUv.x * 14.0 - uTime * 16.0, vUv.y * 3.0)); float open = mix(0.25, 1.0, smoothstep(0.0, 0.12, vUv.x)); y /= open; float k = smoothstep(0.34, 0.0, y), g = smoothstep(1.0, 0.0, y + (n - 0.5) * 0.5); vec3 rb = 0.5 + 0.5 * cos(6.283 * (vec3(0.0, 0.33, 0.67) + vUv.y * 1.6 + vUv.x)); gl_FragColor = vec4((uA * g * 0.16 + rb * g * (1.0 - k) * 0.3 + uB * k * k * 0.3) * s, 1.0); }` })); bm.frustumCulled = false; bm.renderOrder = 9; this.group.add(bm);
     }
     const m = this.beams[i]!; m.visible = true; m.position.set((x0 + x1) / 2, y, 0.12); m.scale.set(x1 - x0, w, 1); (m.material as THREE.ShaderMaterial).uniforms.uTime.value = t;
-    this.flashLight(x0 + (x1 - x0) * 0.25, y, 1.1, PALETTES.prism.mid, 22, 0.1);
+    this.flashLight(x0 + (x1 - x0) * 0.25, y, 1.1, PALETTES.prism.mid, 9, 0.1);
   }
 
   /** Einmal gebaute Requisiten der Finisher, beim Neustart ausgeblendet */
@@ -299,7 +302,7 @@ export class Effects {
   /** `fast`: Lichtblitze verglühen auch in Zeitlupe zügig */
   update(dt: number, cam: THREE.Camera, t: number, fast = dt) {
     this.sparks.update(dt, 0); this.smoke.update(dt, 1.8); this.shards.update(dt);
-    for (const b of this.bolts) b.update(dt, cam, t); for (const s of this.stars) s.update(fast); for (const r of this.rings) r.update(fast);
+    this.glare *= Math.exp(-dt * 2.6); for (const b of this.bolts) b.update(dt, cam, t); for (const s of this.stars) s.update(fast); for (const r of this.rings) r.update(fast);
     if (this.lightLife > 0) { this.lightLife -= fast; const f = Math.max(0, this.lightLife / this.lightMax); this.light.intensity = this.lightPow * f * f; } else this.light.intensity = 0;
   }
   dispose() { this.group.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); if (m.material) (m.material as THREE.Material).dispose(); }); }

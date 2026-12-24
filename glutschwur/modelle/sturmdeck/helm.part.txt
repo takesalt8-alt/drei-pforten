@@ -1,0 +1,58 @@
+partdown 2
+part "Steuerrad" {
+  material "Weathered oak" (density: 0.00076 g/mm3)
+  color "#6b5a48"
+  made by saw then carve
+  or made by cast
+
+  // Bodenplatte und Säule
+  sketch floor_plan on xy { plate = polygon([[-42, 0], [42, 0], [42, 74], [-42, 74]], corner: 5) }
+  floor_plate = extrude(floor_plan, 7)
+  floor_edge = chamfer(edges(floor_plate.end), 2)
+  sketch column_front on xz(-18) { column = polygon([[-27, 5], [27, 5], [24, 30], [17, 52], [16, 96], [21, 112], [21, 142], [14, 150], [-14, 150], [-21, 142], [-21, 112], [-16, 96], [-17, 52], [-24, 30]]) }
+  column = extrude(column_front, 38, down: true)
+  column_edges = chamfer(edges(column.start + column.end, column.sides), 2.4)
+  // Kompasshaus-Gesims
+  sketch cap_plan on xy(147) { cap = rect(40, 48, center: [0, 37], corner: 3) }
+  cap = extrude(cap_plan, 7)
+  cap_edges = chamfer(edges(cap.end + cap.start), 2)
+  // Eingelassenes Feld in der Säule
+  sketch panel_plan on xz(-18) { panel = rect(20, 34, center: [0, 74], corner: 3) }
+  panel = cut(panel_plan, depth: 2)
+  // Felge aus zwei Lagen
+  sketch rim_plan on xz(-6) { outline = circle(r: 63, center: [0, 125]) - circle(r: 50, center: [0, 125]) }
+  rim = extrude(rim_plan, 10)
+  rim_edges = chamfer(edges(rim.start + rim.end), 2)
+  // Fugen der Felgensegmente
+  sketch joint_plan on xz(4) { joints = move(spin(turn(rect(16, 0.9, center: [57, 0]), 22.5 deg), count: 8), by: [0, 125]) }
+  joints = cut(joint_plan, depth: 1.6)
+  // Nabe
+  sketch hub_plan on xz(-9) { hub = move(turn(ngon(16, across: 34), 11.25 deg), by: [0, 125]) }
+  hub = extrude(hub_plan, 17)
+  hub_edges = chamfer(edges(hub.end, hub.sides), 3)
+  frame spoke_seat_0 = place(origin: [0, 1, 125], z: [0, -1, 0], x: [0.924, 0, 0.383])
+  sketch spoke_plan_0 on spoke_seat_0 { half = polygon([[12, 0], [12, 4.4], [18, 4.4], [20, 3], [23, 4.2], [30, 4.6], [38, 3.2], [43, 2.8], [45, 4.2], [48, 4.2], [66, 4.2], [67.5, 3], [70, 2.6], [76, 3.9], [82, 4.1], [86, 3.4], [89, 1.8], [90, 0]]) }
+  spoke_0 = revolve(spoke_plan_0, axis: x)
+  frame spoke_seat_1 = place(origin: [0, 1, 125], z: [0, -1, 0], x: [0.383, 0, 0.924])
+  sketch spoke_plan_1 on spoke_seat_1 { half = polygon([[12, 0], [12, 4.4], [18, 4.4], [20, 3], [23, 4.2], [30, 4.6], [38, 3.2], [43, 2.8], [45, 4.2], [48, 4.2], [66, 4.2], [67.5, 3], [70, 2.6], [76, 3.9], [82, 4.1], [86, 3.4], [89, 1.8], [90, 0]]) }
+  spoke_1 = revolve(spoke_plan_1, axis: x)
+  frame spoke_seat_2 = place(origin: [0, 1, 125], z: [0, -1, 0], x: [-0.383, 0, 0.924])
+  sketch spoke_plan_2 on spoke_seat_2 { half = polygon([[12, 0], [12, 4.4], [18, 4.4], [20, 3], [23, 4.2], [30, 4.6], [38, 3.2], [43, 2.8], [45, 4.2], [48, 4.2], [66, 4.2], [67.5, 3], [70, 2.6], [76, 3.9], [82, 4.1], [86, 3.4], [89, 1.8], [90, 0]]) }
+  spoke_2 = revolve(spoke_plan_2, axis: x)
+  frame spoke_seat_3 = place(origin: [0, 1, 125], z: [0, -1, 0], x: [-0.924, 0, 0.383])
+  sketch spoke_plan_3 on spoke_seat_3 { half = polygon([[12, 0], [12, 4.4], [18, 4.4], [20, 3], [23, 4.2], [30, 4.6], [38, 3.2], [43, 2.8], [45, 4.2], [48, 4.2], [66, 4.2], [67.5, 3], [70, 2.6], [76, 3.9], [82, 4.1], [86, 3.4], [89, 1.8], [90, 0]]) }
+  spoke_3 = revolve(spoke_plan_3, axis: x)
+  frame spoke_seat_4 = place(origin: [0, 1, 125], z: [0, -1, 0], x: [-0.924, 0, -0.383])
+  sketch spoke_plan_4 on spoke_seat_4 { half = polygon([[12, 0], [12, 4.4], [18, 4.4], [20, 3], [23, 4.2], [30, 4.6], [38, 3.2], [43, 2.8], [45, 4.2], [48, 4.2], [66, 4.2], [67.5, 3], [70, 2.6], [76, 3.9], [82, 4.1], [86, 3.4], [89, 1.8], [90, 0]]) }
+  spoke_4 = revolve(spoke_plan_4, axis: x)
+  frame spoke_seat_5 = place(origin: [0, 1, 125], z: [0, -1, 0], x: [-0.383, 0, -0.924])
+  sketch spoke_plan_5 on spoke_seat_5 { half = polygon([[12, 0], [12, 4.4], [18, 4.4], [20, 3], [23, 4.2], [30, 4.6], [38, 3.2], [43, 2.8], [45, 4.2], [48, 4.2], [66, 4.2], [67.5, 3], [70, 2.6], [76, 3.9], [79, 3.2], [80, 0.8], [81, 0]]) }
+  spoke_5 = revolve(spoke_plan_5, axis: x)
+  frame spoke_seat_6 = place(origin: [0, 1, 125], z: [0, -1, 0], x: [0.383, 0, -0.924])
+  sketch spoke_plan_6 on spoke_seat_6 { half = polygon([[12, 0], [12, 4.4], [18, 4.4], [20, 3], [23, 4.2], [30, 4.6], [38, 3.2], [43, 2.8], [45, 4.2], [48, 4.2], [66, 4.2], [67.5, 3], [70, 2.6], [76, 3.9], [82, 4.1], [86, 3.4], [89, 1.8], [90, 0]]) }
+  spoke_6 = revolve(spoke_plan_6, axis: x)
+  frame spoke_seat_7 = place(origin: [0, 1, 125], z: [0, -1, 0], x: [0.924, 0, -0.383])
+  sketch spoke_plan_7 on spoke_seat_7 { half = polygon([[12, 0], [12, 4.4], [18, 4.4], [20, 3], [23, 4.2], [30, 4.6], [38, 3.2], [43, 2.8], [45, 4.2], [48, 4.2], [66, 4.2], [67.5, 3], [70, 2.6], [76, 3.9], [82, 4.1], [86, 3.4], [89, 1.8], [90, 0]]) }
+  spoke_7 = revolve(spoke_plan_7, axis: x)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

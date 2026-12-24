@@ -1,0 +1,35 @@
+partdown 2
+part "Reling" {
+  material "Weathered oak" (density: 0.00076 g/mm3)
+  color "#6b5a48"
+  made by saw then carve
+  or made by cast
+
+  param tall: length = 105 in 90..120 "Höhe"
+  // Fußholz
+  sketch foot_side on yz { foot = polygon([[-9, 0], [9, 0], [9, 7], [6, 11], [-6, 11], [-9, 7]]) }
+  foot = extrude(foot_side, 200, both: true)
+  // Handlauf mit gekehltem Profil
+  sketch hand_side on yz { hand = polygon([[-11, tall - 9], [-7, tall - 13], [7, tall - 13], [11, tall - 9], [11, tall - 4], [8, tall], [-8, tall], [-11, tall - 4]]) }
+  hand = extrude(hand_side, 200, both: true)
+  sketch under_side on yz { under = rect(9, 6, center: [0, tall - 15]) }
+  under = extrude(under_side, 200, both: true)
+  // Halbe Pfosten an beiden Enden ergeben mit dem Nachbarn einen ganzen
+  sketch post_plan on xy(3) { posts = repeat(rect(7, 14), at: [[-96.5, 0], [96.5, 0]]) }
+  posts = extrude(post_plan, tall - 12)
+  sketch block_plan on xy(9) { blocks = repeat(rect(8.5, 17), at: [[-95.75, 0], [95.75, 0]]) }
+  blocks = extrude(block_plan, 13)
+  sketch block_high_plan on xy(76) { blocks_high = repeat(rect(8.5, 17), at: [[-95.75, 0], [95.75, 0]]) }
+  blocks_high = extrude(block_high_plan, 14)
+  // Gedrechselte Docken
+  sketch baluster_half on xz { half = polygon([[-75, 9], [-70, 9], [-70, 15], [-71.8, 18], [-70.8, 20], [-72, 23], [-69.6, 32], [-69, 38], [-69.8, 46], [-72, 58], [-72.5, 68], [-71.4, 74], [-70.2, 75.5], [-70.2, 78.5], [-71.6, 80], [-70.4, 84], [-70.4, 90], [-75, 90]]) }
+  baluster = revolve(baluster_half, axis: y, at: -75)
+  left_row = repeat(baluster, count: 3, by: [25, 0, 0])
+  right_row = mirror(baluster + left_row, across: yz)
+  // Verwitterung: Kerben im Handlauf und Risse
+  notch_a = cut(along: [[-66, -13, tall], [-48, -9.5, tall + 1]], d: 5)
+  notch_b = cut(along: [[38, 12, tall - 7], [57, 11.5, tall - 3]], d: 4)
+  sketch crack_plan on xy(tall) { cracks = polygon([[-40, 1], [-22, 0.2], [2, 1.4], [-20, 1.3]]) + polygon([[30, -3], [52, -3.8], [84, -2.6], [54, -2.9]]) + polygon([[-92, -2], [-78, -2.8], [-60, -2], [-76, -1.9]]) }
+  cracks = cut(crack_plan, depth: 2.5)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

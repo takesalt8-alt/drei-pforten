@@ -1,0 +1,60 @@
+partdown 2
+part "Mast mit Saling und Rah" {
+  material "Weathered oak" (density: 0.00076 g/mm3)
+  color "#6b5a48"
+  made by saw then carve
+  or made by cast
+
+  param foot_r: length = 35 in 25..45 "Radius am Fuß"
+  param top_r: length = 24 in 18..32 "Radius oben"
+  // Achtkantiger Fuß, dann runder Schaft
+  sketch heel_plan on xy { heel = turn(ngon(8, across: 76), 22.5 deg) }
+  heel = extrude(heel_plan, 44)
+  heel_edge = chamfer(edges(heel.end, heel.sides), 4)
+  sketch shaft_low on xy(20) { outline = ngon(24, across: 2 * foot_r) }
+  sketch shaft_high on xy(1100) { outline = ngon(24, across: 2 * top_r) }
+  shaft = loft([shaft_low, shaft_high])
+  // Zersplitterte Bruchstelle oben, aus zwei Richtungen
+  sketch break_front on xz { outline = polygon([[-31, 1010], [-27.05, 1030.26], [-20.67, 1067.91], [-15.98, 1025.85], [-9.45, 1091.34], [-2.62, 1029.38], [3.12, 1086.11], [8.29, 1026.86], [14.32, 1094.7], [20.12, 1032.77], [26.15, 1087.01], [31, 1010], [31, 1138], [-31, 1138]]) }
+  break_a = cut(break_front)
+  sketch break_side on yz { outline = polygon([[-31, 1024], [-27.33, 1038.86], [-18.6, 1067.5], [-12.45, 1044.98], [-3.84, 1069.46], [4.83, 1045.36], [10.8, 1078.43], [18.56, 1037.75], [27.24, 1071.42], [31, 1024], [31, 1134], [-31, 1134]]) }
+  break_b = cut(break_side)
+  // Lange Risse
+  sketch crack_front on xz(40) {
+    crack_front_0 = polygon([[-15.78, 636.25], [-14.83, 655.18], [-15.63, 674.12], [-16.58, 690.35], [-16.85, 671.42], [-17.21, 652.48]])
+    crack_front_1 = polygon([[-1.12, 394.39], [-1.31, 428.58], [-3.19, 462.77], [-4.87, 492.07], [-3.83, 457.88], [-3.17, 423.69]])
+    crack_front_2 = polygon([[22.86, 661.9], [23.62, 706.49], [22.72, 751.08], [21.71, 789.3], [21.62, 744.71], [21.42, 700.12]])
+    crack_front_3 = polygon([[8.34, 345.92], [8.47, 382.75], [7.32, 419.57], [6.22, 451.13], [6.68, 414.31], [6.94, 377.48]])
+    crack_front_4 = polygon([[14.89, 346.09], [14.75, 377.91], [12.84, 409.73], [11.11, 437], [12.12, 405.18], [12.75, 373.36]])
+    crack_front_5 = polygon([[0.91, 745.63], [1.57, 775.18], [1, 804.72], [0.33, 830.05], [0.15, 800.5], [-0.1, 770.96]])
+  }
+  crack_a = cut(crack_front, depth: 14)
+  sketch crack_side on yz(40) {
+    crack_side_0 = polygon([[-19.07, 367.77], [-18.82, 406.89], [-20.26, 446], [-21.65, 479.53], [-21.13, 440.41], [-20.88, 401.3]])
+    crack_side_1 = polygon([[-10.73, 635.43], [-9.49, 653.96], [-9.42, 672.49], [-9.63, 688.38], [-10.52, 669.85], [-11.3, 651.31]])
+    crack_side_2 = polygon([[-13.98, 75.29], [-13.17, 105.65], [-13.59, 136.01], [-14.17, 162.03], [-14.53, 131.67], [-14.9, 101.31]])
+    crack_side_3 = polygon([[21.88, 864.11], [23.7, 895.08], [24.74, 926.05], [25.28, 952.59], [23.52, 921.62], [22.1, 890.66]])
+  }
+  crack_b = cut(crack_side, depth: 14)
+  // Backen und Saling
+  sketch cheek_side on yz { cheek = polygon([[-30, 938], [30, 938], [30, 920], [19, 872], [-19, 872], [-30, 920]]) }
+  cheek = extrude(cheek_side, 13, from: 21)
+  cheek_edge = chamfer(edges(cheek.end), 2)
+  cheeks = mirror(cheek + cheek_edge, across: yz)
+  sketch trestle_plan on xy(936) { trestles = repeat(rect(12, 130), at: [[-31, 0], [31, 0]]) }
+  trestles = extrude(trestle_plan, 14)
+  trestle_edges = chamfer(edges(trestles.end + trestles.start), 2)
+  sketch cross_plan on xy(948) { cross = repeat(polygon([[-126, -4], [-120, -7], [120, -7], [126, -4], [126, 4], [120, 7], [-120, 7], [-126, 4]]), at: [[0, -44], [0, 44]]) }
+  cross_tree = extrude(cross_plan, 13)
+  cross_edges = chamfer(edges(cross_tree.end), 2)
+  sketch board_plan on xy(960) { boards = polygon([[-100, -58], [-52, -58], [-48, 52], [-74, 58], [-82, 40], [-92, 56], [-100, 48]]) + polygon([[52, -56], [96, -58], [98, 30], [88, 22], [80, 57], [50, 56]]) }
+  boards = extrude(board_plan, 4)
+  // Rah quer vor dem Mast, 7 m breit, zu den Nocken verjüngt
+  sketch yard_half on xy(800) { half = polygon([[-350, -50], [350, -50], [350, -58.5], [338, -60], [150, -66], [40, -68.5], [-40, -68.5], [-150, -66], [-338, -60], [-350, -58.5]]) }
+  yard = revolve(yard_half, axis: x, at: -50)
+  // Kerben und Riss in der Rah
+  yard_chip = cut(along: [[118, -69, 812], [146, -67, 806]], d: 8)
+  sketch yard_crack on xz(76) { crack = polygon([[-262, 800], [-215, 802], [-150, 800.5], [-212, 803.6]]) + polygon([[60, 794], [112, 795.5], [176, 793.4], [110, 797]]) }
+  yard_split = cut(yard_crack, depth: 14)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,32 @@
+partdown 2
+part "Beschläge am Steuerrad" {
+  material "Wrought iron" (density: 0.0077 g/mm3)
+  color "#3d4042"
+  made by forge then weld
+  or made by cast
+
+  // Reif vorn auf der Felge
+  sketch tire_plan on xz(3.4) { outline = circle(r: 60, center: [0, 125]) - circle(r: 54, center: [0, 125]) }
+  tire = extrude(tire_plan, 1.8)
+  // Bolzen im Reif
+  sketch pin_plan on xz(4.6) { pins = move(spin(ngon(6, across: 3.4, center: [57, 0]), count: 16), by: [0, 125]) }
+  pins = extrude(pin_plan, 1.6)
+  // Nabenkappe
+  sketch boss_half on yz { half = polygon([[-7, 125], [-7, 136], [-9.6, 136], [-10.4, 134], [-10.4, 131.5], [-14, 130], [-15.5, 127], [-15.5, 125]]) }
+  boss = revolve(boss_half, axis: x, at: 125)
+  // Welle zur Säule mit Lagerflansch
+  sketch shaft_plan on xz(-7) { shaft = circle(r: 6, center: [0, 125]) }
+  shaft = extrude(shaft_plan, 14, down: true)
+  sketch flange_plan on xz(-14.8) { flange = move(ngon(8, across: 28), by: [0, 125]) }
+  flange = extrude(flange_plan, 4, down: true)
+  // Eckwinkel am Säulenfuß
+  sketch shoe_side on yz { shoe = polygon([[8, 6.4], [17.6, 6.4], [17.6, 30], [15.4, 30], [14.4, 9.4], [8, 9.4]]) }
+  shoe = extrude(shoe_side, 8, from: 9)
+  shoe_twin = mirror(shoe, across: yz)
+  sketch bolt_plan on xy(6.4) { bolts = repeat(ngon(6, across: 5), at: [[-34, 9], [34, 9], [-34, 65], [34, 65]]) }
+  bolts = extrude(bolt_plan, 3.6)
+  // Band um die Taille der Säule
+  sketch waist_plan on xy(60) { outline = rect(37, 42, center: [0, 37]) - rect(32, 37, center: [0, 37]) }
+  waist = extrude(waist_plan, 8)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

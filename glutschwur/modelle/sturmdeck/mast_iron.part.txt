@@ -1,0 +1,74 @@
+partdown 2
+part "Mastbeschläge" {
+  material "Wrought iron" (density: 0.0077 g/mm3)
+  color "#3d4042"
+  made by forge then weld
+  or made by cast
+
+  // Mastkragen am Deck
+  sketch collar_plan on xy { outline = turn(ngon(8, across: 112), 22.5 deg) - turn(ngon(8, across: 75), 22.5 deg) }
+  collar = extrude(collar_plan, 6)
+  collar_edge = chamfer(edges(collar.end), 1.5)
+  sketch collar_ring_plan on xy(4) { outline = turn(ngon(8, across: 88), 22.5 deg) - turn(ngon(8, across: 75), 22.5 deg) }
+  collar_ring = extrude(collar_ring_plan, 14)
+  collar_ring_edge = chamfer(edges(collar_ring.end), 1.5)
+  sketch collar_bolt_plan on xy(5) { bolts = spin(ngon(6, across: 7, center: [46, 19]), count: 8) }
+  collar_bolts = extrude(collar_bolt_plan, 4.5)
+  // Bänder um den Schaft
+  sketch band_a_plan on xy(118) { outline = circle(r: 35.80185185185185) - circle(r: 33.00185185185185) }
+  band_a = extrude(band_a_plan, 12)
+  band_a_edges = chamfer(edges(band_a.start + band_a.end, band_a.side(outline.rim)), 0.8)
+  sketch band_b_plan on xy(300) { outline = circle(r: 33.94814814814814) - circle(r: 31.34814814814814) }
+  band_b = extrude(band_b_plan, 9)
+  band_b_edges = chamfer(edges(band_b.start + band_b.end, band_b.side(outline.rim)), 0.8)
+  sketch band_c_plan on xy(322) { outline = circle(r: 33.724074074074075) - circle(r: 31.124074074074073) }
+  band_c = extrude(band_c_plan, 9)
+  band_c_edges = chamfer(edges(band_c.start + band_c.end, band_c.side(outline.rim)), 0.8)
+  sketch band_d_plan on xy(560) { outline = circle(r: 31.3) - circle(r: 28.7) }
+  band_d = extrude(band_d_plan, 12)
+  band_d_edges = chamfer(edges(band_d.start + band_d.end, band_d.side(outline.rim)), 0.8)
+  sketch band_e_plan on xy(716) { outline = circle(r: 29.711111111111112) - circle(r: 27.11111111111111) }
+  band_e = extrude(band_e_plan, 9)
+  band_e_edges = chamfer(edges(band_e.start + band_e.end, band_e.side(outline.rim)), 0.8)
+  sketch band_f_plan on xy(868) { outline = circle(r: 28.36296296296296) - circle(r: 25.76296296296296) }
+  band_f = extrude(band_f_plan, 12)
+  band_f_edges = chamfer(edges(band_f.start + band_f.end, band_f.side(outline.rim)), 0.8)
+  sketch band_g_plan on xy(986) { outline = circle(r: 26.961111111111112) - circle(r: 24.36111111111111) }
+  band_g = extrude(band_g_plan, 11)
+  band_g_edges = chamfer(edges(band_g.start + band_g.end, band_g.side(outline.rim)), 0.8)
+  // Spannschlösser an den Bändern
+  sketch lug_plan on xy(119) { lugs = repeat(rect(9, 9), at: [[0, -38.0]]) }
+  lug_a = extrude(lug_plan, 10)
+  sketch lug_plan_d on xy(561) { lugs = repeat(rect(8, 8), at: [[0, -33.5]]) }
+  lug_d = extrude(lug_plan_d, 10)
+  lug_bolt_a = tube(along: [[-8, -38.5, 124], [8, -38.5, 124]], d: 4)
+  lug_bolt_d = tube(along: [[-7, -34.0, 566], [7, -34.0, 566]], d: 4)
+  // Augringe zum Festmachen
+  sketch ring_plan on xz(34.5) { ring = circle(r: 9, center: [0, 306]) - circle(r: 6.2, center: [0, 306]) }
+  ring = extrude(ring_plan, 3)
+  ring_stem = tube(along: [[0, -31.0, 316], [0, -37.0, 316]], d: 5)
+  // Rack: Bügel hält die Rah am Mast
+  sketch parrel_plan on yz { outline = circle(r: 21.4, center: [-50, 800]) - circle(r: 18.4, center: [-50, 800]) }
+  parrel = extrude(parrel_plan, 14, from: 14)
+  parrel_edges = chamfer(edges(parrel.start + parrel.end, parrel.side(outline.rim)), 0.8)
+  parrel_twin = mirror(parrel + parrel_edges, across: yz)
+  sketch yoke_plan on xy(794) { outline = circle(r: 30.1) - circle(r: 27.1) + repeat(rect(8, 8), at: [[-21, -30], [21, -30]]) - circle(r: 27.1) }
+  yoke = extrude(yoke_plan, 12)
+  // Nockbänder und Ringe an der Rah
+  sketch tip_plan on yz { outline = circle(r: 12.4, center: [-50, 800]) - circle(r: 9, center: [-50, 800]) }
+  tip = extrude(tip_plan, 12, from: 330)
+  sketch cap_plan on yz { cap = circle(r: 11.5, center: [-50, 800]) }
+  cap = extrude(cap_plan, 5, from: 348)
+  cap_edge = chamfer(edges(cap.end), 1.5)
+  sketch mid_plan on yz { outline = circle(r: 17.6, center: [-50, 800]) - circle(r: 14.4, center: [-50, 800]) }
+  mid = extrude(mid_plan, 9, from: 168)
+  sketch eye_plan on yz { eye = circle(r: 7, center: [-50, 779]) - circle(r: 4.4, center: [-50, 779]) }
+  eye = extrude(eye_plan, 3, from: 171)
+  sketch eye_plan_tip on yz { eye = circle(r: 6, center: [-50, 783.5]) - circle(r: 3.6, center: [-50, 783.5]) }
+  eye_tip = extrude(eye_plan_tip, 3, from: 334)
+  yard_twin = mirror(tip + cap + cap_edge + mid + eye + eye_tip, across: yz)
+  // Bolzen durch die Saling
+  sketch bolt_plan on xy(960) { bolts = repeat(ngon(6, across: 6), at: [[-31, -44], [31, -44], [-31, 44], [31, 44]]) }
+  bolts = extrude(bolt_plan, 4)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

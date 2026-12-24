@@ -1,0 +1,41 @@
+partdown 2
+part "Gangspill" {
+  material "Weathered oak" (density: 0.00076 g/mm3)
+  color "#6b5a48"
+  made by saw then carve
+  or made by cast
+
+  // Bodenkranz aus Bohlen
+  sketch wreath_plan on xy { outline = turn(ngon(12, across: 168), 15 deg) }
+  wreath = extrude(wreath_plan, 9)
+  wreath_edge = chamfer(edges(wreath.end), 2)
+  sketch seam_plan on xy(9) { seams = spin(rect(44, 1.2, center: [64, 0]), count: 12) }
+  seams = cut(seam_plan, depth: 2.5)
+  // Trommel mit Taille
+  sketch barrel_half on xz { half = polygon([[0, 8], [36, 8], [36, 20], [34, 24], [29, 32], [25, 52], [25, 68], [29, 88], [33, 96], [33, 102], [0, 102]]) }
+  barrel = revolve(barrel_half, axis: y)
+  // Welphen: senkrechte Rippen
+  sketch whelp_side on xz { whelp = polygon([[20, 20], [43, 20], [43, 27], [38, 36], [33.5, 52], [33.5, 68], [38, 86], [42, 94], [42, 98], [20, 98]]) }
+  whelp = extrude(whelp_side, 9, both: true)
+  whelp_edges = chamfer(edges(whelp.start + whelp.end, whelp.sides), 1.6)
+  whelps = spin(whelp + whelp_edges, count: 8, about: z)
+  // Kopf mit Taschen für die Spaken
+  sketch head_plan on xy(102) { head = turn(ngon(12, across: 84), 15 deg) }
+  head = extrude(head_plan, 26)
+  head_edges = chamfer(edges(head.end + head.start, head.sides), 3)
+  sketch top_plan on xy(128) { top = turn(ngon(12, across: 62), 15 deg) }
+  top = extrude(top_plan, 6)
+  top_edge = chamfer(edges(top.end), 2)
+  // Spaken: fünf stecken, eine ist abgebrochen
+  sketch bar_root on yz(30) { outline = rect(9.5, 9.5, center: [0, 115]) }
+  sketch bar_tip on yz(85) { outline = rect(6.4, 6.4, center: [0, 115], corner: 1.4) }
+  spoke = loft([bar_root, bar_tip])
+  spokes = spin(spoke, count: 5, about: z, step: 60 deg)
+  frame stump_seat = place(origin: [15.000, -25.981, 110.6], z: [0, 0, 1], x: [0.5, -0.866025, 0])
+  sketch stump_plan on stump_seat { stump = polygon([[0, -4.6], [19, -4.4], [26, -3], [20, -1.6], [31, -0.4], [22, 1.2], [25, 2.6], [17, 4.4], [0, 4.6]]) }
+  stump = extrude(stump_plan, 8.8)
+  // Risse in den Welphen und im Kopf
+  sketch head_crack on xz(46) { crack = polygon([[-20, 104], [-16.5, 112], [-19, 121], [-15, 129], [-17, 121], [-14.5, 112]]) }
+  head_split = cut(head_crack, depth: 12)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,37 @@
+partdown 2
+part "Lukenrost" {
+  material "Wrought iron" (density: 0.0077 g/mm3)
+  color "#3d4042"
+  made by forge then weld
+  or made by cast
+
+  // Lukenrost, Trittfläche bei z = 0, Schacht darunter offen
+  param bars: count = 9 in 6..12 "Stäbe je Richtung"
+  sketch rim_plan on xy(-12) { rim = rect(200, 200) - rect(166, 166, corner: 6) }
+  rim = extrude(rim_plan, 12)
+  rim_edges = chamfer(edges(rim.side(rim.corner[0]) + rim.side(rim.left), rim.end), 0.6)
+  // Umlaufender Flachstahl auf dem Rahmen
+  sketch strap_plan on xy(-1) { strap = rect(190, 190, corner: 3) - rect(174, 174, corner: 5) }
+  strap = extrude(strap_plan, 2.4)
+  strap_edges = chamfer(edges(strap.end), 0.8)
+  sketch long_plan on xy(-8) { long_bars = repeat(rect(6.5, 170), at: row(from: [-66, 0], to: [66, 0], count: bars)) }
+  long_bars = extrude(long_plan, 7.4)
+  long_edges = chamfer(edges(long_bars.end, long_bars.sides), 0.9)
+  sketch cross_plan on xy(-10) { cross_bars = repeat(rect(170, 6.5), at: row(from: [0, -66], to: [0, 66], count: bars)) }
+  cross_bars = extrude(cross_plan, 7.6)
+  // Scharnierlaschen mit Bolzen, hinten
+  sketch hinge_plan on xy(-1) { hinges = repeat(polygon([[-8, 98], [8, 98], [8, 70], [4, 58], [-4, 58], [-8, 70]], corner: 1.5), at: [[-50, 0], [50, 0]]) }
+  hinge = extrude(hinge_plan, 4)
+  hinge_edges = chamfer(edges(hinge.end, hinge.sides), 1)
+  // Hebegriff vorn
+  handle = tube(along: [[-13, -91, -2], [-13, -91, 5], [13, -91, 5], [13, -91, -2]], d: 3, bend: 3)
+  // Nieten
+  sketch rivet_plan on xy(0.5) { rivets = repeat(ngon(8, across: 5), at: [[-91, -91], [-61, -91], [-31, -91], [31, -91], [61, -91], [91, -91], [-91, -61], [-91, -30], [-91, 0], [-91, 30], [-91, 61], [91, -61], [91, -30], [91, 0], [91, 30], [91, 61], [-91, 91], [-30, 91], [0, 91], [30, 91], [91, 91]]) }
+  rivets = extrude(rivet_plan, 2.4, draft: 25 deg)
+  sketch bolt_plan on xy(2) { bolts = repeat(ngon(6, across: 6), at: [[-50, 90], [-50, 72], [50, 90], [50, 72]]) }
+  bolts = extrude(bolt_plan, 2.6, draft: 12 deg)
+  // Ein Stab ist weggerostet
+  sketch gap_plan on xy(2) { gap = polygon([[-37, -45], [-29, -42], [-29, -20], [-34, -23], [-37, -19]]) }
+  gap = cut(gap_plan, depth: 14)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

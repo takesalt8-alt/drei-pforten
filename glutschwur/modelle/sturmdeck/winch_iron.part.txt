@@ -1,0 +1,44 @@
+partdown 2
+part "Spillbeschläge" {
+  material "Wrought iron" (density: 0.0077 g/mm3)
+  color "#3d4042"
+  made by forge then weld
+  or made by cast
+
+  param teeth: count = 20 in 12..28 "Zähne im Pallkranz"
+  // Pallkranz mit Sperrzähnen
+  sketch rack_plan on xy(9) { outline = circle(r: 62) - circle(r: 49.5) }
+  rack = extrude(rack_plan, 4)
+  sketch teeth_plan on xy(12) { outline = spin(polygon([[50.5, -5], [61.5, -5], [61.5, -3], [50.5, 5]]), count: teeth) }
+  rack_teeth = extrude(teeth_plan, 4)
+  // Sperrklinken am Fuß der Trommel
+  sketch pawl_plan on xy(16.5) { outline = polygon([[41, -6], [55, -12], [60, -8], [55, -3], [47, 5], [41, 6]]) }
+  pawl = extrude(pawl_plan, 5)
+  pawl_edge = chamfer(edges(pawl.end), 1)
+  pawls = spin(pawl + pawl_edge, count: 4, about: z)
+  sketch foot_ring_plan on xy(16) { outline = circle(r: 46.5) - circle(r: 42.6) }
+  foot_ring = extrude(foot_ring_plan, 7)
+  foot_ring_edge = chamfer(edges(foot_ring.end), 1)
+  // Band unter und über den Spakentaschen
+  sketch head_band_plan on xy(103.5) { outline = turn(ngon(12, across: 88), 15 deg) - turn(ngon(12, across: 83.6), 15 deg) }
+  head_band = extrude(head_band_plan, 5)
+  sketch head_band_top_plan on xy(121.5) { outline = turn(ngon(12, across: 88), 15 deg) - turn(ngon(12, across: 83.6), 15 deg) }
+  head_band_top = extrude(head_band_top_plan, 4.5)
+  // Stulpen um die Spaken
+  sketch cuff_plan on yz(41) { cuff = rect(14, 14, center: [0, 115]) - rect(9.4, 9.4, center: [0, 115]) }
+  cuff = extrude(cuff_plan, 3.5)
+  cuffs = spin(cuff, count: 6, about: z)
+  // Deckel mit Bolzenkranz
+  sketch cap_half on xz { half = polygon([[0, 133], [22, 133], [22, 136], [18, 138], [9, 138], [7, 142], [0, 143]]) }
+  cap = revolve(cap_half, axis: y)
+  sketch cap_bolts on xy(134) { bolts = spin(ngon(6, across: 5, center: [26, 0]), count: 6) }
+  cap_ring = extrude(cap_bolts, 3.4)
+  // Bolzen im Bodenkranz
+  sketch base_bolts on xy(8.5) { bolts = spin(ngon(6, across: 6, center: [76, 0]), count: 12) }
+  base_ring = extrude(base_bolts, 4)
+  // Halteband um die Taille der Rippen
+  sketch waist_plan on xy(57) { outline = circle(r: 35.6) - circle(r: 33) }
+  waist = extrude(waist_plan, 6)
+  waist_edges = chamfer(edges(waist.start + waist.end, waist.side(outline.rim)), 0.8)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,41 @@
+partdown 2
+part "Kupferbänder und Dampfpfeife" {
+  material "Oxidized copper" (density: 0.0089 g/mm3)
+  color "#7a5038"
+  made by cast
+  or made by machine
+
+  // Breites Zierband mit Wulsten
+  frame wide_seat = place(origin: [46.93, 0, 296.307], z: [0.156, 0, 0.988], x: [0.988, 0, -0.156])
+  sketch wide_plan on wide_seat { outline = circle(r: 81.4) - turn(ngon(40, across: 155.2), 4.5 deg) }
+  wide = extrude(wide_plan, 44)
+  wide_edges = chamfer(edges(wide.start + wide.end, wide.side(outline.rim)), 1.2)
+  frame bead_low_seat = place(origin: [46.305, 0, 292.356], z: [0.156, 0, 0.988], x: [0.988, 0, -0.156])
+  sketch bead_low_plan on bead_low_seat { outline = circle(r: 84.5) - turn(ngon(40, across: 155.2), 4.5 deg) }
+  bead_low = extrude(bead_low_plan, 6)
+  bead_low_edges = chamfer(edges(bead_low.start + bead_low.end, bead_low.side(outline.rim)), 1.2)
+  frame bead_high_seat = place(origin: [53.501, 0, 337.789], z: [0.156, 0, 0.988], x: [0.988, 0, -0.156])
+  sketch bead_high_plan on bead_high_seat { outline = circle(r: 84.5) - turn(ngon(40, across: 155.2), 4.5 deg) }
+  bead_high = extrude(bead_high_plan, 6)
+  bead_high_edges = chamfer(edges(bead_high.start + bead_high.end, bead_high.side(outline.rim)), 1.2)
+  frame low_band_seat = place(origin: [15.018, 0, 94.818], z: [0.156, 0, 0.988], x: [0.988, 0, -0.156])
+  sketch low_band_plan on low_band_seat { outline = circle(r: 82.5) - turn(ngon(40, across: 155.2), 4.5 deg) }
+  low_band = extrude(low_band_plan, 14)
+  low_band_edges = chamfer(edges(low_band.start + low_band.end, low_band.side(outline.rim)), 1.2)
+  frame top_band_seat = place(origin: [64.764, 0, 408.903], z: [0.156, 0, 0.988], x: [0.988, 0, -0.156])
+  sketch top_band_plan on top_band_seat { outline = circle(r: 80.5) - turn(ngon(40, across: 150), 4.5 deg) }
+  top_band = extrude(top_band_plan, 12)
+  top_band_edges = chamfer(edges(top_band.start + top_band.end, top_band.side(outline.rim)), 1.2)
+  // Sonnenzeichen aus Strahlen auf dem breiten Band
+  frame sign_seat = place(origin: [48.338, 0, 305.196], z: [0.156, 0, 0.988], x: [0.988, 0, -0.156])
+  sketch sign_plan on sign_seat { outline = spin(polygon([[80.6, -4], [84.6, 0], [80.6, 4]]), count: 24) }
+  sign = extrude(sign_plan, 26)
+  // Dampfpfeife sitzt auf dem Rohr links
+  frame w_seat = place(origin: [-44.377, -24, 394], z: [0.156, 0, 0.988], x: [0.988, 0, -0.156])
+  sketch whistle_half on place(origin: [-44.377, -24, 394], z: [0, -1, 0], x: [1, 0, 0]) { half = polygon([[0, -20], [7, -20], [7, -14], [5, -10], [5, 0], [12, 4], [12, 9], [9, 10], [9, 14], [11, 15], [11, 46], [9, 52], [4, 55], [4, 60], [0, 62]]) }
+  whistle = revolve(whistle_half, axis: y)
+  // Schalllippe und Zugbügel
+  lip_cut = cut(along: [[-58.377, -35, 411], [-30.377, -35, 411]], d: 5)
+  lever = tube(along: [[-46.377, -24, 453], [-68.377, -26, 450], [-74.377, -27, 424]], d: 3, bend: 7)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

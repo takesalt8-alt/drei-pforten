@@ -1,0 +1,35 @@
+partdown 2
+part "Gefangener Blitz" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#8fe6ff"
+  made by cast
+  or made by form
+
+  // Kugel im Käfig
+  sketch orb_half on xz { orb = polygon([[0, 486], [7.28, 486.76], [14.24, 489.03], [20.57, 492.68], [26.01, 497.58], [30.31, 503.5], [33.29, 510.18], [34.81, 517.34], [34.81, 524.66], [33.29, 531.82], [30.31, 538.5], [26.01, 544.42], [20.57, 549.32], [14.24, 552.97], [7.28, 555.24], [0, 556]]) }
+  orb = revolve(orb_half, axis: y)
+  stem = tube(along: [[0, 0, 477], [0, 0, 492]], d: 9)
+  // Glutringe zwischen den Isolatoren
+  sketch ring_a on xy(356.5) { outline = circle(r: 18) - circle(r: 13) }
+  glow_a = extrude(ring_a, 2.4)
+  sketch ring_b on xy(378.5) { outline = circle(r: 18) - circle(r: 13) }
+  glow_b = extrude(ring_b, 2.4)
+  sketch ring_c on xy(418.5) { outline = circle(r: 15) - circle(r: 10) }
+  glow_c = extrude(ring_c, 2.2)
+  sketch ring_d on xy(436.5) { outline = circle(r: 15) - circle(r: 10) }
+  glow_d = extrude(ring_d, 2.2)
+  // Lichtadern laufen an den Kanten des Gitterfußes herab
+  frame line_0_seat = place(origin: [-65.5, -65.5, 10], z: [0.137, 0.137, 0.981], x: [-0.707, 0.707, 0])
+  sketch line_0_plan on line_0_seat { outline = rect(2, 2) }
+  line_0 = extrude(line_0_plan, 189.61)
+  frame line_1_seat = place(origin: [65.5, -65.5, 10], z: [-0.137, 0.137, 0.981], x: [-0.707, -0.707, 0])
+  sketch line_1_plan on line_1_seat { outline = rect(2, 2) }
+  line_1 = extrude(line_1_plan, 189.61)
+  frame line_2_seat = place(origin: [65.5, 65.5, 10], z: [-0.137, -0.137, 0.981], x: [0.707, -0.707, 0])
+  sketch line_2_plan on line_2_seat { outline = rect(2, 2) }
+  line_2 = extrude(line_2_plan, 189.61)
+  frame line_3_seat = place(origin: [-65.5, 65.5, 10], z: [0.137, -0.137, 0.981], x: [0.707, 0.707, 0])
+  sketch line_3_plan on line_3_seat { outline = rect(2, 2) }
+  line_3 = extrude(line_3_plan, 189.61)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

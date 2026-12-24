@@ -29,7 +29,7 @@ export class Sturmdeck extends Arena {
     const rail: At[] = []; for (let i = -7; i <= 7; i++) rail.push([i * 2, 0, -5]); this.put('rail', rail); this.put('rail_iron', rail);
     for (const n of ['rib', 'rib_iron']) this.put(n, [[-10.6, -0.4, -5.2, 0, 0.9], [11.4, -0.4, -5.2, 180, 0.9]]);
     for (const n of ['mast', 'mast_iron']) this.put(n, [[-2.7, 0, -4.1, 0, 0.92]]);
-    const sail = new THREE.Group(); sail.position.set(-2.7, 7.6, -4.4); this.group.add(sail); this.put('sail', [[0, 0, 0]], { into: sail }); this.tick.push((t) => { sail.rotation.x = -0.09 + Math.sin(t * 1.3) * 0.04 + Math.sin(t * 3.1) * 0.012; });
+    const sail = new THREE.Group(); sail.position.set(-2.7, 7.19, -3.64); sail.scale.setScalar(0.92); this.group.add(sail); this.put('sail', [[0, 0, 0]], { into: sail }); this.tick.push((t) => { sail.rotation.x = -0.09 + Math.sin(t * 1.3) * 0.04 + Math.sin(t * 3.1) * 0.012; });
     this.put('shrouds', [[-6.0, 0, -4.7, 0, 1], [0.8, 0, -4.7, 180, 1]]);
 
     // Blitzfänger rechts, Galionsfigur links außen, Schornstein
@@ -39,7 +39,7 @@ export class Sturmdeck extends Arena {
     for (const n of ['winch', 'winch_iron']) this.put(n, [[1.5, 0, -3.7, 10, 0.9]]); for (const n of ['crates', 'crates_iron']) this.put(n, [[-5.2, 0, -3.5, -14, 0.9], [12, 0, -3, 40, 1]]);
     for (const n of ['helm', 'helm_iron']) this.put(n, [[-10.6, 0, -2.9, 30, 1]]); this.put('rope', [[2.9, 0, -3.1, 0, 1], [-3.7, 0, -3.2, 80, 0.9], [7.4, 0, -3.0, 30, 1.1]]);
     const lamps: At[] = [[-4.0, 0, -4.5], [2.9, 0, -4.6], [7.1, 0, -4.4], [-9.3, 0, -4.4]]; for (const n of ['lantern', 'lantern_glow']) this.put(n, lamps);
-    lamps.forEach(([x, , z], i) => { if (i < 2 || hi) this.point(0xffa64a, 9, x, 2.0, z + 0.4, 6.5, 0.16); });
+    lamps.forEach(([x, , z], i) => { if (i < 2 || hi) this.point(0xffa64a, 9, x + 0.52, 1.6, z + 0.45, 6.5, 0.16); });
     const coil = this.point(0x7fc4ff, 6, 4.6, 3.6, -3.2, 9); this.tick.push((t) => (coil.intensity = 5 + Math.random() * 3 + this.flash * 60 + Math.sin(t * 9) * 1));
 
     this.rain(); this.storm(); if (this.level > 0) this.mist([0.07, 0.1, 0.14], [0.2, 0.11, 0.04], 'smoothstep(2.6, 0.0, abs(vW.x + 4.0)) * 0.5 + smoothstep(2.6, 0.0, abs(vW.x - 2.9)) * 0.5', [-4.4, -1.6], 1.5, 0.42, 0.5);
