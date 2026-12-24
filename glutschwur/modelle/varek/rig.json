@@ -296,8 +296,12 @@
    "file": "boot_iron",
    "material": "metal",
    "color": "#45413e",
-   "bind": "footL",
-   "mirror": true
+   "bind": "auto",
+   "mirror": true,
+   "bones": [
+    "shinL",
+    "footL"
+   ]
   }
  ]
 }

@@ -45,9 +45,18 @@ const cache = new Map<string, THREE.DataTexture>();
 export function heightMap(kind: string): THREE.DataTexture {
   let t = cache.get(kind);
   if (t) return t;
-  const f = HEIGHT[kind] ?? HEIGHT.stone, d = new Uint8Array(N * N);
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) d[y * N + x] = Math.round(f(x / N, y / N) * 255);
-  t = new THREE.DataTexture(d, N, N, THREE.RedFormat);
+  const f = HEIGHT[kind] ?? HEIGHT.stone, h = new Float32Array(N * N), d = new Uint8Array(N * N * 4);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) h[y * N + x] = f(x / N, y / N);
+  // R Höhe, G/B Steigung: glattes Relief ohne Klötzchen
+  const at = (x: number, y: number) => h[((y + N) % N) * N + ((x + N) % N)];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const o = (y * N + x) * 4;
+    d[o] = Math.round(h[y * N + x] * 255);
+    d[o + 1] = Math.round(Math.min(1, Math.max(0, 0.5 + (at(x + 1, y) - at(x - 1, y)))) * 255);
+    d[o + 2] = Math.round(Math.min(1, Math.max(0, 0.5 + (at(x, y + 1) - at(x, y - 1)))) * 255);
+    d[o + 3] = 255;
+  }
+  t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
   t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
