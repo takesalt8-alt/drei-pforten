@@ -214,6 +214,38 @@ describe('Regeln der neuen Kämpfer', () => {
     const m = pair('fennick', 'varek', 3); move(m, 0, 'nebelfalle'); run(m, 60); expect(m.projectiles.length).toBe(1);
     const x = m.projectiles[0].x; m.f[1].x = x + 0.1; run(m, 20); expect(m.f[1].hp).toBeLessThan(m.f[1].def.stats.health);
   });
+  describe('Corvins Kartenblatt', () => {
+    const deck = fighterById('corvin').deck!;
+    /** Wirft die oberste Karte auf einen stehenden Gegner */
+    const cast = (m: Match, b = 0) => { move(m, 0, 'kartenwurf'); until(m, 40, () => m.projectiles.length > 0, 0, b); until(m, 140, () => m.projectiles.length === 0, 0, b); until(m, 200, () => m.f[0].free && m.f[1].free, 0, b); };
+    const place = (m: Match, d: number) => { m.f[0].x = -d / 2; m.f[1].x = d / 2; };
+    it('jede Karte trifft und wird anders geblockt', () => {
+      const guard = (i: number, mask: number) => { const m = pair('corvin', 'varek', 2.2); m.f[0].card = i; run(m, 8, 0, mask); cast(m, mask); return m.f[1].hp >= m.f[1].def.stats.health - deck.cards[i].hit.damage! * 0.2; };
+      expect([0, 1, 2].map((i) => [guard(i, 0), guard(i, B.BL), guard(i, B.BL | B.D)])).toEqual([[false, true, true], [false, true, false], [false, false, true]]);
+    });
+    it('nach drei verschiedenen Treffern kommt der Joker, danach beginnt das Blatt neu', () => {
+      const m = pair('corvin', 'varek', 2.2), f = m.f[0];
+      for (let i = 0; i < 3; i++) { expect(f.top).toBe(i); place(m, 2.2); cast(m); }
+      expect(f.top).toBe(3); expect(f.landed).toBe(7);
+      place(m, 2.2); const hp = m.f[1].hp; cast(m);
+      expect(hp - m.f[1].hp).toBeGreaterThan(deck.joker.hit.damage! * 2.5); expect(f.landed).toBe(0); expect(f.top).toBeLessThan(3);
+    });
+    it('geblockte Karten zählen nicht für den Joker', () => {
+      const m = pair('corvin', 'varek', 2.2); run(m, 8, 0, B.BL); cast(m, B.BL); expect(m.f[0].landed).toBe(0); expect(m.f[0].card).toBe(1);
+    });
+    it('Umblättern holt jede Karte nach oben', () => {
+      const m = pair('corvin', 'varek', 4); move(m, 0, 'umblaettern'); run(m, 30); expect(m.f[0].top).toBe(1);
+      seq(m, [[B.D, 3], [B.D | B.L, 2], [B.L | B.HP, 2]]); expect(m.f[0].move?.id).toBe('umblaettern'); run(m, 30); expect(m.f[0].top).toBe(0);
+    });
+    it('Kartenhaus fängt ein Geschoss ab', () => {
+      const m = pair('corvin', 'quint', 4.4); move(m, 0, 'kartenhaus'); run(m, 24); expect(m.projectiles.length).toBe(1);
+      move(m, 1, 'lichtlanze'); run(m, 60); expect(m.projectiles.length).toBe(0); expect(m.f[0].hp).toBe(m.f[0].def.stats.health);
+    });
+    it('Kartenregen geht nur im Sprung und trifft von oben', () => {
+      const m = pair('corvin', 'varek', 2.4); run(m, 14, B.U); seq(m, [[B.D, 2], [B.D | B.R, 2], [B.R | B.LP, 2]]);
+      expect(m.f[0].move?.id).toBe('kartenregen'); run(m, 60); expect(m.f[1].hp).toBeLessThan(m.f[1].def.stats.health); expect(until(m, 60, () => m.f[0].free)).toBe(true);
+    });
+  });
   it.each(['fennick', 'tolvan'])('Wurf mit Seitenwechsel: %s steht danach richtig herum', (id) => {
     const m = pair(id, 'varek', 0.9); const side = Math.sign(m.f[1].x - m.f[0].x); move(m, 0, 'throw'); run(m, 200);
     expect(Math.sign(m.f[1].x - m.f[0].x)).toBe(-side); expect(m.f[0].facing).toBe(-side); expect(m.f[1].facing).toBe(side); expect(m.f[1].hp).toBeLessThan(m.f[1].def.stats.health);
@@ -226,7 +258,7 @@ describe('Regeln der neuen Kämpfer', () => {
       expect(until(m, 900, () => m.phase === 'end')).toBe(true); expect(m.finisherDone).toBe(true); expect(Number.isFinite(m.f[0].x + m.f[1].x)).toBe(true);
     }
   });
-  it('Arcade: alle fünf anderen, dann der eigene Schatten', () => {
+  it('Arcade: alle anderen, dann der eigene Schatten auf der höchsten Stufe', () => {
     for (const f of ROSTER) { const l = ladder(f.id, 'mittel', 7); expect(l.length).toBe(ROSTER.length); expect(new Set(l.map((r) => r.id)).size).toBe(ROSTER.length); expect(l.at(-1)!.id).toBe(f.id); for (const r of l) expect(ARENAS.some((a) => a.id === r.arena)).toBe(true); }
   });
 });

@@ -62,8 +62,17 @@ export class Sound {
     if (fx === 'steam') { this.hiss(o, t, dur * 1.5, 'highpass', 5200, 2100, 0.7, g * 0.9, 0.012); this.hiss(o, t, dur * 1.2, 'bandpass', 900, 420, 2.4, g * 0.9, 0.01); this.ring(o, t, 176, [1, 2.7, 4.6], dur, g * 0.35); }
     if (fx === 'prism') { const f = [1318, 1568, 1976, 2349][Math.floor(Math.random() * 4)]; this.ring(o, t, f, [1, 1.5, 2.02, 3.01], dur * 2, g * 0.42); this.tone(o, t, dur, 'sine', f * 2, f * 0.6, g * 0.22, 0.004); }
     if (fx === 'mist') { this.hiss(o, t, dur * 1.7, 'bandpass', 300, 850, 1.8, g * 1.1, 0.05); this.tone(o, t, dur, 'sine', 170, 330, g * 0.5, 0.02); for (let i = 0; i < 4; i++) this.hiss(o, t + Math.random() * dur, 0.016, 'bandpass', 700 + Math.random() * 900, 480, 5, g * 1.7); }
+    if (fx === 'karte') { this.flicks(o, t, 4, 0.07, g * 2.2); this.tone(o, t, dur, 'triangle', 233, 117, g * 0.5, 0.004); this.ring(o, t, 466, [1, 1.5, 2.8], dur * 1.6, g * 0.22); }
+    if (fx === 'mond') { this.ring(o, t, 659, [1, 1.5, 2.25, 3], dur * 4, g * 0.42); this.hiss(o, t, dur * 1.4, 'bandpass', 2600, 900, 1.2, g * 0.5, 0.04); this.flicks(o, t, 2, 0.04, g * 1.6); }
+    if (fx === 'turm') { this.tone(o, t, dur * 1.5, 'sine', 98, 41, g * 2.4, 0.003, true); this.ring(o, t, 147, [1, 2.02, 3.4], dur * 2.4, g * 0.6); this.hiss(o, t, dur, 'lowpass', 900, 160, 0.8, g * 1.2); this.flicks(o, t, 2, 0.04, g * 1.6); }
     if (fx === 'klang') { const f = [196, 220, 261.6, 293.7][Math.floor(Math.random() * 4)]; this.ring(o, t, f, [1, 2, 2.4, 3, 4.5, 5.33], dur * 4.4, g * 0.7); }
   }
+  /** Kurze Papierschläge hintereinander */
+  private flicks(o: AudioNode, t: number, n: number, span: number, g: number) { for (let i = 0; i < n; i++) { const at = t + (i / n) * span; this.hiss(o, at, 0.016, 'bandpass', 3100 + Math.random() * 1500, 1800, 1.8, g); this.hiss(o, at, 0.01, 'highpass', 6200, 5000, 0.7, g * 0.5); } }
+  /** Eine Karte wird aufgedeckt. Beim Joker klingt ein Dreiklang mit. */
+  flick(pan: number, joker = false) { if (!this.ctx) return; const t = this.ctx.currentTime, o = this.out(pan, 0.25); this.flicks(o, t, 2, 0.05, 0.6); this.tone(o, t, 0.07, 'triangle', 760, 420, 0.1); if (joker) [311, 392, 466, 622].forEach((f, i) => this.ring(o, t + i * 0.055, f, [1, 2, 3.01], 0.9, 0.12)); }
+  /** Karten rauschen: n Karten in `dur` Sekunden */
+  riffle(n: number, dur: number, pan = 0) { if (!this.ctx) return; const t = this.ctx.currentTime, o = this.out(pan, 0.3); this.flicks(o, t, n, dur, 0.34); this.hiss(o, t, dur, 'bandpass', 1800, 3600, 0.9, 0.12, dur * 0.4); }
   special(fx: string, pan: number) { if (!this.ctx) return; const t = this.ctx.currentTime, o = this.out(pan, 0.3); this.power(fx, o, t, 0.4, 0.28); if (fx === 'volt') this.tone(o, t, 0.2, 'sawtooth', 240, 1500, 0.07, 0.01); else if (fx === 'ember' || fx === 'steam') this.tone(o, t, 0.4, 'sawtooth', 58, 100, 0.2, 0.05, true); else if (fx === 'prism') this.tone(o, t, 0.3, 'triangle', 320, 1900, 0.09, 0.02); else if (fx === 'mist') this.tone(o, t, 0.34, 'sine', 420, 120, 0.2, 0.02); }
   super(fx: string, pan: number) { if (!this.ctx) return; const t = this.ctx.currentTime, o = this.out(pan * 0.4, 0.7); this.tone(o, t, 0.55, 'sawtooth', 40, 210, 0.24, 0.16, true); this.hiss(o, t, 0.5, 'bandpass', 220, 3400, 1.4, 0.4, 0.34); this.ring(o, t, 196, [1, 1.5, 2.99, 4.2], 1.3, 0.16); this.power(fx, o, t + 0.06, 0.5, 0.36); }
   /** Tiefer Schlag mit Glockenton für K.o. und Finisher */

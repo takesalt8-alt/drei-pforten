@@ -9,6 +9,7 @@ import type { SimEvent } from '../sim/types';
 import type { Arena } from './arena';
 import { loadArena } from './arenas';
 import { FightCamera } from './camera';
+import { cardPlay } from './cardplay';
 import { Effects, PALETTES, shotFx } from './effects';
 import { FINISHERS } from './finishers';
 import { FighterView } from './fighterView';
@@ -72,7 +73,7 @@ export class Stage {
     }
     this.ids = [a, b];
     if (this.fx) { this.scene.remove(this.fx.group); this.fx.dispose(); }
-    this.fx = new Effects(this.level, [fighterById(a).color, fighterById(b).color]); this.scene.add(this.fx.group); for (const id of new Set(ids)) FINISHERS[id]?.warm?.(this.fx);
+    this.fx = new Effects(this.level, [fighterById(a).color, fighterById(b).color], ids.map((id) => fighterById(id).deck?.cards.length ?? 0).find((n) => n > 0)); this.scene.add(this.fx.group); for (const id of new Set(ids)) FINISHERS[id]?.warm?.(this.fx);
     this.reset(); this.renderer.compile(this.scene, this.camera.cam);
   }
   private keys = ['', ''];
@@ -107,18 +108,21 @@ export class Stage {
         fx.hit(e.x, e.y, dir, e.power, e.fx); s.hit(e.power, e.fx === 'slam' ? '' : e.fx, this.pan(e.x));
         c.shake([0, 0.2, 0.42, 0.72][e.power], dir * e.power, e.power > 2 ? 1 : 0); if (e.power > 1) c.zoomPunch(0.28 + e.power * 0.16);
         this.flash[e.who] = 0.5 + e.power * 0.17; this.flashCol[e.who].copy((PALETTES[e.fx] ?? PALETTES['']).mid).multiplyScalar(e.fx === 'volt' || e.fx === 'steam' ? 0.07 : e.fx === 'prism' ? 0.05 : 0.06); this.aberr = Math.max(this.aberr, e.power * 0.4 - 0.2);
+        // Kartenkämpfer: Treffer wirbeln Karten auf, harte Gegentreffer schlagen sie ihm aus der Hand
+        if (fx.cards && e.power > 1) { if (m.other(d).def.deck) fx.cards.burst(e.x, e.y, 0.2, e.power * 4 - 3, dir, 3.4); if (d.def.deck) fx.cards.burst(d.x + d.facing * 0.4, d.y + 1.2, 0.2, e.power, dir, 2.6); }
         if (e.power === 3 && d.grounded) fx.slam(e.x, 1); break;
       }
       case 'block': fx.block(e.x, e.y, -m.f[e.who].facing, e.power, e.fx); s.block(e.power, this.pan(e.x)); c.shake(0.08 + e.power * 0.05); break;
       case 'armor': fx.block(e.x, e.y, -m.f[e.who].facing, 2, ''); s.block(3, this.pan(e.x)); c.shake(0.3); break;
       case 'counter': { const col = superFx(m.f[e.who]); fx.burst(e.x, e.y, col, 34, 5); fx.wave(e.x, e.y, e.reflect ? 2.4 : 3.4, col); s.block(3, 0); s.toll(e.reflect ? 0.45 : 0.75); c.shake(0.4); c.zoomPunch(0.6); this.aberr = 0.8; break; }
       case 'teleport': { const col = m.f[e.who].move?.fx ?? 'mist'; for (const x of [e.x0, e.x1]) { fx.cloud(x, 0.9, 0.15, 16, col, 0.45, 1.3, 1.6, 0.4); fx.burst(x, 1, col, 26, 3); } s.vanish(this.pan(e.x1)); break; }
-      case 'projectile': { const p = m.projectiles.find((q) => q.id === e.id); if (p && e.kind === 'trap') { fx.cloud(p.x, 0.2, 0.2, 9, 'mist', 0.3, 1, 1.2, 0.3); fx.burst(p.x, 0.15, 'mist', 18, 3); s.crack(0.4); } break; }
+      case 'projectile': { const p = m.projectiles.find((q) => q.id === e.id); if (p && e.kind === 'trap') { fx.cloud(p.x, 0.2, 0.2, 9, 'mist', 0.3, 1, 1.2, 0.3); fx.burst(p.x, 0.15, 'mist', 18, 3); s.crack(0.4); } if (e.kind === 'haus') s.riffle(20, 0.3, this.pan(m.f[e.who].x)); break; }
       case 'whiff': s.whoosh(e.power, this.pan(m.f[e.who].x), e.fx); break;
       case 'special': s.special(m.f[e.who].move?.fx ?? '', this.pan(m.f[e.who].x)); break;
       case 'super': s.super(m.f[e.who].move?.fx ?? '', this.pan(m.f[e.who].x)); this.aberr = 1; break;
       case 'finisher': s.boom(0.7); this.finT = 0; break;
-      case 'projectileEnd': if (e.hit || !['trap', 'ring'].includes(e.kind)) fx.hit(e.x, e.y, 0.1, e.hit ? 2 : 1, shotFx(e.kind)); break;
+      case 'projectileEnd': if (e.hit || !['trap', 'ring'].includes(e.kind)) fx.hit(e.x, e.y, 0.1, e.hit ? 2 : 1, shotFx(e.kind, e.card)); if (e.kind === 'haus') { for (let i = 0; i < 5; i++) fx.cards?.burst(e.x, 0.2 + i * 0.32, 0, 4, 0, 2.2, -1, 0.3); s.riffle(14, 0.22, this.pan(e.x)); } else if (e.kind === 'karte') fx.cards?.burst(e.x, e.y, 0.1, e.hit ? 3 : 1, 0, 2.4, (e.card ?? 0) + 1, 0.2); break;
+      case 'card': { const f = m.f[e.who], v = this.views[e.who]!; s.flick(this.pan(f.x), e.card === this.fx.joker); if (e.card === this.fx.joker) { v.rig.at('chest', _a); fx.wave(_a.x, _a.y, 2.6, 'karte', 0.5); fx.ember(_a.x, _a.y, 0.2, 30, 'karte', 0.4, 2.6); } break; }
       case 'throw': s.throwGrab(this.pan(m.f[e.who].x)); break;
       case 'throwBreak': fx.block(e.x, e.y, 1, 3, ''); s.block(3, 0); c.shake(0.3); break;
       case 'jump': s.jump(this.pan(m.f[e.who].x)); fx.dust(m.f[e.who].x, 1); break;
@@ -147,12 +151,13 @@ export class Stage {
       const v = this.views[i]!; v.update(f, x, y, at, gdt, this.stopAt[i]); xs.push(x); ys.push(y);
       this.body(m, f, v, i, gdt, t);
     });
+    if (this.fx.cards && gdt > 0) m.f.forEach((f, i) => { if (f.def.deck) cardPlay(this.fx, f, m.other(f), this.views[i]!, this.views[1 - i]!, t); });
     if (!paused) this.scenes(m, gdt, t);
     this.lights(m, gdt);
     if (gdt > 0) {
       this.arena.update(t, gdt); if (this.arena.thunder) { this.sound.thunder(this.arena.thunder); this.arena.thunder = 0; }
       this.arena.emitters.forEach((e, i) => { this.emit[i] = (this.emit[i] ?? 0) + gdt * e.rate * (this.level + 1) / 3; while (this.emit[i] > 1) { this.emit[i]--; if (e.kind === 'splash') this.fx.splash(e.pos.x, e.pos.y, e.pos.z); else if (e.kind === 'smoke') this.fx.cloud(e.pos.x, e.pos.y, e.pos.z, 1, e.fx ?? 'steam', 0.2, 0.9, 1.8, 0.2); else this.fx.ember(e.pos.x, e.pos.y, e.pos.z, 1, e.fx ?? 'ember', 0.22, 1.6); } });
-      this.fx.shots(m.projectiles.filter((p) => !p.dead).map((p) => ({ x: p.x + p.vx * (a - 1) / 60, y: p.y + p.vy * (a - 1) / 60, vx: p.vx, vy: p.vy, w: p.def.w, h: p.def.h, kind: p.def.kind, age: Math.max(0, p.def.life - p.life), left: p.life })), t, gdt);
+      this.fx.shots(m.projectiles.filter((p) => !p.dead).map((p) => ({ x: p.x + p.vx * (a - 1) / 60, y: p.y + p.vy * (a - 1) / 60, vx: p.vx, vy: p.vy, w: p.def.w, h: p.def.h, kind: p.def.kind, card: p.def.card, age: Math.max(0, p.def.life - p.life), left: p.life })), t, gdt);
     }
     this.fx.update(gdt, this.camera.cam, t, paused ? 0 : dt * Math.max(0.6, m.timeScale));
     this.camera.update(paused ? 0 : m.timeScale < 1 ? dt * 0.6 : dt, xs[0], ys[0], xs[1], ys[1], this.w / this.h, performance.now() / 1000);
@@ -243,10 +248,20 @@ export class Stage {
   /** Nach dem Finisher bleibt das Opfer verschwunden */
   private finishEnd(m: Match, w: Fighter) { if (m.finisherDone) { const v = this.views[1 - w.id]!; v.group.visible = false; if (!this.fx.shards.active) v.u.uDissolve.value = 1; } }
 
+  /** Zeichnet nur diesen Kämpfer im aktuellen Licht in ein Bild, Vorlage für die Karte im Finisher */
+  private rt: THREE.WebGLRenderTarget | null = null;
+  private portrait(v: FighterView, d: number): THREE.Texture {
+    const r = this.renderer, s = this.scene, bg = s.background, fog = s.fog, L = 5, hh = 1.12 * v.rig.scale; this.rt ??= new THREE.WebGLRenderTarget(384, 576, { type: THREE.HalfFloatType, samples: 4 });
+    v.rig.at('chest', _a); const cam = new THREE.OrthographicCamera(-hh * 0.6667, hh * 0.6667, hh, -hh, 0.1, 20); cam.position.set(_a.x - d * 3.2, _a.y + 0.2, 5); cam.lookAt(_a.x, _a.y - 0.08 * v.rig.scale, _a.z); cam.layers.set(L);
+    const set = (on: boolean) => { v.group.traverse((o) => (on ? o.layers.enable(L) : o.layers.disable(L))); s.traverse((o) => { if ((o as THREE.Light).isLight) { if (on) o.layers.enable(L); else o.layers.disable(L); } }); };
+    set(true); s.background = null; s.fog = null; const old = r.getRenderTarget(), a = r.getClearAlpha(); r.setRenderTarget(this.rt); r.setClearAlpha(0); r.clear(); r.render(s, cam); r.setRenderTarget(old); r.setClearAlpha(a); s.background = bg; s.fog = fog; set(false);
+    return this.rt.texture;
+  }
+
   private readonly look = { aberr: 0, white: 0 };
   private finisher(m: Match, w: Fighter, dt: number, t: number) {
     const sc = FINISHERS[w.def.id] ?? FINISHERS.varek, T = w.t, last = this.finT, o = m.other(w), c = this.camera; this.finT = T; this.look.aberr = this.aberr; this.look.white = this.white;
-    const hit = (k: number) => last < k && T >= k, f = { T, hit, w, o, v: this.views[o.id]!, me: this.views[w.id]!, fx: this.fx, s: this.sound, c, d: w.facing, mid: (w.x + o.x) / 2, t, dt, look: this.look };
+    const hit = (k: number) => last < k && T >= k, f = { T, hit, w, o, portrait: () => this.portrait(this.views[o.id]!, w.facing), v: this.views[o.id]!, me: this.views[w.id]!, fx: this.fx, s: this.sound, c, d: w.facing, mid: (w.x + o.x) / 2, t, dt, look: this.look };
     const shots = sc.shots(f), i = shots.findLastIndex(([k]) => T >= k), next = shots[i + 1]?.[0] ?? sc.len, k = (T - shots[i][0]) / (next - shots[i][0]), sh = { ...shots[i][1], dist: shots[i][1].dist * (1 - k * 0.1) };
     if (hit(shots[i][0]) && !shots[i][2]) c.cut(sh); c.shot = sh;
     sc.run(f); this.aberr = this.look.aberr; this.white = this.look.white;

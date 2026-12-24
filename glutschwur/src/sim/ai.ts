@@ -131,9 +131,12 @@ export class AI {
     }
     const near = a.keep ? 0.4 : 1.2;
     if (dist > a.range + near) {
+      // Kartenkämpfer blättern auf Abstand zur nächsten Karte, die noch nicht getroffen hat
+      if (me.def.deck && me.top === me.card && me.landed & (1 << me.card) && this.rand() < 0.3) { const d = me.moves.list.find((x) => x.def.draw); if (d) return this.enqueue(d.def.input, me); }
       if (r < shoot && me.moves.list.some((x) => x.def.projectile)) {
-        const p = me.moves.list.filter((x) => x.def.projectile && x.def.kind === 'special' && !(x.def.projectile.vy && x.def.projectile.vy > 5));
-        this.enqueue(p[Math.floor(this.rand() * p.length)].def.input, me);
+        const p = me.moves.list.filter((x) => x.def.projectile && x.def.kind === 'special' && x.def.stance !== 'air' && !(x.def.projectile.vy && x.def.projectile.vy > 5));
+        const card = p.find((x) => x.def.card);
+        this.enqueue((card && this.rand() < 0.75 ? card : p[Math.floor(this.rand() * p.length)]).def.input, me);
       } else if (r < shoot + 0.18 * L.aggr) { this.q.push({ mask: fwd, n: 2 }, { mask: 0, n: 3 }, { mask: fwd, n: 2 }); }
       else if (r < shoot + 0.3 * L.aggr) { this.q.push({ mask: fwd | B.U, n: 4 }, { mask: 0, n: 20 }, { mask: this.rand() < 0.5 ? B.HK : B.HP, n: 2 }); this.route = ['LP', 'LP', 'HP']; }
       else { this.walk = fwd; this.walkFor = 16 + Math.floor(this.rand() * 26); }
@@ -169,7 +172,7 @@ export class AI {
   }
 
   private special(me: Fighter, dist: number) {
-    const list = me.moves.list.filter((x) => x.def.kind === 'special' && x.pattern && !x.def.projectile && (!x.def.grab || dist < (x.def.range ?? 1) + 0.1));
+    const list = me.moves.list.filter((x) => x.def.kind === 'special' && x.pattern && !x.def.projectile && !x.def.draw && (!x.def.grab || dist < (x.def.range ?? 1) + 0.1));
     if (list.length) this.enqueue(list[Math.floor(this.rand() * list.length)].def.input, me);
   }
 

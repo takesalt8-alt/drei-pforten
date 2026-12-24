@@ -64,7 +64,7 @@ export class Menu {
     for (const r of ROSTER) for (const i of [0, 1] as const) acts[`p${i}${r.id}`] = () => { settings[i ? 'p2' : 'p1'] = r.id; save(); this.host.preview(); this.pick(mode, true); };
     for (const l of LEVELS) acts['lv' + l] = () => { settings.level = l; save(); this.pick(mode, true); };
     const won = solo && settings.done.includes(`${settings.p1}:${settings.level}`) ? '<p class="st">Auf dieser Stufe schon durchgespielt</p>' : '';
-    this.show(`<div class="pick ${solo ? 'solo' : ''}"><h2>Wer schwört?</h2>${card(settings.p1, 0)}${solo ? `<div class="card r"><p class="st">Sechs Kämpfe</p><p>Fünf Gegner in fünf Kämpfen, jeder härter als der davor. Am Ende wartet der eigene Schatten.</p>${won}</div>` : card(settings.p2, 1)}<div class="foot"><button class="chip" data-a="back">Zurück</button>${mode === 'ki' || solo ? lv : ''}<button class="go" data-a="go">${solo ? 'Den Schwur antreten' : 'Weiter'}</button></div></div>`, acts, () => this.title(), keep);
+    this.show(`<div class="pick ${solo ? 'solo' : ''}"><h2>Wer schwört?</h2>${card(settings.p1, 0)}${solo ? `<div class="card r"><p class="st">${ROSTER.length} Kämpfe</p><p>Erst alle anderen, dann der eigene Schatten. Der letzte Kampf ist der härteste.</p>${won}</div>` : card(settings.p2, 1)}<div class="foot"><button class="chip" data-a="back">Zurück</button>${mode === 'ki' || solo ? lv : ''}<button class="go" data-a="go">${solo ? 'Den Schwur antreten' : 'Weiter'}</button></div></div>`, acts, () => this.title(), keep);
     if (!keep) { this.sel = this.items().findIndex((b) => b.dataset.a === 'go'); this.mark(); }
   }
 
@@ -105,7 +105,7 @@ export class Menu {
 
   moves(id: string) {
     const f = fighterById(id), g = (k: string) => f.moves.filter((m) => (k === 'normal' ? ['normal', 'throw'].includes(m.kind) : m.kind === k) && m.input !== '-');
-    const dev = this.controls.lastDevice, sum = (m?: MoveDef) => (m?.script?.hits ?? []).reduce((a, h) => a + h.damage, 0), dmg = (m: MoveDef) => (m.kind === 'finisher' ? 0 : m.damage + sum(m) + sum(f.moves.find((x) => x.id === m.onHit)));
+    const dev = this.controls.lastDevice, sum = (m?: MoveDef) => (m?.script?.hits ?? []).reduce((a, h) => a + h.damage, 0), dmg = (m: MoveDef) => (m.kind === 'finisher' ? 0 : (m.windows ? m.windows.reduce((a, w) => a + (w.damage ?? m.damage), 0) : m.damage) + sum(m) + sum(f.moves.find((x) => x.id === m.onHit)));
     const row = (m: MoveDef) => `<div><b>${m.name}</b><em>${pretty(m.input, dev)}</em><small>${[m.hint, dmg(m) ? `Schaden ${dmg(m)}, Start ${m.startup} Bilder` : ''].filter(Boolean).join('. ')}</small></div>`;
     const routes = f.ai.combos.map((c) => `<div><b>Combo</b><em>${c.map((s) => pretty(s, dev)).join(', ')}</em></div>`).join('');
     const acts: Record<string, () => void> = { back: () => this.pause() }; for (const r of ROSTER) acts['m' + r.id] = () => this.moves(r.id);

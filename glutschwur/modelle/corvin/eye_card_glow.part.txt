@@ -1,0 +1,19 @@
+partdown 2
+part "Eye symbol" {
+  // Crimson eye on the card
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ff3350"
+  made by cast
+  shape = sculpt([
+    group([
+      limb([[-1.68, 0, 0.34], [-0.88, 0.76, 0.34], [0, 1, 0.34], [0.88, 0.76, 0.34], [1.68, 0, 0.34]], d: 0.42),
+      limb([[-1.68, 0, 0.34], [-0.88, -0.76, 0.34], [0, -0.96, 0.34], [0.88, -0.76, 0.34], [1.68, 0, 0.34]], d: 0.42),
+      limb([[0, -0.6, 0.34], [0, 0.64, 0.34]], d: [0.34, 0.42]),
+      limb([[0, 0, 0.34], [0, 0.04, 0.34]], d: 0.88),
+      limb([[0, 1.75, 0.34], [0, 2.25, 0.34]], d: 0.3),
+      limb([[0, -1.75, 0.34], [0, -2.25, 0.34]], d: 0.3)
+    ], at: [3.35, -9.02, 173.65], turn: [88.27 deg, 6 deg, 20.82 deg], blend: 0.05)
+  ], blend: 0, detail: 0.09)
+  // Common origin of the figure: floor, middle
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

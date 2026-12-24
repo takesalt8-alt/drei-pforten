@@ -1,0 +1,14 @@
+partdown 2
+part "Box light" {
+  // Crimson light in the gap under the lid
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ff3350"
+  made by cast
+  shape = sculpt([
+    group([
+      slab(rect(6.25, 0.9, corner: 0.3), 2.8499999999999996, on: xy, at: [0, 1.9, 0])
+    ], at: [-14.97, -5.5, 99.6], turn: [90 deg, -5 deg, -66 deg], blend: 0)
+  ], blend: 0, detail: 0.12)
+  // Common origin of the figure: floor, middle
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

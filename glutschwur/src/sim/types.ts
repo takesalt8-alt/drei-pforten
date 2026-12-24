@@ -59,6 +59,8 @@ export interface ProjectileDef extends Partial<HitProps> {
   hits?: number;
   /** Höchstens so viele gleichzeitig pro Kämpfer */
   max?: number;
+  /** Welche Karte des Blatts das ist. Setzt der Kampfkern beim Austeilen. */
+  card?: number;
 }
 
 /** Festes Zusammenspiel zweier Figuren: Wurf, Super-Treffer, Finisher. */
@@ -119,6 +121,12 @@ export interface MoveDef extends HitProps {
   grab?: boolean;
   /** Abweichende Werte bei der schweren Taste */
   strong?: Partial<MoveDef>;
+  /** Wirkt wie die oberste Karte des Blatts und deckt danach die nächste auf */
+  card?: boolean;
+  /** Blättert in Tick `at` um `by` Karten weiter */
+  draw?: { at: number; by: number };
+  /** Schwere Variante: nimmt bei Karten die Flugbahn `heavy` */
+  heavy?: boolean;
   /** Kurze Beschreibung für die Move-Liste */
   hint?: string;
   anim?: string;
@@ -140,6 +148,16 @@ export interface FighterStats {
   weight: number;
 }
 
+/** Eine Karte im Blatt: Name, Zeichen, Farbe und was sie an einem Karten-Move ändert */
+export interface CardDef {
+  name: string; symbol: string; color: string;
+  hit: Partial<HitProps>;
+  /** Flugbahn für die leichte und die schwere Taste */
+  light: Partial<ProjectileDef>; heavy: Partial<ProjectileDef>;
+}
+/** Blatt eines Kartenkämpfers. Hat jede Karte einmal getroffen, liegt der Joker oben. */
+export interface DeckDef { cards: CardDef[]; joker: CardDef }
+
 export interface FighterDef {
   id: string;
   name: string;
@@ -151,6 +169,7 @@ export interface FighterDef {
   accent: string;
   stats: FighterStats;
   moves: MoveDef[];
+  deck?: DeckDef;
   /** `keep`: Abstand, den die KI am liebsten hält */
   ai: { range: number; keep?: number; aggression: number; projectile: number; combos: string[][] };
 }
@@ -170,7 +189,8 @@ export type SimEvent =
   | { type: 'super'; who: 0 | 1; move: string }
   | { type: 'finisher'; who: 0 | 1; move: string }
   | { type: 'projectile'; who: 0 | 1; id: number; kind: string }
-  | { type: 'projectileEnd'; id: number; x: number; y: number; kind: string; hit: boolean }
+  | { type: 'projectileEnd'; id: number; x: number; y: number; kind: string; hit: boolean; card?: number }
+  | { type: 'card'; who: 0 | 1; card: number }
   | { type: 'teleport'; who: 0 | 1; x0: number; x1: number }
   | { type: 'throw'; who: 0 | 1 } | { type: 'throwBreak'; x: number; y: number }
   | { type: 'jump' | 'land' | 'dash' | 'step'; who: 0 | 1 }

@@ -11,10 +11,11 @@ Alte Magie trifft auf zerfallene Industrie. Figuren, Namen, Logo und Klänge sin
 | Quint | Fernkampf | Lichtgeschosse in drei Bahnen, Rückzug, schwach im Nahkampf |
 | Fennick Trug | Trickser | Taucht hinter dem Gegner auf, legt Fallen, wirft Sporen im Bogen |
 | Tolvan Ehrenklang | Konter | Fängt Schläge ab und wirft Geschosse zurück |
+| Corvin Blatt | Kartenkämpfer | Wirft reihum drei Karten mit eigener Wirkung. Haben alle getroffen, kommt der Joker |
 
 **Arenen:** Gießkathedrale (Feuer und Mondlicht), Sturmdeck (Regen und Blitze), Wurzelbahnhof (Pilzlicht und Nebel).
 
-**Modi:** Arcade (fünf Gegner, dann der eigene Schatten), Einzelkampf gegen die KI, zwei Spieler, Training.
+**Modi:** Arcade (sechs Gegner, dann der eigene Schatten), Einzelkampf gegen die KI, zwei Spieler, Training.
 
 ## Starten
 
@@ -68,6 +69,8 @@ Alle Werte stehen in `src/data/fighters/<id>.json`, gemeinsame Regeln in `src/da
 | `projectile` | Geschoss mit Tempo, Lebensdauer, Trefferzahl; `max` begrenzt, wie viele gleichzeitig fliegen |
 | `grab`, `range` | Befehlswurf: greift ab dieser Entfernung, nicht blockbar |
 | `counter` | Konterfenster: `into` für Schläge, wirft Geschosse zurück |
+| `deck` | Blatt eines Kartenkämpfers: `cards` mit Schaden (`hit`) und Flugbahn (`light`, `heavy`) je Karte, dazu `joker` |
+| `card`, `draw`, `heavy` | Move wirft die oberste Karte, blättert um `by` Karten weiter, nutzt die Flugbahn der schweren Taste |
 | `teleport` | taucht zu Tick `at` hinter dem Gegner auf |
 | `script` | feste Trefferfolge nach Wurf, Super oder Finisher; `swap` wechselt die Seite |
 | `lean` | Vorlage des Körpers beim Angriff, schreibt `tools/reach.ts` |
@@ -86,7 +89,8 @@ normalen Moves) und `lean` in den Kämpferdateien.
 3. Modell nach `docs/modelle.md` bauen, als STL ausgeben und mit `npx tsx tools/models.ts <stl-ordner> <id>` umwandeln.
 4. Ablauf, Kamera und Effekte des Finishers stehen in `src/render/finishers.ts`.
 
-Das Aussehen über das Modell hinaus steht in `src/anim/index.ts` unter `LOOKS`: Stoppeln, Schmutz, Haarlänge, Größe von Kopf, Händen und Füßen.
+Das Aussehen über das Modell hinaus steht in `src/anim/index.ts` unter `LOOKS`: Stoppeln, Schmutz, Haarlänge, Größe von Kopf, Hals, Händen und Füßen.
+Kartenzeichen stehen in `src/data/symbols.ts`, die Karten selbst zeichnet `src/render/cards.ts`.
 
 ## Bildschärfe
 

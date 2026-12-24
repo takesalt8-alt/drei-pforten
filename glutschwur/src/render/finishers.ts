@@ -2,12 +2,15 @@ import * as THREE from 'three';
 import type { Sound } from '../core/audio';
 import type { Fighter } from '../sim/fighter';
 import type { FightCamera, Shot } from './camera';
+import { spring } from './cardplay';
+import { cardShape, drawPaper, drawSymbol, RATIO } from './cards';
 import { PALETTES, type Effects } from './effects';
 import type { FighterView } from './fighterView';
 
 /** Alles, was eine Finisher-Szene braucht. `T` ist der Tick im Ablauf, `hit(k)` genau einmal wahr, wenn Tick k erreicht ist. */
 export interface Fin {
   T: number; hit(k: number): boolean; w: Fighter; o: Fighter; me: FighterView; v: FighterView;
+  /** Bild des Opfers, wie es gerade steht */ portrait(): THREE.Texture;
   fx: Effects; s: Sound; c: FightCamera; d: number; mid: number; t: number; dt: number;
   look: { aberr: number; white: number };
 }
@@ -178,4 +181,49 @@ const tolvan: FinScene = {
   },
 };
 
-export const FINISHERS: Record<string, FinScene> = { varek, ilva, brockmar, quint, fennick, tolvan };
+/** Die fehlende Karte: das Deck schließt sich um das Opfer, und wo es stand, steht eine Karte mit seinem Bild */
+function missingCard() {
+  const W = 512, H = Math.round(W / RATIO), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d')!, tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uBase: { value: tex }, uPic: { value: null }, uDev: { value: 0 }, uTime: { value: 0 } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    // Druckt das Bild in drei Farben mit Schraffur: Tinte, Karmin, Papier
+    fragmentShader: `varying vec2 vUv; uniform sampler2D uBase, uPic; uniform float uDev, uTime; float hs(vec2 p){ return fract(sin(dot(p, vec2(12.99, 78.2))) * 43758.5); } float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hs(i), hs(i + vec2(1, 0)), f.x), mix(hs(i + vec2(0, 1)), hs(i + vec2(1, 1)), f.x), f.y); } void main(){ vec2 uv = gl_FrontFacing ? vUv : vec2(1.0 - vUv.x, vUv.y); vec3 paper = texture2D(uBase, uv).rgb;
+      if (!gl_FrontFacing) { float g = step(0.5, fract((uv.x + uv.y * 1.5) * 9.0)) * step(0.5, fract((uv.x - uv.y * 1.5) * 9.0)); vec2 e = min(uv, 1.0 - uv) * vec2(${RATIO}, 1.0); float f = step(min(e.x, e.y), 0.035); gl_FragColor = vec4(mix(mix(vec3(0.03, 0.005, 0.01), vec3(0.16, 0.012, 0.03), g), vec3(0.3, 0.13, 0.04), f), 1.0); return; }
+      vec2 q = (uv - vec2(0.1, 0.165)) / vec2(0.8, 0.745); vec3 c = paper; if (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) { vec2 r = (q - vec2(0.5, 0.42)) * vec2(0.7, 1.0); float ray = smoothstep(0.42, 0.5, abs(fract(atan(r.y, r.x) * 3.82) - 0.5)); c = mix(paper * 0.8, vec3(0.24, 0.02, 0.035), ray * 0.55);
+        vec4 p = texture2D(uPic, q); float l = dot(p.rgb, vec3(0.35, 0.45, 0.2)) + (sin((uv.x * ${RATIO} + uv.y) * 520.0) * 0.5) * 0.028; vec3 k = mix(vec3(0.012, 0.004, 0.008), vec3(0.3, 0.018, 0.035), smoothstep(0.012, 0.04, l)); k = mix(k, vec3(0.62, 0.5, 0.32), smoothstep(0.1, 0.17, l)); c = mix(c, k, smoothstep(0.3, 0.7, p.a)); }
+      vec2 z = uv * vec2(6.0, 9.0); float n = clamp(length((uv - 0.5) * vec2(0.7, 1.0)) * 1.1 + (ns(z) * 0.6 + ns(z * 3.1) * 0.3 + ns(z * 8.0) * 0.1 - 0.5) * 0.7, 0.0, 1.0); float d = smoothstep(n * 0.8, n * 0.8 + 0.2, uDev); gl_FragColor = vec4(mix(vec3(0.5, 0.05, 0.085), c * 0.6, d) + vec3(2.6, 0.5, 0.45) * d * (1.0 - d) * 2.2, 1.0); }` });
+  const g = new THREE.Mesh(cardShape(), m); g.renderOrder = 4;
+  g.userData.label = (name: string) => { drawPaper(c, W, H); c.fillStyle = '#5a1018'; drawSymbol(c, 'joker', W * 0.17, W * 0.15, W * 0.13); drawSymbol(c, 'joker', W * 0.83, H - W * 0.15, W * 0.13, Math.PI); c.fillStyle = '#2b1210'; c.textAlign = 'center'; c.textBaseline = 'middle'; let s = W * 0.115; do { c.font = `700 ${s}px "Grenze Gotisch", serif`; s -= 2; } while (c.measureText(name).width > W * 0.52); c.fillText(name, W * 0.44, H - W * 0.155); tex.needsUpdate = true; };
+  return g;
+}
+const corvin: FinScene = {
+  len: 500,
+  warm: (fx) => { fx.prop('fehlend', missingCard).visible = false; },
+  shots: ({ w, o, d, mid }) => [
+    [0, { x: w.x + d * 0.2, y: 1.3, dist: 3, yaw: d * 24, pitch: -5, roll: d * 2, speed: 0.6 }], [84, { x: mid + d * 0.1, y: 1.3, dist: 5.4, yaw: -d * 16, pitch: 1, speed: 0.4 }], [132, { x: o.x, y: 1.3, dist: 4.3, yaw: d * 12, pitch: -6, roll: -d * 3, speed: 0.5 }],
+    [200, { x: mid + d * 0.35, y: 1.35, dist: 4.8, yaw: d * 5, pitch: -3, speed: 0.4 }, true], [246, { x: o.x - d * 0.35, y: 1.34, dist: 5.5, yaw: d * 3, pitch: -2, speed: 0.4 }, true], [330, { x: mid, y: 1.4, dist: 4.9, yaw: d * 6, pitch: -3, speed: 0.3 }, true], [374, { x: w.x + d * 0.24, y: 1.58, dist: 2, yaw: d * 12, pitch: -2, roll: d * 2, speed: 0.6 }], [462, { x: w.x, y: 1.2, dist: 3.3, yaw: d * 16, pitch: -4, speed: 0.6 }]],
+  run({ T, hit, w, o, me, v, portrait, fx, s, c, d, t, look }) {
+    const b = fx.prop('fehlend', missingCard), u = (b.material as THREE.ShaderMaterial).uniforms, cards = fx.cards!, hs = d > 0 ? 'handL' : 'handR', oy = o.y, sm = (x: number) => x * x * (3 - 2 * x);
+    b.visible = T >= 240 && T < 474; me.u.uGlow.value = 0.8 + ramp(T, 20, 100) * 2.4; u.uTime.value = t;
+    if (hit(1)) (b.userData.label as (n: string) => void)(o.def.name);
+    if (hit(12)) s.super('karte', 0); for (const k of [18, 44, 70]) if (hit(k)) s.riffle(26, 0.42);
+    if (T > 10 && T < 92) spring(fx, me, t, sm(ramp(T, 12, 26)) * (1 - ramp(T, 82, 91)), 34, 0.5);
+    if (hit(94)) { s.whoosh(3, 0, 'karte'); c.shake(0.3); } if (hit(118)) { s.special('karte', 0); s.boom(0.4); c.shake(0.4); } for (const k of [120, 150, 176, 198, 216, 230]) if (hit(k)) s.riffle(22, 0.3);
+    // Das Deck fliegt hinüber, kreist immer schneller und legt sich zu einer Fläche zusammen
+    if (T >= 88 && T < 241) for (let i = 0; i < 54; i++) {
+      const go = sm(ramp(T, 90 + i * 0.8, 118 + i * 0.8)); if (go <= 0) continue; const f = sm(ramp(T, 208 + (i % 9), 236)), an = i * 2.39996 + (T * T * 0.00042 + T * 0.05) * (i % 2 ? 1 : 0.86), r = 1.02 - ramp(T, 130, 210) * 0.26, y = oy + 0.1 + ((i * 0.618) % 1) * 2.25;
+      me.rig.at(i % 2 ? 'handL' : 'handR', _a); _b.set(o.x + Math.cos(an) * r, y, Math.sin(an) * r); _a.lerp(_b, go); _a.y += Math.sin(go * Math.PI) * 0.5; _b.set(o.x + ((i % 6) - 2.5) * 0.25, 0.3 + Math.floor(i / 6) * 0.265, 0.42); _a.lerp(_b, f);
+      Q.setFromEuler(E.set(0, (1 - f) * (-an + Math.PI / 2 + t * 3 * (1 - go)), (1 - f) * Math.sin(i + t * 4) * 0.5, 'ZYX')); cards.put(_a, Q, 0.25 + f * 0.16, i % 5 && f < 0.5 ? 1 + (i % 4) : 0, 1.2);
+    }
+    if (T > 118 && T < 240) { v.u.uFlash.value.setRGB(0.09, 0.012, 0.02).multiplyScalar(ramp(T, 118, 236)); c.shake(0.006 + ramp(T, 170, 238) * 0.035); fx.flashLight(o.x, 1.3 + oy, 1.3, PALETTES.karte.mid, 3 + ramp(T, 130, 238) * 13, 0.1); if (Math.random() < 0.5) fx.ember(o.x, 0.9 + oy, 0, 1, 'karte', 0.6, 2); }
+    if (hit(238)) u.uPic.value = portrait();
+    if (hit(240)) { s.snap(); s.slam(3, 0); s.boom(0.7); look.white = 0.28; look.aberr = 2; c.shake(1); for (let i = 0; i < 6; i++) cards.burst(o.x + rnd(0.6), 0.4 + i * 0.36, 0.3, 8, 0, 4.4, -1, 0.2); fx.wave(o.x, 1.3, 4.4, 'karte', 0.5); fx.burst(o.x, 1.3, 'karte', 110, 6); }
+    if (T >= 240) v.group.visible = false; u.uDev.value = ramp(T, 244, 292);
+    if (hit(256)) s.toll(0.5); if (hit(330)) s.snap(); if (hit(334)) s.whoosh(2, 0, 'karte');
+    const fly = sm(ramp(T, 334, 372)), tuck = ramp(T, 452, 472); me.rig.at(hs, _a); _a.y += 0.21; _a.x += d * 0.02; _a.z += 0.08; _b.set(o.x, 1.36, 0.34);
+    b.position.lerpVectors(_b, _a, fly); b.position.y += Math.sin(fly * Math.PI) * 0.45; b.scale.setScalar((2.3 + (0.36 - 2.3) * Math.min(1, fly * 1.15)) * (1 + 0.16 * (1 - ramp(T, 240, 250))) * (1 - tuck)); b.rotation.set(0, (1 - fly) * Math.sin((T - 240) * 0.03) * 0.3 + d * 0.12 * fly, -d * fly * Math.PI * 4 - d * 0.06 * ramp(T, 373, 380));
+    if (hit(373)) { s.flick(0, true); fx.burst(_a.x, _a.y, 'karte', 26, 2.6); c.shake(0.2); } if (T > 300 && T < 372 && Math.random() < 0.7) fx.ember(b.position.x, b.position.y, 0.4, 2, 'karte', 0.3 * (1 - fly) + 0.08, 1.2); if (hit(456)) { s.flick(0); s.toll(0.7); }
+  },
+};
+const Q = new THREE.Quaternion(), E = new THREE.Euler();
+
+export const FINISHERS: Record<string, FinScene> = { varek, ilva, brockmar, quint, fennick, tolvan, corvin };

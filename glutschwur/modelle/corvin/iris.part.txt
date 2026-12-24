@@ -1,0 +1,12 @@
+partdown 2
+part "Iris" {
+  // Iris of the right eye
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#7d8a86"
+  made by cast
+  shape = sculpt([
+    group([ball([-3.05, -6.6, 173.5], d: 2.97), keep(limb([[-3, -5, 173.45], [-3, -9, 173.45]], d: 1.4))])
+  ], blend: 0, detail: 0.06)
+  // Common origin of the figure: floor, middle
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

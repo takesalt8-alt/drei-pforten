@@ -1,0 +1,26 @@
+partdown 2
+part "Card fan" {
+  // Five blunt ivory playing cards, fanned like a hand of cards; an ornament on the left shoulder
+  material "Resin" (density: 0.0012 g/mm3)
+  color "#b5a888"
+  made by cast
+  shape = sculpt([
+    group([
+      slab(rect(7.8, 12.2, corner: 1.1), 0.62, on: xy)
+    ], at: [13.29, 0.97, 160.38], turn: [77.85 deg, -8.8 deg, 39.89 deg], blend: 0),
+    group([
+      slab(rect(7.8, 12.2, corner: 1.1), 0.62, on: xy)
+    ], at: [16.51, 2.48, 160.39], turn: [77.64 deg, 13.69 deg, 35.03 deg], blend: 0),
+    group([
+      slab(rect(7.8, 12.2, corner: 1.1), 0.62, on: xy)
+    ], at: [19.64, 3.56, 159.1], turn: [75.1 deg, 36.06 deg, 29.1 deg], blend: 0),
+    group([
+      slab(rect(7.8, 12.2, corner: 1.1), 0.62, on: xy)
+    ], at: [22.25, 3.95, 156.72], turn: [66.97 deg, 57.9 deg, 18.2 deg], blend: 0),
+    group([
+      slab(rect(7.8, 12.2, corner: 1.1), 0.62, on: xy)
+    ], at: [24.01, 3.49, 153.66], turn: [29.83 deg, 76.13 deg, -21.44 deg], blend: 0)
+  ], blend: 0, detail: 0.15)
+  // Common origin of the figure: floor, middle
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -8,7 +8,7 @@ import { LEN, sampleClip } from '../src/anim/pose';
 import { Rig } from '../src/anim/rig';
 
 /** Treffer mit einem anderen Körperteil als dem der Taste: Zone von Hand gesetzt. */
-const BY_HAND = ['brockmar lp2', 'brockmar c_hk', 'brockmar j_hk', 'quint hp', 'quint lp'];
+const BY_HAND = ['brockmar lp2', 'brockmar c_hk', 'brockmar j_hk', 'quint hp', 'quint lp', 'corvin lp', 'corvin hp', 'corvin f_hp', 'corvin c_lp', 'corvin c_hp', 'corvin j_lp', 'corvin j_hp'];
 const fit = process.argv.includes('--fit');
 for (const id of Object.keys(CLIPS)) {
   const buf = readFileSync(new URL(`../public/models/${id}.bin`, import.meta.url));

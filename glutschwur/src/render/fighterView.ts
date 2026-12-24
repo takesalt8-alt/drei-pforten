@@ -7,7 +7,7 @@ import type { Fighter } from '../sim/fighter';
 import { bodyUniforms, makeMaterial, type BodyUniforms, type SkinInfo } from './materials';
 import { furShells, mergeParts, type ModelFile } from './model';
 
-export interface Look extends SkinInfo { eye: string; /** Haarlänge in Metern */ fur?: number; /** Größe von Kopf, Händen und Füßen (Breite, Höhe, Länge) gegenüber dem Modell */ head?: number; hand?: number; foot?: [number, number, number] }
+export interface Look extends SkinInfo { eye: string; /** Haarlänge in Metern */ fur?: number; /** Größe von Kopf, Händen und Füßen (Breite, Höhe, Länge) gegenüber dem Modell */ head?: number; neck?: [number, number, number]; hand?: number; foot?: [number, number, number] }
 
 /** Ein sichtbarer Kämpfer: Netz, Knochen, Animation */
 export class FighterView {
@@ -24,7 +24,7 @@ export class FighterView {
   constructor(readonly model: ModelFile, clips: ClipSet, look: Look, lod = false, cold = false, shells = 8) {
     this.rig = new Rig(model.joints, model.bones, model.chains, model.height);
     const hd = look.head ?? 0.92, ha = look.hand ?? 0.95, ft = look.foot ?? [0.92, 1, 0.86];
-    this.rig.size('head', hd, hd, hd); this.rig.size('neck', 0.97, 1, 0.97); for (const s of ['L', 'R']) { this.rig.size('hand' + s, ha, ha, ha); this.rig.size('foot' + s, ...ft); }
+    this.rig.size('head', hd, hd, hd); this.rig.size('neck', ...(look.neck ?? [0.97, 1, 0.97]) as [number, number, number]); for (const s of ['L', 'R']) { this.rig.size('hand' + s, ha, ha, ha); this.rig.size('foot' + s, ...ft); }
     this.anim = new Animator(clips);
     const bones = this.rig.bones.map(() => { const b = new THREE.Bone(); b.matrixAutoUpdate = false; return b; });
     const inv = this.rig.restPos.map((p) => new THREE.Matrix4().makeTranslation(-p.x, -p.y, -p.z));

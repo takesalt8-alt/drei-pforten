@@ -327,6 +327,7 @@ export class Match {
 
   start(f: Fighter, m: MoveDef) {
     this.turn(f);
+    m = f.dealt(m);
     f.contact = 0;
     f.hitWindows = 0;
     f.armorLeft = m.armor?.hits ?? 0;
@@ -367,7 +368,12 @@ export class Match {
     }
 
     const p = m.projectile;
-    if (p && f.t === p.at) this.spawn(f, m, p);
+    if (p && f.t === p.at) {
+      this.spawn(f, m, p);
+      // Die geworfene Karte ist weg, die nächste liegt oben. Der Joker mischt das Blatt neu.
+      if (p.card !== undefined) { if (p.card >= f.def.deck!.cards.length) f.landed = 0; else this.draw(f, 1); }
+    }
+    if (m.draw && f.t === m.draw.at) this.draw(f, m.draw.by);
 
     if ((m.kind === 'throw' || m.grab) && f.t > m.startup && f.t <= m.startup + m.active && this.tryThrow(f, o, m)) return;
 
@@ -390,6 +396,14 @@ export class Match {
 
     if (f.t >= f.total && f.grounded) { f.vx = 0; f.crouching = m.stance === 'crouch' && f.input.held(B.D); this.toNeutral(f); }
     else if (f.t >= f.total && m.stance === 'air') { const keep = f.vx; f.set('air'); f.vx = keep; }
+  }
+
+  /** Blättert im Kartenblatt weiter */
+  private draw(f: Fighter, by: number) {
+    const n = f.def.deck?.cards.length;
+    if (!n) return;
+    f.card = (f.card + by) % n;
+    this.events.push({ type: 'card', who: f.id, card: f.top });
   }
 
   private trySpecial(f: Fighter, m: MoveDef) {
@@ -569,7 +583,7 @@ export class Match {
   private endProjectile(p: Projectile, hit: boolean) {
     if (p.dead) return;
     p.dead = true;
-    this.events.push({ type: 'projectileEnd', id: p.id, x: p.x, y: p.y, kind: p.def.kind, hit });
+    this.events.push({ type: 'projectileEnd', id: p.id, x: p.x, y: p.y, kind: p.def.kind, hit, card: p.def.card });
   }
 
   // ---------------------------------------------------------------- Treffer
@@ -600,7 +614,13 @@ export class Match {
         const r = this.applyHit(this.f[p.owner], def, p.props, at, null, (Math.sign(p.vx) || (def.x < p.x ? -1 : 1)) as 1 | -1);
         if (r === 3) { // Konter wirft das Geschoss zurück
           p.owner = def.id; p.vx = -p.vx * 1.25 || def.facing * 5; p.vy = p.def.gravity ? 3 : 0; p.life = Math.max(p.life, 70); p.cool = 4;
-        } else if (r) { p.hits--; p.cool = 8; if (p.hits <= 0) this.endProjectile(p, true); }
+        } else if (r) {
+          const own = this.f[p.owner], c = p.def.card;
+          if (r === 1 && c !== undefined && own.def.deck && c < own.def.deck.cards.length && own.top === own.card) {
+            own.landed |= 1 << c;
+            if (own.top !== own.card) this.events.push({ type: 'card', who: own.id, card: own.top });
+          }
+          p.hits--; p.cool = 8; if (p.hits <= 0) this.endProjectile(p, true); }
         break;
       }
     }

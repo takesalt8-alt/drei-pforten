@@ -1,3 +1,4 @@
+import { SYMBOLS } from '../data/symbols';
 import type { Match } from '../sim/match';
 import type { SimEvent } from '../sim/types';
 import { B } from '../sim/types';
@@ -7,11 +8,13 @@ const h = (html: string) => { const t = document.createElement('template'); t.in
 
 /** Lebensbalken, Uhr, Combos und große Ansagen */
 export class Hud {
+  /** Blatt eines Kartenkämpfers: die aufgedeckte Karte leuchtet, ein Strich zeigt, welche schon getroffen haben */
+  private static deck(m: Match, i: number) { const d = m.f[i].def.deck; return d ? `<span class="deck" data-q="deck${i}">${[...d.cards, d.joker].map((c) => `<svg viewBox="0 0 66 100" style="--c:${c.color}" aria-label="${c.name}"><rect x="3" y="3" width="60" height="94" rx="8"/><path transform="translate(11 28) scale(.44)" fill-rule="evenodd" d="${SYMBOLS[c.symbol]}"/></svg>`).join('')}</span>` : ''; }
   private q: Record<string, HTMLElement> = {}; private comboT = [0, 0]; private lastKeys = ''; private keyLog: string[] = []; private cache = new Map<string, string>();
   constructor(readonly root: HTMLElement) {}
 
   start(m: Match, training: boolean, names = ['', ''], place = '') {
-    const side = (i: number) => { const d = m.f[i].def; return `<div class="side ${i ? 'r' : 'l'}"><div class="life" data-q="life${i}"><i class="lag" data-q="lag${i}"></i><i class="hp" data-q="hp${i}"></i></div><div class="who"><span>${names[i] || d.name}</span><span class="pips" data-q="pips${i}"><b></b><b></b></span></div></div>`; };
+    const side = (i: number) => { const d = m.f[i].def; return `<div class="side ${i ? 'r' : 'l'}"><div class="life" data-q="life${i}"><i class="lag" data-q="lag${i}"></i><i class="hp" data-q="hp${i}"></i></div><div class="who"><span>${names[i] || d.name}</span><span class="pips" data-q="pips${i}"><b></b><b></b></span>${Hud.deck(m, i)}</div></div>`; };
     const mt = (i: number) => `<div class="meter ${i ? 'r' : 'l'}" data-q="meter${i}" style="--c:${m.f[i].def.color}"><p>SUPER BEREIT</p><div class="bar"><i data-q="mp${i}"></i></div></div>`;
     this.root.innerHTML = `<div class="top">${side(0)}<div class="clock" data-q="clock"></div>${side(1)}</div>${mt(0)}${mt(1)}<div class="combo l" data-q="combo0"></div><div class="combo r" data-q="combo1"></div><div class="tag l" data-q="tag0"><b>${m.f[0].def.name}</b><p>${m.f[0].def.quote}</p></div><div class="tag r" data-q="tag1"><b>${names[1] || m.f[1].def.name}</b><p>${m.f[1].def.quote}</p></div><div class="where" data-q="where">${place}</div><div class="big" data-q="big"></div>${training ? '<div class="train" data-q="train"></div><div class="keys" data-q="keys"></div>' : ''}`;
     this.q = {}; this.cache.clear(); this.keyLog = []; this.root.querySelectorAll<HTMLElement>('[data-q]').forEach((e) => (this.q[e.dataset.q!] = e)); this.root.hidden = false; this.root.classList.toggle('hud-train', training);
@@ -41,6 +44,7 @@ export class Hud {
       this.set('lag' + i, lag, () => (this.q['lag' + i].style.transform = `scaleX(${lag})`));
       this.set('mp' + i, mp, () => { this.q['mp' + i].style.transform = `scaleX(${mp})`; this.q['meter' + i].classList.toggle('full', f.meter >= 100); });
       this.set('r' + i, String(f.rounds), () => this.q['pips' + i].querySelectorAll('b').forEach((b, k) => b.classList.toggle('on', k < f.rounds)));
+      if (f.def.deck) this.set('dk' + i, `${f.top}:${f.landed}`, () => { const q = this.q['deck' + i], n = f.def.deck!.cards.length; q.classList.toggle('joker', f.top === n); [...q.children].forEach((c, k) => { c.classList.toggle('on', k === f.top); c.classList.toggle('hit', k < n && !!(f.landed & (1 << k))); }); });
       if (this.comboT[i] > 0 && (this.comboT[i] -= dt) <= 0) this.q['combo' + i].classList.remove('on');
       this.q['tag' + i].classList.toggle('on', m.phase === 'intro' && (i === 0 ? m.phaseT > 8 && m.phaseT < 70 : m.phaseT > 84 && m.phaseT < 146));
     });

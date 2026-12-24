@@ -1,6 +1,6 @@
 import common from '../data/common.json';
 import { InputBuffer, parsePattern, type Pattern } from './input';
-import type { Box, FighterDef, FState, HitArea, HitWindow, MoveDef } from './types';
+import type { Box, CardDef, FighterDef, FState, HitArea, HitWindow, MoveDef } from './types';
 
 export interface Resolved { def: MoveDef; strong: MoveDef; pattern: Pattern | null; order: number }
 
@@ -58,6 +58,9 @@ export class Fighter {
   hitPower = 1;
   rounds = 0;
   finishPending = false;
+  /** Kartenblatt: aufgedeckte Karte und welche schon getroffen haben (Bitmaske) */
+  card = 0;
+  landed = 0;
   /** Angezeigter roter Restbalken */
   lagHp: number;
 
@@ -73,6 +76,7 @@ export class Fighter {
     this.stop = this.stun = this.juggle = this.combo = this.comboDamage = this.invuln = 0;
     this.crouching = this.finishPending = this.airUsed = false;
     this.tilt = 0;
+    this.card = this.landed = 0;
     this.move = null;
     this.set('idle');
     this.input.clear();
@@ -83,6 +87,16 @@ export class Fighter {
     this.t = 0;
     this.serial++;
     if (s !== 'attack' && s !== 'script') this.move = null;
+  }
+
+  /** Oberste Karte. Nach je einem Treffer mit allen Karten ist es der Joker (Index hinter der letzten Karte). */
+  get top() { const n = this.def.deck?.cards.length ?? 0; return n && this.landed === (1 << n) - 1 ? n : this.card; }
+  cardDef(i: number): CardDef { const d = this.def.deck!; return d.cards[i] ?? d.joker; }
+  /** Karten-Move mit den Werten der obersten Karte */
+  dealt(m: MoveDef): MoveDef {
+    if (!m.card || !this.def.deck || !m.projectile) return m;
+    const i = this.top, c = this.cardDef(i);
+    return { ...m, ...c.hit, projectile: { ...m.projectile, ...(m.heavy ? c.heavy : c.light), ...(m.stance === 'air' ? { x: m.projectile.x, y: m.projectile.y, vx: m.projectile.vx, vy: m.projectile.vy, gravity: 0 } : {}), card: i } };
   }
 
   /** Steht am Boden und darf handeln */

@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { NOISE, lavaMaterial } from './arena';
+import { cardShot } from './cardplay';
+import { Cards } from './cards';
 
 const rnd = (a = 1, b?: number) => (b === undefined ? (Math.random() - 0.5) * 2 * a : a + Math.random() * (b - a));
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -14,6 +16,9 @@ export const PALETTES: Record<string, Palette> = {
   prism: { hot: new THREE.Color(5.4, 4.6, 6), mid: new THREE.Color(2.3, 1.15, 4.4), smoke: new THREE.Color(0.2, 0.16, 0.28) },
   mist: { hot: new THREE.Color(3.4, 5, 1.2), mid: new THREE.Color(1.15, 2.6, 0.22), smoke: new THREE.Color(0.13, 0.22, 0.09) },
   klang: { hot: new THREE.Color(6, 4.7, 1.9), mid: new THREE.Color(3.7, 2.1, 0.36), smoke: new THREE.Color(0.24, 0.19, 0.1) },
+  karte: { hot: new THREE.Color(6, 2.6, 2.4), mid: new THREE.Color(4, 0.42, 0.7), smoke: new THREE.Color(0.24, 0.12, 0.14) },
+  mond: { hot: new THREE.Color(3.6, 4.8, 6), mid: new THREE.Color(0.9, 1.9, 3.7), smoke: new THREE.Color(0.14, 0.17, 0.24) },
+  turm: { hot: new THREE.Color(5.6, 4.4, 1.9), mid: new THREE.Color(3.5, 1.9, 0.4), smoke: new THREE.Color(0.25, 0.21, 0.15) },
   block: { hot: new THREE.Color(3, 3.8, 5), mid: new THREE.Color(0.8, 1.5, 3), smoke: new THREE.Color(0.14, 0.16, 0.2) },
 };
 
@@ -171,8 +176,10 @@ const _m = new THREE.Matrix4(), _r = new THREE.Quaternion(), _sc = V();
 const SHOTS: Record<string, { mode: number; size: [number, number]; fx: string }> = {
   glut: { mode: 0, size: [1.9, 1.15], fx: 'ember' }, lance: { mode: 1, size: [1.7, 0.5], fx: 'prism' }, orb: { mode: 2, size: [1.5, 1.5], fx: 'prism' },
   spore: { mode: 3, size: [1.5, 1.5], fx: 'mist' }, trap: { mode: 4, size: [1.5, 1.3], fx: 'mist' }, ring: { mode: 5, size: [1.5, 2.1], fx: 'klang' },
+  karte: { mode: 7, size: [2.3, 0.8], fx: 'karte' }, haus: { mode: 6, size: [1, 1], fx: 'karte' },
 };
-export const shotFx = (kind: string) => (SHOTS[kind] ?? SHOTS.glut).fx;
+const CARD_FX = ['ember', 'mond', 'turm', 'karte'];
+export const shotFx = (kind: string, card?: number) => (card !== undefined ? CARD_FX[card] : (SHOTS[kind] ?? SHOTS.glut).fx);
 
 /** Ein Geschoss als Lichtbild, je nach Art Feuerball, Lanze, Kristall, Spore, Falle oder Schallring */
 class Shot {
@@ -186,6 +193,8 @@ class Shot {
         else if (uMode < 2.5) { float r = length(u) * 2.0, a = atan(u.y, u.x); float rays = pow(vn(vec2(a * 3.0 + uTime * 0.7, 2.0)), 3.0); c = uA * (exp(-r * 4.5) * 0.9 + rays * smoothstep(1.0, 0.1, r) * 0.35) + uB * exp(-r * 16.0) * 0.6 + mix(uA, uB, 0.5) * smoothstep(0.05, 0.0, abs(r - 0.62)) * 0.25; }
         else if (uMode < 3.5) { float r = length(u) * 2.0, n = fbm(u * 7.0 + uTime * 1.6); c = uA * smoothstep(0.62, 0.05, r + (n - 0.5) * 0.7) * 0.7 + uB * smoothstep(0.26, 0.0, r) * 0.7; }
         else if (uMode < 4.5) { vec2 p = vec2(u.x * 2.0, vUv.y); float n = fbm(vec2(p.x * 2.4, p.y * 2.6 - uTime * 0.7)); c = uA * smoothstep(1.0, 0.0, abs(p.x)) * smoothstep(0.9, 0.0, p.y) * smoothstep(0.3, 0.75, n) * (0.55 + 0.25 * sin(uTime * 5.0)); }
+        else if (uMode > 6.5) { vec2 p = u * 2.0; float w = smoothstep(-1.0, 0.0, p.x) * smoothstep(0.16, -0.02, p.x); float n = vn(vec2(p.x * 7.0 + uTime * 22.0, p.y * 9.0)); c = uA * exp(-abs(p.y) * 5.5 / max(w, 0.05)) * w * (0.2 + 0.3 * n) + uA * exp(-dot(u, u) * 60.0) * 0.12; }
+        else if (uMode > 5.5) { vec2 p = u * 2.0; c = uA * exp(-dot(p, p) * 3.2) * (0.14 + 0.04 * sin(uTime * 6.0)); }
         else { vec2 p = vec2(u.x * 3.2, u.y * 2.0); float r = length(p); for (int i = 0; i < 3; i++) { float o = float(i) * 0.34; vec2 q = vec2(p.x + o, p.y); float e = length(q * vec2(1.0 + 1.6 * step(0.0, -q.x), 1.0)); c += (uA * 0.55 + uB * 0.35) * smoothstep(0.11, 0.0, abs(e - (0.86 - o * 0.45))) * smoothstep(-0.25, 0.4, q.x) * (1.0 - o * 0.8); } c *= 0.85 + 0.35 * sin(uTime * 50.0); }
         gl_FragColor = vec4(c * uAge, 1.0); }` });
     const q = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), this.m); q.frustumCulled = false; q.renderOrder = 9;
@@ -196,15 +205,15 @@ class Shot {
     this.group.add(q, this.gem, this.caps); this.group.visible = false;
   }
   set(p: ShotView, t: number) {
-    const k = SHOTS[p.kind] ?? SHOTS.glut, u = this.m.uniforms, pal = PALETTES[k.fx], grow = Math.min(1, p.age / 9); this.group.visible = this.used = true; this.group.position.set(p.x, p.y, 0.05);
+    const k = SHOTS[p.kind] ?? SHOTS.glut, u = this.m.uniforms, pal = PALETTES[shotFx(p.kind, p.card)], grow = Math.min(1, p.age / 9); this.group.visible = this.used = true; this.group.position.set(p.x, p.y, 0.05);
     u.uTime.value = t; u.uMode.value = k.mode; u.uA.value.copy(pal.mid); u.uB.value.copy(pal.hot); u.uSize.value.set(k.size[0], k.size[1]).multiplyScalar(p.w * (k.mode === 1 ? 1.5 : 1.75) * (k.mode === 5 ? 1 : 0.4 + grow * 0.6));
-    if (k.mode === 5) u.uSize.value.set(1.35, p.h * 1.5); if (k.mode === 4) u.uSize.value.set(1.5, 1.2);
+    if (k.mode === 5) u.uSize.value.set(1.35, p.h * 1.5); if (k.mode === 4) u.uSize.value.set(1.5, 1.2); if (k.mode === 6) u.uSize.value.set(1.5, 2.3);
     u.uAng.value = k.mode === 1 ? Math.atan2(p.vy, p.vx) : k.mode === 0 || k.mode === 5 ? (p.vx < 0 ? Math.PI : 0) : 0; u.uAge.value = Math.min(1, p.left / 8);
     this.gem.visible = k.mode === 2; if (this.gem.visible) this.gem.rotation.set(t * 0.9, t * 2.1, 0.3);
     this.caps.visible = k.mode === 4; if (this.caps.visible) { this.caps.position.y = -p.y; this.caps.scale.setScalar(grow * (1 + Math.sin(t * 5) * 0.04) * Math.min(1, p.left / 10)); }
   }
 }
-export interface ShotView { x: number; y: number; vx: number; vy: number; w: number; h: number; kind: string; age: number; left: number }
+export interface ShotView { x: number; y: number; vx: number; vy: number; w: number; h: number; kind: string; age: number; left: number; card?: number }
 
 export class Effects {
   readonly group = new THREE.Group();
@@ -215,7 +224,11 @@ export class Effects {
   /** Säule aus Schmelze für Vareks Finisher */
   readonly pillar: THREE.Mesh; private readonly pillarMat: THREE.ShaderMaterial; readonly crack: THREE.Mesh; private readonly crackMat: THREE.ShaderMaterial;
 
-  constructor(readonly level: number, colors: [string, string]) {
+  /** Nur vorhanden, wenn ein Kartenkämpfer auf der Bühne steht. `joker` ist der Index der Jokerkarte. */
+  readonly cards: Cards | null = null;
+
+  constructor(readonly level: number, colors: [string, string], readonly joker = 0) {
+    if (joker) { this.cards = new Cards([110, 170, 230][level]); this.group.add(this.cards.mesh); }
     this.sparks = new Particles(level > 1 ? 1100 : level > 0 ? 700 : 350, true); this.smoke = new Particles(level > 0 ? 160 : 60, false);
     this.group.add(this.sparks.mesh, this.smoke.mesh, this.shards.mesh);
     for (let i = 0; i < 26; i++) { const b = new Bolt(); this.bolts.push(b); this.group.add(b.mesh); }
@@ -267,9 +280,9 @@ export class Effects {
   shots(list: ShotView[], t: number, dt: number) {
     this.balls.forEach((b) => (b.used = false)); this.ballLight.intensity = 0;
     list.slice(0, 4).forEach((p, i) => {
-      this.balls[i].set(p, t); const fx = shotFx(p.kind), c = PALETTES[fx], d = Math.sign(p.vx);
-      if (Math.random() < dt * (p.kind === 'trap' ? 9 : p.kind === 'orb' ? 20 : 48)) this.sparks.add(p.x - d * 0.2 + rnd(p.kind === 'trap' ? 0.35 : 0.06), p.kind === 'trap' ? 0.25 : p.y + rnd(0.14), rnd(0.12), p.vx * 0.2 + rnd(0.6), rnd(0.8) + (p.kind === 'trap' ? 0.6 : 0), rnd(0.5), c.mid, rnd(0.014, 0.034), rnd(0.2, 0.6), p.kind === 'trap' ? -0.6 : 1, 1);
-      this.ballLight.position.set(p.x, p.y, 0.7); this.ballLight.color.copy(c.mid).multiplyScalar(1 / Math.max(c.mid.r, c.mid.g, c.mid.b)); this.ballLight.intensity = p.kind === 'trap' ? 2.6 : 7;
+      this.balls[i].set(p, t); if (p.kind === 'karte' || p.kind === 'haus') cardShot(this, p, t, this.joker); const fx = shotFx(p.kind, p.card), c = PALETTES[fx], d = Math.sign(p.vx);
+      if (Math.random() < dt * (p.kind === 'trap' || p.kind === 'haus' ? 9 : p.kind === 'orb' ? 20 : 48)) this.sparks.add(p.x - d * 0.2 + rnd(p.kind === 'trap' ? 0.35 : 0.06), p.kind === 'trap' ? 0.25 : p.y + rnd(0.14), rnd(0.12), p.vx * 0.2 + rnd(0.6), rnd(0.8) + (p.kind === 'trap' ? 0.6 : 0), rnd(0.5), c.mid, rnd(0.014, 0.034), rnd(0.2, 0.6), p.kind === 'trap' ? -0.6 : 1, 1);
+      this.ballLight.position.set(p.x, p.y, 0.7); this.ballLight.color.copy(c.mid).multiplyScalar(1 / Math.max(c.mid.r, c.mid.g, c.mid.b)); this.ballLight.intensity = p.kind === 'trap' || p.kind === 'haus' ? 2.6 : 7;
     });
     this.balls.forEach((b) => (b.group.visible = b.used));
   }
@@ -302,10 +315,10 @@ export class Effects {
 
   /** `fast`: Lichtblitze verglühen auch in Zeitlupe zügig */
   update(dt: number, cam: THREE.Camera, t: number, fast = dt) {
-    this.sparks.update(dt, 0); this.smoke.update(dt, 1.8); this.shards.update(dt);
+    this.cards?.update(dt); this.sparks.update(dt, 0); this.smoke.update(dt, 1.8); this.shards.update(dt);
     this.glare *= Math.exp(-dt * 2.6); for (const b of this.bolts) b.update(dt, cam, t); for (const s of this.stars) s.update(fast); for (const r of this.rings) r.update(fast);
     if (this.lightLife > 0) { this.lightLife -= fast; const f = Math.max(0, this.lightLife / this.lightMax); this.light.intensity = this.lightPow * f * f; } else this.light.intensity = 0;
   }
-  dispose() { this.group.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); if (m.material) (m.material as THREE.Material).dispose(); }); }
-  clear() { this.sparks.clear(); this.smoke.clear(); this.shards.clear(); this.pillar.visible = false; this.crack.visible = false; for (const b of this.bolts) { b.life = 0; b.mesh.visible = false; } for (const o of this.props.values()) o.visible = false; for (const b of this.beams) if (b) b.visible = false; }
+  dispose() { this.cards?.dispose(); this.group.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); if (m.material) (m.material as THREE.Material).dispose(); }); }
+  clear() { this.cards?.clear(); this.sparks.clear(); this.smoke.clear(); this.shards.clear(); this.pillar.visible = false; this.crack.visible = false; for (const b of this.bolts) { b.life = 0; b.mesh.visible = false; } for (const o of this.props.values()) o.visible = false; for (const b of this.beams) if (b) b.visible = false; }
 }
