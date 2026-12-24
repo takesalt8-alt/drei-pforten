@@ -63,3 +63,13 @@ Wortspiel für ein Handy und 2 bis 12 Leute (Ordner `heissekartoffel/`). Eine Ka
 **Technik:** Kein Build-Schritt, keine fremden Server, läuft offline. Kategorien stehen in `js/kategorien.js`, die Rundendauer (`MIN_SEK`, `MAX_SEK`) oben in `js/main.js`. Namen und Einstellungen liegen lokal im Browser.
 
 **Quellen:** Schriften Lilita One und Nunito (SIL Open Font License). Zeichnungen und Geräusche entstehen per Code.
+
+# Partykiste – acht Partyspiele für ein Handy
+
+Sammlung kurzer Minispiele für 3 bis 12 Leute, bei der ein einziges Handy herumgeht (Ordner `partykiste/`). Dabei sind Kritzeln, Wer ist der Spion?, Stirnraten, Verbotene Wörter, Pantomime, Wer würde eher?, Wahrheit oder Pflicht und Reaktionsduell. Jeder bekommt eine eigene Monsterfigur. Ihr sucht ein Spiel aus oder startet den Partymix mit 5, 10 oder 15 Runden. Punkte zählen über alle Spiele, am Ende kommt die Siegerehrung. Familienfreundlich, ohne Alkohol. Spielen: https://takesalt8-alt.github.io/drei-pforten/partykiste/
+
+**Inhalte:** Mindestens 100 Begriffe, Fragen oder Aufgaben je Spiel, ohne Wiederholung, bis alles dran war. Eigene Wörter und Fragen lassen sich im Spiel hinzufügen und kommen öfter dran.
+
+**Technik:** Kein Build-Schritt, keine fremden Server, läuft offline und lässt sich zum Startbildschirm hinzufügen. Wörter und Fragen stehen in `js/inhalte.js`, die Minispiele in `js/spiele.js`, Uhr und gemeinsame Bildschirme in `js/buehne.js`, Ablauf und Punkte in `js/main.js`, Figuren in `js/figuren.js`, Geräusche in `js/ton.js`. Namen, Punkte und eigene Wörter liegen lokal im Browser.
+
+**Quellen:** Schriften Titan One und Baloo 2 (SIL Open Font License). Zeichnungen und Geräusche entstehen per Code.

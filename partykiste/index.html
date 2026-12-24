@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Partykiste</title>
+<meta name="claude:search" content="Partykiste ist eine deutsche Sammlung aus acht kurzen Partyspielen für ein einziges Handy und drei bis zwölf Leute: Kritzeln, Wer ist der Spion, Stirnraten, Verbotene Wörter, Pantomime, Wer würde eher, Wahrheit oder Pflicht und Reaktionsduell. Alle geben Namen ein, bekommen gezeichnete Monsterfiguren und sammeln Punkte bis zur Siegerehrung. Der Partymix wählt Spiele zufällig aus. Bunter Comic-Stil, familienfreundlich, ähnlich wie Tabu, Montagsmaler und Heads Up.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Acht lustige Partyspiele für ein Handy und 3 bis 12 Leute.">
+<meta name="theme-color" id="themenfarbe" content="#ff4f8b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Partykiste">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/titan-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-seite="start">
+<div id="strahlen" aria-hidden="true"><i></i></div>
+
+<main id="start">
+  <header>
+    <button class="rund ton"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="box" d="M3 9h4l6-5v16l-6-5H3z"/><path class="wellen" d="M16.5 8.5q3 3.5 0 7M19 5.5q6 6.5 0 13"/><path class="kreuz" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button>
+    <div id="titelbild"></div>
+    <h1>Partykiste</h1>
+  </header>
+  <section>
+    <div class="kopfzeile"><h2>Wer spielt mit?</h2><button class="leise" id="dazu">Noch jemand</button></div>
+    <p class="klein">3 bis 12 Leute, am besten so, wie ihr sitzt. Figur antippen zum Tauschen.</p>
+    <ol id="namen"></ol>
+    <button class="leise" id="null">Punkte auf null</button>
+  </section>
+  <section id="einbau" hidden><p class="klein" id="einbau-text"></p><button class="leise" id="einbau-los">Zum Startbildschirm</button></section>
+  <div class="fuss"><button class="gross" id="los">Kiste auf!</button></div>
+</main>
+
+<main id="menue" hidden>
+  <div class="oben"><button class="leise" id="zu-namen">Mitspieler</button><button class="rund ton"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="box" d="M3 9h4l6-5v16l-6-5H3z"/><path class="wellen" d="M16.5 8.5q3 3.5 0 7M19 5.5q6 6.5 0 13"/><path class="kreuz" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button></div>
+  <section class="mix">
+    <h1 class="wortmarke">Partymix</h1>
+    <p id="mix-text"></p>
+    <div class="wahl" id="runden" role="group" aria-label="Anzahl der Runden"></div>
+    <button class="gross gelb" id="mix-los"></button>
+    <button class="leise" id="mix-neu">Partymix beenden</button>
+  </section>
+  <h2>Oder sucht euch eins aus</h2>
+  <div id="comic"></div>
+  <section class="mehr">
+    <button class="gross gelb" id="ehren">Siegerehrung</button>
+    <button class="gross weiss" id="zu-eigene">Eigene Wörter und Fragen</button>
+    <h2 id="l-zeit">Zeit beim Raten</h2>
+    <div class="wahl" id="zeiten" role="group" aria-labelledby="l-zeit"></div>
+  </section>
+</main>
+
+<main id="buehne" hidden>
+  <div class="oben"><b id="b-name"></b><button class="rund" id="b-pause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button></div>
+  <div id="brett"></div>
+  <div id="pause" hidden role="dialog" aria-label="Pause">
+    <h2 class="wortmarke">Pause</h2><p>Die Uhr steht. Holt euch was zu knabbern!</p>
+    <button class="gross gelb" id="p-weiter">Weiterspielen</button>
+    <button class="leise" id="p-ton"></button>
+    <button class="leise" id="p-neu">Anderes Spiel ziehen</button>
+    <button class="leise" id="p-ende">Runde abbrechen</button>
+  </div>
+</main>
+
+<main id="stand" hidden>
+  <p class="ansage" id="s-spiel"></p>
+  <h1 class="wortmarke" id="s-titel"></h1>
+  <ol id="s-liste" class="tabelle"></ol>
+  <div class="fuss"><button class="gross" id="s-weiter"></button><button class="leise" id="s-menue"></button></div>
+</main>
+
+<main id="ende" hidden>
+  <div id="konfetti" aria-hidden="true"></div>
+  <h1 class="wortmarke" id="e-titel"></h1>
+  <ol id="podest"></ol>
+  <ol id="e-liste" class="tabelle"></ol>
+  <div class="fuss"><button class="gross gelb" id="e-neu">Neue Party</button><button class="leise" id="e-weiter">Mit diesen Punkten weiter</button></div>
+</main>
+
+<main id="eigene" hidden>
+  <div class="oben"><button class="leise" id="e-zurueck">Zurück</button></div>
+  <h1>Eigene Wörter und Fragen</h1>
+  <div class="wahl" id="toepfe" role="group" aria-label="Spiel"></div>
+  <form id="wortform">
+    <label id="wort-label" for="neu-wort"></label>
+    <input id="neu-wort" autocomplete="off" enterkeyhint="done">
+    <fieldset id="tabufelder"><legend>Fünf verbotene Wörter</legend>
+      <input maxlength="24" autocomplete="off" aria-label="Verbotenes Wort 1" id="tabu-1"><input maxlength="24" autocomplete="off" aria-label="Verbotenes Wort 2" id="tabu-2"><input maxlength="24" autocomplete="off" aria-label="Verbotenes Wort 3" id="tabu-3"><input maxlength="24" autocomplete="off" aria-label="Verbotenes Wort 4" id="tabu-4"><input maxlength="24" autocomplete="off" aria-label="Verbotenes Wort 5" id="tabu-5">
+    </fieldset>
+    <button class="gross gelb">In die Kiste!</button>
+    <p id="meldung" role="status"></p>
+  </form>
+  <ul id="eigene-liste"></ul>
+  <p id="leer"></p>
+  <p class="klein">Eigenes kommt öfter dran als der Rest.</p>
+</main>
+
+<script src="js/inhalte.js"></script>
+<script src="js/figuren.js"></script>
+<script src="js/ton.js"></script>
+<script src="js/buehne.js"></script>
+<script src="js/spiele.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
