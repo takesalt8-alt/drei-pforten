@@ -72,3 +72,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .port .screen { justify-content: flex-end; padding: 5vh 6vw; background: linear-gradient(#0d0a1000 20%, #0d0a10e8 56%, #0d0a10); } .port .screen.full { justify-content: flex-start; background: #0d0a10f5; } .port .moves { max-height: none; overflow: visible; grid-template-columns: 1fr; }
 .port .pick { padding: 3vh 4vw; gap: 0 4vw; background: linear-gradient(#0d0a10c0, #0d0a1000 14%, #0d0a1000 36%, #0d0a10f2 54%); } .port .card p { line-height: 1.25; }
 @media (prefers-reduced-motion: reduce) { .life.low .hp, .meter.full p { animation: none; } }
+
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .pick:not(.stage) { background: linear-gradient(#0d0a10d0, #0d0a1000 20%, #0d0a1060 34%, #0d0a10f2 72%); }
+  .card .story { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; line-height: 1.25; }
+  .card .row { gap: .3em; flex-wrap: nowrap; } .card .chip { font-size: 14px; padding: .4em .5em; }
+}

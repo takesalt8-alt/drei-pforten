@@ -9,7 +9,7 @@
   "color": "#ff7a2a",
   "accent": "#ffd08a",
   "stats": {
-    "health": 1000,
+    "health": 1015,
     "walkF": 2.5, "walkB": 1.95,
     "jumpV": 9.2, "jumpX": 3.1, "gravity": 26,
     "dashF": { "ticks": 17, "dist": 1.55 },

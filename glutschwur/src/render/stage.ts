@@ -190,7 +190,7 @@ export class Stage {
     // Dauerstrahl aus den Händen, solange die Bewegung aktiv ist
     const mb = f.state === 'attack' ? f.move : null, beam = !!mb && mb.box.w > 5 && f.t >= mb.startup && f.t < mb.startup + mb.active + 6;
     if (mb && beam) { const k2 = f.t - mb.startup, big = k2 > mb.active - 8 ? 1.7 : 1, w = Math.min(1, k2 / 3) * Math.min(1, (mb.startup + mb.active + 6 - f.t) / 6) * big * (0.86 + Math.sin(t * 60) * 0.1); _a.copy(T[0].p).add(T[1].p).multiplyScalar(0.5); this.fx.beam(i, _a.x + f.facing * 0.05, f.x + f.facing * (mb.box.x + mb.box.w / 2), _a.y, w, t); this.camera.shake(0.05 * big); } else this.fx.beam(i, 0, 0, 0, 0, t);
-    const b = this.blobs[i]; v.rig.at('hips', _a); b.position.x = _a.x; b.position.z = _a.z; const hh = Math.max(0, _a.y - 0.3); b.scale.set(1.5 + hh * 0.3, 0.85 + hh * 0.2, 1); (b.material as THREE.ShaderMaterial).uniforms.uA.value = v.group.visible ? Math.max(0.12, 0.72 - f.y * 0.28) : 0; void m; void I;
+    const b = this.blobs[i]; b.visible = v.group.visible; v.rig.at('hips', _a); b.position.x = _a.x; b.position.z = _a.z; const hh = Math.max(0, _a.y - 0.3); b.scale.set(1.5 + hh * 0.3, 0.85 + hh * 0.2, 1); (b.material as THREE.ShaderMaterial).uniforms.uA.value = v.group.visible ? Math.max(0.12, 0.72 - f.y * 0.28) : 0; void m; void I;
   }
 
   /** Was an einem Kämpfer flackert, solange seine Kraft wirkt */

@@ -268,7 +268,7 @@ export class Effects {
     list.slice(0, 4).forEach((p, i) => {
       this.balls[i].set(p, t); const fx = shotFx(p.kind), c = PALETTES[fx], d = Math.sign(p.vx);
       if (Math.random() < dt * (p.kind === 'trap' ? 9 : p.kind === 'orb' ? 20 : 48)) this.sparks.add(p.x - d * 0.2 + rnd(p.kind === 'trap' ? 0.35 : 0.06), p.kind === 'trap' ? 0.25 : p.y + rnd(0.14), rnd(0.12), p.vx * 0.2 + rnd(0.6), rnd(0.8) + (p.kind === 'trap' ? 0.6 : 0), rnd(0.5), c.mid, rnd(0.014, 0.034), rnd(0.2, 0.6), p.kind === 'trap' ? -0.6 : 1, 1);
-      this.ballLight.position.set(p.x, p.y, 0.7); this.ballLight.color.copy(c.mid).multiplyScalar(1 / Math.max(c.mid.r, c.mid.g, c.mid.b)); this.ballLight.intensity = p.kind === 'trap' ? 5 : 11;
+      this.ballLight.position.set(p.x, p.y, 0.7); this.ballLight.color.copy(c.mid).multiplyScalar(1 / Math.max(c.mid.r, c.mid.g, c.mid.b)); this.ballLight.intensity = p.kind === 'trap' ? 2.6 : 7;
     });
     this.balls.forEach((b) => (b.group.visible = b.used));
   }

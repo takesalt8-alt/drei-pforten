@@ -52,7 +52,7 @@ class Game implements MenuHost {
   private place() { return settings.arena === 'zufall' ? ARENAS[Math.floor(Math.random() * ARENAS.length)].id : arenaById(settings.arena).id; }
   private level(): Level { return ({ auto: this.autoLevel, hoch: 2, mittel: 1, niedrig: 0 } as const)[settings.quality]; }
   /** Beide Kämpfer stehen als Kulisse hinter dem Menü */
-  private attract() { this.match = new Match(fighterById(settings.p1), fighterById(settings.p2), { training: true, skipIntro: true }); this.ais = []; this.stage.reset(); this.stage.showBoxes = false; this.hud.hide(); $('#touch').hidden = true; }
+  private attract(p2 = settings.p2) { this.match = new Match(fighterById(settings.p1), fighterById(p2), { training: true, skipIntro: true }); this.ais = []; this.stage.reset(); this.stage.showBoxes = false; this.hud.hide(); $('#touch').hidden = true; }
 
   /** Lädt Arena und Kämpfer nach, solange steht das Bild und ein Hinweis erscheint */
   private async load(p1: string, p2: string, arena: string) {
@@ -60,14 +60,17 @@ class Game implements MenuHost {
     try { if (this.stage.arenaId !== arena) { await Promise.all([loadModel(p1), loadModel(p2)]); this.stage.ids = [p1, p2]; await this.stage.init(this.level(), arena); this.fit(); } else await this.stage.setFighters(p1, p2); }
     finally { clearTimeout(note); document.body.classList.remove('loading'); }
   }
-  async preview() {
-    if (this.busy) return; this.busy = true; const want = () => [settings.p1, settings.p2, settings.arena === 'zufall' ? this.stage.arenaId : settings.arena] as const;
-    try { let w; do { w = want(); await this.load(...w); } while (w.join() !== want().join()); if (!this.running) this.attract(); } finally { this.busy = false; }
+  /** Kulisse passend zur Auswahl, oder zu `rung` (nächster Gegner im Arcade) */
+  async preview(rung?: Rung) {
+    this.next = rung; if (this.busy) return; this.busy = true;
+    const want = () => (this.next ? [settings.p1, this.next.id, this.next.arena] as const : [settings.p1, settings.p2, settings.arena === 'zufall' ? this.stage.arenaId : settings.arena] as const);
+    try { let w; do { w = want(); await this.load(...w); } while (!this.running && w.join() !== want().join()); if (!this.running) this.attract(w[1]); } finally { this.busy = false; }
   }
+  private next?: Rung;
   async quality() { this.stage.camera.shakeScale = settings.shake ? 1 : 0; if (this.stage.level !== this.level() && !this.busy) { this.busy = true; this.stage.scale = 1; await this.stage.init(this.level()); this.fit(); this.busy = false; } }
 
   async start(mode: Mode) {
-    if (mode === 'arcade') { this.mode = mode; this.rungs = ladder(settings.p1, settings.level, +(url.get('seed') ?? Date.now() % 1e9)); this.rung = 0; this.menu.ladder(this.rungs, 0, false); return; }
+    if (mode === 'arcade') { this.mode = mode; this.rungs = ladder(settings.p1, settings.level, +(url.get('seed') ?? Date.now() % 1e9)); this.rung = 0; this.menu.ladder(this.rungs, 0, false); void this.preview(this.rungs[0]); return; }
     await this.fight(mode, settings.p1, settings.p2, this.place(), settings.level);
   }
   async climb() { const r = this.rungs[this.rung]; await this.fight('arcade', settings.p1, r.id, r.arena, r.level); }
@@ -83,7 +86,7 @@ class Game implements MenuHost {
   pause() { if (this.endShown) return; this.paused = true; this.menu.pause(); $('#touch').hidden = true; }
   resume() { this.paused = false; this.menu.close(); this.controls.clear(); $('#touch').hidden = !this.touch; this.last = performance.now(); }
   rematch() { void this.fight(this.mode, ...this.ids, this.stage.arenaId, this.skill); }
-  quit() { this.running = this.paused = false; this.sound.mode = 'menu'; this.attract(); this.menu.title(); }
+  quit() { this.running = this.paused = false; this.sound.mode = 'menu'; this.hud.hide(); $('#touch').hidden = true; this.menu.title(); void this.preview(); }
 
   private inputs(): [number, number] {
     const two = this.mode === 'zwei', [a, b] = this.controls.read(two); const r: [number, number] = [a, b]; this.lastIn = a;
@@ -106,7 +109,7 @@ class Game implements MenuHost {
       if (this.single) { if (this.stepOnce) { this.stepOnce = false; this.tick(); } this.acc = STEP; }
       else { this.acc += dt * m.timeScale; let n = 0; while (this.acc >= STEP && n++ < 6) { this.tick(); this.acc -= STEP; } if (n > 6) this.acc = 0; }
     }
-    if (!this.running) { const pick = document.querySelector('.pick'), solo = pick?.classList.contains('solo'), view = pick?.classList.contains('stage'); const w = this.stage.w / this.stage.h; const low = document.body.className.match(/port/) && !document.body.className.includes('split') ? 0.75 : 0; this.stage.camera.shot = view ? { x: Math.sin(this.t * 0.16) * 2.4, y: 1.75 - low, dist: 7.4, yaw: Math.sin(this.t * 0.16) * -7, pitch: 1, speed: 0.7 } : solo ? { x: w > 1.2 ? -0.95 : -1.6, y: 1.0 - low, dist: 4.5, yaw: 16 + Math.sin(this.t * 0.2) * 5, pitch: -2, speed: 0.6 } : pick ? { x: 0, y: 0.92 - low, dist: 5.4, yaw: Math.sin(this.t * 0.2) * 3, pitch: 1, speed: 0.5 } : { x: w > 1.2 ? -1.15 : 0, y: 1.2 - low, dist: 5.9, yaw: 13 + Math.sin(this.t * 0.13) * 6, pitch: -1.5, speed: 0.8 }; }
+    if (!this.running) { const v2 = this.stage.views[1]; if (v2) v2.group.visible = !document.querySelector('.pick.solo'); const pick = document.querySelector('.pick'), solo = pick?.classList.contains('solo'), view = pick?.classList.contains('stage'); const w = this.stage.w / this.stage.h; const low = document.body.className.match(/port/) && !document.body.className.includes('split') ? 0.75 : 0; this.stage.camera.shot = view ? { x: Math.sin(this.t * 0.16) * 2.4, y: 1.75 - low, dist: 7.4, yaw: Math.sin(this.t * 0.16) * -7, pitch: 1, speed: 0.7 } : solo ? { x: w > 1.2 ? -0.95 : -1.6, y: 1.0 - low, dist: 4.5, yaw: 16 + Math.sin(this.t * 0.2) * 5, pitch: -2, speed: 0.6 } : pick ? { x: 0, y: 0.92 - low, dist: 5.4, yaw: Math.sin(this.t * 0.2) * 3, pitch: 1, speed: 0.5 } : { x: w > 1.2 ? -1.15 : 0, y: 1.2 - low, dist: 5.9, yaw: 13 + Math.sin(this.t * 0.13) * 6, pitch: -1.5, speed: 0.8 }; }
     this.stage.render(m, Math.min(1, this.acc / STEP), dt, this.paused || (this.single && !this.stepOnce));
     if (this.running) {
       this.hud.update(m, dt, this.lastIn, this.stage.showBoxes, this.controls.lastDevice); this.sound.intensity = m.f.some((f) => f.hp < f.def.stats.health * 0.35) ? 1 : 0;

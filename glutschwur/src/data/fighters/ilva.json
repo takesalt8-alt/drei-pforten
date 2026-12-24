@@ -9,7 +9,7 @@
   "color": "#46d9ff",
   "accent": "#d8f7ff",
   "stats": {
-    "health": 960,
+    "health": 925,
     "walkF": 3.3, "walkB": 2.6,
     "jumpV": 9.6, "jumpX": 3.9, "gravity": 28,
     "dashF": { "ticks": 14, "dist": 1.85 },
@@ -17,7 +17,7 @@
     "width": 0.52, "height": 1.72, "crouch": 1.08, "weight": 1.12
   },
   "ai": {
-    "range": 1.35, "aggression": 0.8, "projectile": 0.1,
+    "range": 1.35, "aggression": 0.76, "projectile": 0.1,
     "combos": [["LP", "LP", "LP", "214P"], ["LK", "LK", "HK"], ["2LK", "2LP", "236P"], ["LP", "LP", "HP", "236K"]]
   },
   "moves": [

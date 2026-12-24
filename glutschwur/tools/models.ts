@@ -58,6 +58,8 @@ function compact(pos: Float32Array, idx: Uint32Array) {
   return { pos: new Float32Array(out), idx: ni };
 }
 
+/** Größte Ausdehnung in Metern: der Vereinfacher misst seinen Fehler relativ dazu, bei langen Teilen verschwänden sonst Fenster */
+function extent(p: Float32Array) { const lo = [9e9, 9e9, 9e9], hi = [-9e9, -9e9, -9e9]; for (let i = 0; i < p.length; i++) { lo[i % 3] = Math.min(lo[i % 3], p[i]); hi[i % 3] = Math.max(hi[i % 3], p[i]); } return Math.max(...hi.map((v, i) => v - lo[i])); }
 function simplify(pos: Float32Array, idx: Uint32Array, tris: number, err = 0.02) {
   if (idx.length / 3 <= tris) return idx;
   const [r] = MeshoptSimplifier.simplify(idx, pos, 3, tris * 3, err, ['LockBorder']);
@@ -353,7 +355,7 @@ function kit(id: string, stl: string) {
     m.curv = curvature(m, 0.05);
     const near = meshes.filter((o) => o === m || o.name.split('_')[0] === m.name.split('_')[0]);
     bakeAO([m], near, 1.2, 40, false);
-    m.lod = simplify(m.pos, m.idx, Math.max(60, Math.round(m.idx.length / 3 * 0.4)), 0.05);
+    m.lod = simplify(m.pos, m.idx, Math.max(60, Math.round(m.idx.length / 3 * 0.4)), Math.min(0.05, 0.03 / extent(m.pos)));
   }
   writeModel(id, { id, kind: 'kit' }, meshes);
 }

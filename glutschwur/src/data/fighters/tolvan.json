@@ -9,7 +9,7 @@
   "color": "#ffcf5a",
   "accent": "#fff3cf",
   "stats": {
-    "health": 990,
+    "health": 960,
     "walkF": 2.3, "walkB": 2.15,
     "jumpV": 9.1, "jumpX": 3, "gravity": 26,
     "dashF": { "ticks": 16, "dist": 1.55 },
@@ -112,7 +112,7 @@
       "strong": { "startup": 20, "damage": 78, "projectile": { "at": 20, "x": 0.8, "y": 1.25, "w": 0.45, "h": 1.2, "vx": 6.8, "life": 36, "kind": "ring", "max": 1 } },
       "hint": "Schallwelle mit kurzer Reichweite. Schwer: weiter" },
     { "id": "pendel", "name": "Pendeltritt", "input": "236K", "kind": "special", "stance": "any",
-      "startup": 13, "active": 20, "recovery": 20, "damage": 42, "chip": 0.15, "hitstun": 26, "blockstun": 15, "hitstop": 8,
+      "startup": 13, "active": 20, "recovery": 20, "damage": 38, "chip": 0.15, "hitstun": 26, "blockstun": 15, "hitstop": 8,
       "guard": "mid", "area": "body", "push": 1.2, "power": 2, "fx": "klang", "meterGain": 5,
       "lean": 0.02, "box": { "x": 0.85, "y": 1.15, "w": 0.8, "h": 0.5 }, "motion": [{ "from": 6, "to": 30, "vx": 3.6 }],
       "windows": [{ "from": 14, "to": 17 }, { "from": 28, "to": 32, "damage": 56, "launch": [4.6, 5.4], "power": 3, "hitstop": 12, "area": "head" }],

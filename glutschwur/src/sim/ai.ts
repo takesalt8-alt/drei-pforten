@@ -6,10 +6,10 @@ import { B, type MoveDef } from './types';
 export type Level = 'leicht' | 'mittel' | 'schwer';
 
 /** Stellschrauben je Schwierigkeit. Die KI liest nur alte Bilder (`react` Ticks verzögert), sie schummelt nicht. */
-const LEVELS: Record<Level, { react: number; block: number; antiAir: number; combo: number; tech: number; aggr: number; pause: number; special: number; finisher: number }> = {
-  leicht: { react: 24, block: 0.28, antiAir: 0.12, combo: 0.35, tech: 0.05, aggr: 0.55, pause: 34, special: 0.14, finisher: 0.5 },
-  mittel: { react: 16, block: 0.6, antiAir: 0.45, combo: 0.72, tech: 0.3, aggr: 0.8, pause: 18, special: 0.24, finisher: 0.9 },
-  schwer: { react: 10, block: 0.86, antiAir: 0.82, combo: 0.95, tech: 0.6, aggr: 1, pause: 8, special: 0.3, finisher: 1 },
+const LEVELS: Record<Level, { react: number; block: number; antiAir: number; combo: number; tech: number; grab: number; aggr: number; pause: number; special: number; finisher: number }> = {
+  leicht: { react: 24, block: 0.28, antiAir: 0.12, combo: 0.35, tech: 0.05, grab: 0.02, aggr: 0.55, pause: 34, special: 0.14, finisher: 0.5 },
+  mittel: { react: 16, block: 0.6, antiAir: 0.45, combo: 0.72, tech: 0.3, grab: 0.08, aggr: 0.8, pause: 18, special: 0.24, finisher: 0.9 },
+  schwer: { react: 10, block: 0.86, antiAir: 0.82, combo: 0.95, tech: 0.6, grab: 0.24, aggr: 1, pause: 8, special: 0.3, finisher: 1 },
 };
 
 interface Seen { state: string; move: MoveDef | null; t: number; serial: number; y: number; x: number; vy: number }
@@ -115,27 +115,27 @@ export class AI {
   private next() { const k = this.q[0]; if (--k.n <= 0) this.q.shift(); return k.mask; }
 
   private decide(m: Match, me: Fighter, op: Fighter, dist: number, fwd: number, back: number, L: (typeof LEVELS)[Level]) {
-    const a = me.def.ai, r = this.rand(), aggr = a.aggression * L.aggr;
+    const a = me.def.ai, r = this.rand(), aggr = a.aggression * L.aggr, shoot = a.projectile * (0.4 + 0.6 * L.aggr);
     if (op.state === 'down' || op.state === 'getup') {
       if (dist > 1.6) { this.walk = fwd; this.walkFor = 14; } else if (r < 0.4) { this.walk = back; this.walkFor = 10; }
       return;
     }
     // Fernkämpfer weichen zurück, solange hinter ihnen Platz ist
     const room = common.stageHalfWidth - Math.abs(me.x) > 0.7 || Math.sign(me.x) === me.facing;
-    if (a.keep && dist < a.keep && room && r < 0.42) {
+    if (a.keep && dist < a.keep && room && r < 0.34) {
       const flee = me.moves.list.find((x) => x.def.kind === 'special' && x.def.invuln && (x.def.motion ?? []).some((q) => (q.vx ?? 0) < 0));
-      if (flee && dist < 1.5 && r < 0.14) this.enqueue(flee.def.input, me);
-      else if (dist < 2 && r < 0.26) this.q.push({ mask: back, n: 2 }, { mask: 0, n: 3 }, { mask: back, n: 2 });
+      if (flee && dist < 1.5 && r < 0.13) this.enqueue(flee.def.input, me);
+      else if (dist < 2 && r < 0.22) this.q.push({ mask: back, n: 2 }, { mask: 0, n: 3 }, { mask: back, n: 2 });
       else { this.walk = back; this.walkFor = 12 + Math.floor(this.rand() * 14); }
       return;
     }
     const near = a.keep ? 0.4 : 1.2;
     if (dist > a.range + near) {
-      if (r < a.projectile && me.moves.list.some((x) => x.def.projectile)) {
+      if (r < shoot && me.moves.list.some((x) => x.def.projectile)) {
         const p = me.moves.list.filter((x) => x.def.projectile && x.def.kind === 'special' && !(x.def.projectile.vy && x.def.projectile.vy > 5));
         this.enqueue(p[Math.floor(this.rand() * p.length)].def.input, me);
-      } else if (r < a.projectile + 0.18 * L.aggr) { this.q.push({ mask: fwd, n: 2 }, { mask: 0, n: 3 }, { mask: fwd, n: 2 }); }
-      else if (r < a.projectile + 0.3 * L.aggr) { this.q.push({ mask: fwd | B.U, n: 4 }, { mask: 0, n: 20 }, { mask: this.rand() < 0.5 ? B.HK : B.HP, n: 2 }); this.route = ['LP', 'LP', 'HP']; }
+      } else if (r < shoot + 0.18 * L.aggr) { this.q.push({ mask: fwd, n: 2 }, { mask: 0, n: 3 }, { mask: fwd, n: 2 }); }
+      else if (r < shoot + 0.3 * L.aggr) { this.q.push({ mask: fwd | B.U, n: 4 }, { mask: 0, n: 20 }, { mask: this.rand() < 0.5 ? B.HK : B.HP, n: 2 }); this.route = ['LP', 'LP', 'HP']; }
       else { this.walk = fwd; this.walkFor = 16 + Math.floor(this.rand() * 26); }
       return;
     }
@@ -148,7 +148,7 @@ export class AI {
     // Schlagdistanz
     if (me.meter >= common.maxMeter && r < 0.12 * L.aggr) return this.enqueue('SU', me);
     const cmd = me.moves.list.find((x) => x.def.grab && x.def.kind === 'special');
-    if (cmd && dist < cmd.def.range! && this.rand() < 0.2 * L.aggr) return this.enqueue(cmd.def.input, me);
+    if (cmd && dist < cmd.def.range! && this.rand() < L.grab) return this.enqueue(cmd.def.input, me);
     const blocking = op.state === 'block';
     if (dist < 1.05 && this.rand() < (blocking ? 0.45 : 0.14) * L.aggr) return this.enqueue('TH', me);
     if (r < aggr) {

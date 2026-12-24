@@ -4,6 +4,8 @@ import { Match } from '../src/sim/match';
 import { B } from '../src/sim/types';
 import { ROSTER, fighterById } from '../src/data/roster';
 import common from '../src/data/common.json';
+import { ladder } from '../src/core/arcade';
+import { ARENAS } from '../src/data/arenas';
 
 const varek = fighterById('varek'), ilva = fighterById('ilva');
 /** Werte kommen aus den Datendateien, damit Balancing die Tests nicht bricht */
@@ -176,5 +178,55 @@ describe('KI-Duelle', () => {
     for (let s = 1; s <= 40; s++) { const r = duel(0, 1, 'schwer', 'schwer', s * 17); all.push(r); if (r.winner === 0) v++; }
     const avg = (k: 'hits' | 'blocks' | 'throws' | 'supers' | 'specials' | 'maxCombo' | 'ticks') => (all.reduce((a, r) => a + r[k], 0) / all.length).toFixed(1);
     console.log(`Varek gewinnt ${v}/40 · Treffer ${avg('hits')} · Blocks ${avg('blocks')} · Würfe ${avg('throws')} · Super ${avg('supers')} · Spezial ${avg('specials')} · längste Combo ${avg('maxCombo')} · Dauer ${(+avg('ticks') / 60).toFixed(0)}s`);
+  });
+});
+
+describe('Regeln der neuen Kämpfer', () => {
+  const pair = (a: string, b: string, d = 1) => { const m = new Match(fighterById(a), fighterById(b), { skipIntro: true }); m.f[0].x = -d / 2; m.f[1].x = d / 2; return m; };
+  const move = (m: Match, i: 0 | 1, id: string) => m.start(m.f[i], m.f[i].def.moves.find((x) => x.id === id)!);
+  const until = (m: Match, n: number, ok: () => boolean, a = 0, b = 0) => { for (let i = 0; i < n && !ok(); i++) m.step(a, b); return ok(); };
+
+  it('Brockmars Befehlswurf schlägt Block, Springen entkommt', () => {
+    let m = pair('brockmar', 'varek'); const hp = m.f[1].hp;
+    run(m, 5, 0, B.BL); move(m, 0, 'kesselpresse'); run(m, 120, 0, B.BL);
+    expect(hp - m.f[1].hp).toBeGreaterThan(100);
+    m = pair('brockmar', 'varek'); run(m, 6, 0, B.U); move(m, 0, 'kesselpresse'); run(m, 40);
+    expect(m.f[1].hp).toBe(m.f[1].def.stats.health);
+  });
+  it('Tolvans Widerhall kontert Schläge, nicht Würfe', () => {
+    const m = pair('tolvan', 'varek'); move(m, 0, 'widerhall'); move(m, 1, 'hp');
+    expect(until(m, 60, () => m.f[1].hp < m.f[1].def.stats.health)).toBe(true);
+    expect(m.f[0].hp).toBe(m.f[0].def.stats.health);
+    const t = pair('tolvan', 'varek', 0.9); move(t, 0, 'widerhall'); move(t, 1, 'throw'); run(t, 80);
+    expect(t.f[0].hp).toBeLessThan(t.f[0].def.stats.health);
+  });
+  it('Widerhall wirft Geschosse zurück', () => {
+    const m = pair('tolvan', 'quint', 3); move(m, 1, 'lichtlanze');
+    until(m, 60, () => m.projectiles.length > 0 && Math.abs(m.projectiles[0].x - m.f[0].x) < 1.3); move(m, 0, 'widerhall');
+    expect(until(m, 90, () => m.f[1].hp < m.f[1].def.stats.health)).toBe(true);
+    expect(m.f[0].hp).toBe(m.f[0].def.stats.health);
+  });
+  it('Fennicks Hinterhalt taucht hinter dem Gegner auf und dreht ihn um', () => {
+    const m = pair('fennick', 'varek', 2); move(m, 0, 'hinterhalt'); run(m, 80);
+    expect(m.f[0].x).toBeGreaterThan(m.f[1].x - 0.01); expect(m.f[0].facing).toBe(-1); expect(m.f[1].hp).toBeLessThan(m.f[1].def.stats.health);
+  });
+  it('Fennicks Falle wartet und schnappt zu', () => {
+    const m = pair('fennick', 'varek', 3); move(m, 0, 'nebelfalle'); run(m, 60); expect(m.projectiles.length).toBe(1);
+    const x = m.projectiles[0].x; m.f[1].x = x + 0.1; run(m, 20); expect(m.f[1].hp).toBeLessThan(m.f[1].def.stats.health);
+  });
+  it.each(['fennick', 'tolvan'])('Wurf mit Seitenwechsel: %s steht danach richtig herum', (id) => {
+    const m = pair(id, 'varek', 0.9); const side = Math.sign(m.f[1].x - m.f[0].x); move(m, 0, 'throw'); run(m, 200);
+    expect(Math.sign(m.f[1].x - m.f[0].x)).toBe(-side); expect(m.f[0].facing).toBe(-side); expect(m.f[1].facing).toBe(side); expect(m.f[1].hp).toBeLessThan(m.f[1].def.stats.health);
+  });
+  it.each(ROSTER.map((f) => f.id))('Finisher von %s läuft durch, auch an der Wand', (id) => {
+    for (const x of [0, common.stageHalfWidth]) {
+      const m = pair(id, 'ilva'); m.f[0].rounds = 1; m.f[1].hp = 1; m.f[1].x = x || 0.5; m.f[0].x = m.f[1].x - 0.9; move(m, 0, 'lp');
+      expect(until(m, 200, () => m.phase === 'finish')).toBe(true);
+      expect(until(m, 200, () => m.phase === 'finisher', m.tick % 8 < 3 ? B.SU : 0) || (tap(m, B.SU), until(m, 60, () => m.phase === 'finisher'))).toBe(true);
+      expect(until(m, 900, () => m.phase === 'end')).toBe(true); expect(m.finisherDone).toBe(true); expect(Number.isFinite(m.f[0].x + m.f[1].x)).toBe(true);
+    }
+  });
+  it('Arcade: alle fünf anderen, dann der eigene Schatten', () => {
+    for (const f of ROSTER) { const l = ladder(f.id, 'mittel', 7); expect(l.length).toBe(ROSTER.length); expect(new Set(l.map((r) => r.id)).size).toBe(ROSTER.length); expect(l.at(-1)!.id).toBe(f.id); for (const r of l) expect(ARENAS.some((a) => a.id === r.arena)).toBe(true); }
   });
 });
