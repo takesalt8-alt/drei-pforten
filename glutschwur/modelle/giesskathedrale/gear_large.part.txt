@@ -1,0 +1,40 @@
+partdown 2
+part "Großes Zahnrad" {
+  material "Wrought iron" (density: 0.0077 g/mm3)
+  color "#3f3c3a"
+  made by forge then weld
+  or made by cast
+
+  param teeth: count = 36 in 24..48 "Zähne"
+  param pitch: length = 8 in 6..10 "Modul"
+  param thick: length = 38 in 20..60 "Breite"
+  let root = teeth * pitch / 2 - 1.25 * pitch
+  // Zahnkranz, Achse längs Y
+  sketch ring_plan on xz { outline = gear(teeth, module: pitch) - circle(r: root - 20) }
+  ring = extrude(ring_plan, thick, both: true)
+  ring_edges = chamfer(edges(ring.side(outline.rim), ring.start + ring.end), 3)
+  // Versteifter innerer Reif
+  sketch rail_plan on xz { rail = circle(r: root - 12) - circle(r: root - 26) }
+  rail = extrude(rail_plan, thick + 10, both: true)
+  rail_edges = chamfer(edges(rail.side(rail.rim), rail.start + rail.end), 2.5)
+  // Speichen mit T-Profil
+  sketch spoke_plan on xz { spoke = polygon([[30, -17], [root - 20, -11], [root - 20, 11], [30, 17]]) }
+  spoke = extrude(spoke_plan, 12, both: true)
+  sketch web_plan on xz { web = polygon([[30, -6], [root - 20, -4], [root - 20, 4], [30, 6]]) }
+  web = extrude(web_plan, 30, both: true)
+  web_edges = chamfer(edges(web.start + web.end, web.side(web.edge[0]) + web.side(web.edge[2])), 1.5)
+  spokes = spin(spoke + web + web_edges, count: 6, about: y)
+  // Nabe mit Keilnut
+  sketch hub_plan on xz { hub = circle(r: 42) }
+  hub = extrude(hub_plan, thick + 24, both: true)
+  hub_edges = chamfer(edges(hub.start + hub.end), 4)
+  sketch bore_plan on xz { bore = circle(r: 17) + rect(9, 12, center: [0, 17]) }
+  bore = cut(bore_plan)
+  // Nabenbolzen
+  sketch bolts_front on xz(31) { bolts = repeat(ngon(6, across: 9), at: ring(center: [0, 0], d: 60, count: 6, start: 30 deg)) }
+  bolts = extrude(bolts_front, 5)
+  // Zwei gebrochene Zähne
+  sketch broken_plan on xz { broken = polygon([[132, 40], [160, 40], [160, 62], [134, 70], [128, 58], [131, 50]]) }
+  broken = cut(broken_plan)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

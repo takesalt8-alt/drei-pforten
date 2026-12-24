@@ -1,0 +1,345 @@
+{
+  "id": "ilva",
+  "name": "Ilva Rauk",
+  "height": 172,
+  "joints": {
+    "hips": [
+      0,
+      0.3,
+      91
+    ],
+    "spine": [
+      0,
+      0,
+      100.5
+    ],
+    "chest": [
+      0,
+      0.4,
+      113.5
+    ],
+    "neck": [
+      0,
+      2,
+      143
+    ],
+    "head": [
+      0,
+      1.3,
+      151
+    ],
+    "headTop": [
+      0,
+      0.5,
+      172
+    ],
+    "clavL": [
+      2.8,
+      1.6,
+      137.5
+    ],
+    "shoulderL": [
+      15.6,
+      2,
+      135.8
+    ],
+    "elbowL": [
+      34.2,
+      2.3,
+      118
+    ],
+    "wristL": [
+      51.5,
+      0.6,
+      101.4
+    ],
+    "handEndL": [
+      57.4,
+      0.4,
+      95.6
+    ],
+    "hipL": [
+      8.6,
+      0.4,
+      87.5
+    ],
+    "kneeL": [
+      9.8,
+      -0.6,
+      47.5
+    ],
+    "ankleL": [
+      10.6,
+      1.8,
+      8.5
+    ],
+    "toeL": [
+      11.6,
+      -14.4,
+      2.6
+    ]
+  },
+  "chains": [
+    {
+      "name": "braid",
+      "parent": "head",
+      "points": [
+        [
+          0,
+          10.6,
+          158.8
+        ],
+        [
+          0,
+          12.6,
+          146
+        ],
+        [
+          0.3,
+          13.4,
+          132
+        ],
+        [
+          0.7,
+          13.1,
+          119
+        ],
+        [
+          1.2,
+          12,
+          101.5
+        ]
+      ]
+    },
+    {
+      "name": "sash",
+      "parent": "hips",
+      "points": [
+        [
+          12.4,
+          -6,
+          97
+        ],
+        [
+          16.9,
+          -3.9,
+          79
+        ],
+        [
+          17.1,
+          -3.8,
+          60
+        ],
+        [
+          16.9,
+          -3.8,
+          39
+        ]
+      ]
+    }
+  ],
+  "eyes": {
+    "centerL": [
+      3.1,
+      -6.5,
+      160.95
+    ],
+    "radius": 1.45,
+    "note": "iris und pupil sind eigene Teile mit Material eyes; right = x -> -x"
+  },
+  "parts": [
+    {
+      "file": "suit",
+      "material": "cloth",
+      "color": "#1b2947",
+      "bind": "auto"
+    },
+    {
+      "file": "head",
+      "material": "skin",
+      "color": "#c08a6c",
+      "bind": "auto",
+      "bones": [
+        "neck",
+        "head"
+      ]
+    },
+    {
+      "file": "eyes",
+      "material": "eyes",
+      "color": "#e9efef",
+      "bind": "head"
+    },
+    {
+      "file": "iris",
+      "material": "eyes",
+      "color": "#3f93a6",
+      "bind": "head"
+    },
+    {
+      "file": "pupil",
+      "material": "eyes",
+      "color": "#0b0d10",
+      "bind": "head"
+    },
+    {
+      "file": "hair",
+      "material": "hair",
+      "color": "#2a1c18",
+      "bind": "head"
+    },
+    {
+      "file": "braid",
+      "material": "hair",
+      "color": "#2a1c18",
+      "bind": "chain:braid"
+    },
+    {
+      "file": "braid_rings",
+      "material": "copper",
+      "color": "#b56a3a",
+      "bind": "chain:braid"
+    },
+    {
+      "file": "goggles",
+      "material": "copper",
+      "color": "#b07a3a",
+      "bind": "head"
+    },
+    {
+      "file": "goggle_strap",
+      "material": "leather",
+      "color": "#3a2a22",
+      "bind": "head"
+    },
+    {
+      "file": "goggle_lens",
+      "material": "glass",
+      "color": "#2f6d78",
+      "bind": "head"
+    },
+    {
+      "file": "jacket",
+      "material": "leather",
+      "color": "#2c3a4a",
+      "bind": "auto"
+    },
+    {
+      "file": "coil_fore",
+      "material": "copper",
+      "color": "#b56a3a",
+      "bind": "foreArmL",
+      "mirror": true
+    },
+    {
+      "file": "coil_shin",
+      "material": "copper",
+      "color": "#b56a3a",
+      "bind": "shinL",
+      "mirror": true
+    },
+    {
+      "file": "belt",
+      "material": "leather",
+      "color": "#4a3426",
+      "bind": "hips"
+    },
+    {
+      "file": "belt_metal",
+      "material": "copper",
+      "color": "#a87a44",
+      "bind": "hips"
+    },
+    {
+      "file": "sash_wrap",
+      "material": "cloth",
+      "color": "#8f4b2a",
+      "bind": "hips"
+    },
+    {
+      "file": "sash",
+      "material": "cloth",
+      "color": "#8f4b2a",
+      "bind": "chain:sash"
+    },
+    {
+      "file": "boots",
+      "material": "leather",
+      "color": "#3a2f2a",
+      "bind": "auto",
+      "bones": [
+        "shinL",
+        "footL",
+        "shinR",
+        "footR"
+      ]
+    },
+    {
+      "file": "soles",
+      "material": "leather",
+      "color": "#1d1b1b",
+      "bind": "auto",
+      "bones": [
+        "footL",
+        "footR"
+      ]
+    },
+    {
+      "file": "hand_fist",
+      "material": "skin",
+      "color": "#c08a6c",
+      "bind": "handL",
+      "pose": "fist",
+      "mirror": true
+    },
+    {
+      "file": "hand_open",
+      "material": "skin",
+      "color": "#c08a6c",
+      "bind": "handL",
+      "pose": "open",
+      "mirror": true
+    },
+    {
+      "file": "glove_fist",
+      "material": "leather",
+      "color": "#3a2a22",
+      "bind": "handL",
+      "pose": "fist",
+      "mirror": true
+    },
+    {
+      "file": "glove_open",
+      "material": "leather",
+      "color": "#3a2a22",
+      "bind": "handL",
+      "pose": "open",
+      "mirror": true
+    },
+    {
+      "file": "glow_body",
+      "material": "glow",
+      "color": "#8ff4ff",
+      "bind": "auto",
+      "bones": [
+        "hips",
+        "spine",
+        "chest",
+        "neck"
+      ]
+    },
+    {
+      "file": "glow_fore",
+      "material": "glow",
+      "color": "#8ff4ff",
+      "bind": "foreArmL",
+      "mirror": true
+    },
+    {
+      "file": "capacitor",
+      "material": "copper",
+      "color": "#b07a3a",
+      "bind": "chest"
+    }
+  ]
+}

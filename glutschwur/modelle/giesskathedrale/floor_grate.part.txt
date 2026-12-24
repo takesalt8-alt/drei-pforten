@@ -1,0 +1,28 @@
+partdown 2
+part "Bodenrost" {
+  material "Wrought iron" (density: 0.0077 g/mm3)
+  color "#3f3c3a"
+  made by forge then weld
+  or made by cast
+
+  // Trittfläche bei z = 0, Schacht darunter offen
+  param bars: count = 13 in 8..18 "Stäbe"
+  sketch rim_plan on xy(-20) { rim = rect(200, 200) - rect(172, 172) }
+  rim = extrude(rim_plan, 20)
+  rim_edges = chamfer(edges(rim.end), 1.2)
+  sketch bar_plan on xy(-9) { bars = repeat(rect(5.5, 176), at: row(from: [-75, 0], to: [75, 0], count: bars)) }
+  bars_up = extrude(bar_plan, 8)
+  sketch cross_plan on xy(-14) { cross = repeat(rect(176, 6), at: row(from: [0, -57], to: [0, 57], count: 3)) }
+  cross_bars = extrude(cross_plan, 9)
+  // Eckbleche mit Nieten
+  sketch corner_plan on xy(-3) { plates = repeat(polygon([[-14, -14], [14, -14], [-14, 14]]), at: [[-78, -78]]) }
+  corner = extrude(corner_plan, 3)
+  corners = spin(corner, count: 4, about: z)
+  sketch rivet_plan on xy(-1) { rivets = repeat(ngon(8, across: 7), at: [[-93, -93], [-93, -47], [-93, 0], [-93, 47]]) }
+  rivet = extrude(rivet_plan, 1.8, draft: 25 deg)
+  rivets = spin(rivet, count: 4, about: z)
+  // Ein Stab ist herausgebrochen
+  sketch gap_plan on xy(-1) { gap = polygon([[33, 8], [42, 12], [42, 46], [33, 49]]) }
+  gap = cut(gap_plan, depth: 9)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

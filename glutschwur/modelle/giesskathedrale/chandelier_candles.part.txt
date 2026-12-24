@@ -1,0 +1,34 @@
+partdown 2
+part "Kerzen" {
+  material "Tallow" (density: 0.0009 g/mm3)
+  color "#c9bb98"
+  made by cast
+  or made by form
+
+  // Zwölf Kerzen, verschieden weit abgebrannt
+  sketch c0 on xy(-144) { c = move(ngon(10, across: 9), by: [146.00, 0.00]) }
+  candle_0 = extrude(c0, 24.0, draft: 2 deg)
+  sketch c1 on xy(-144) { c = move(ngon(10, across: 9), by: [126.44, 73.00]) }
+  candle_1 = extrude(c1, 15.0, draft: 2 deg)
+  sketch c2 on xy(-144) { c = move(ngon(10, across: 9), by: [73.00, 126.44]) }
+  candle_2 = extrude(c2, 20.0, draft: 2 deg)
+  sketch c3 on xy(-144) { c = move(ngon(10, across: 9), by: [0.00, 146.00]) }
+  candle_3 = extrude(c3, 9.0, draft: 2 deg)
+  sketch c4 on xy(-144) { c = move(ngon(10, across: 9), by: [-73.00, 126.44]) }
+  candle_4 = extrude(c4, 22.0, draft: 2 deg)
+  sketch c5 on xy(-144) { c = move(ngon(10, across: 9), by: [-126.44, 73.00]) }
+  candle_5 = extrude(c5, 17.0, draft: 2 deg)
+  sketch c6 on xy(-144) { c = move(ngon(10, across: 9), by: [-146.00, 0.00]) }
+  candle_6 = extrude(c6, 25.0, draft: 2 deg)
+  sketch c7 on xy(-144) { c = move(ngon(10, across: 9), by: [-126.44, -73.00]) }
+  candle_7 = extrude(c7, 12.0, draft: 2 deg)
+  sketch c8 on xy(-144) { c = move(ngon(10, across: 9), by: [-73.00, -126.44]) }
+  candle_8 = extrude(c8, 19.0, draft: 2 deg)
+  sketch c9 on xy(-144) { c = move(ngon(10, across: 9), by: [-0.00, -146.00]) }
+  candle_9 = extrude(c9, 23.0, draft: 2 deg)
+  sketch c10 on xy(-144) { c = move(ngon(10, across: 9), by: [73.00, -126.44]) }
+  candle_10 = extrude(c10, 8.0, draft: 2 deg)
+  sketch c11 on xy(-144) { c = move(ngon(10, across: 9), by: [126.44, -73.00]) }
+  candle_11 = extrude(c11, 18.0, draft: 2 deg)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,94 @@
+partdown 2
+part "Ofenaltar, Stein" {
+  material "Limestone" (density: 0.0024 g/mm3)
+  color "#6a645c"
+  made by carve
+  or made by cast as "Cast stone"
+
+  param wide: length = 400 in 320..480 "Breite der untersten Stufe"
+  let lancet = formula(w, z0, z1, x, is: path([x - w / 2, z0], line([x + w / 2, z0]), line([x + w / 2, z1]), arc([x, z1 + w * 0.866025], center: [x - w / 2, z1], way: ccw), arc([x - w / 2, z1], center: [x + w / 2, z1], way: ccw)))
+  // Drei Stufen
+  sketch step_a on xy { step = rect(wide, 230, center: [0, 0], corner: 2) }
+  stair_a = extrude(step_a, 16)
+  edge_a = chamfer(edges(stair_a.top, stair_a.sides), 2.5)
+  sketch step_b on xy(16) { step = rect(wide - 34, 200, center: [0, 10], corner: 2) }
+  stair_b = extrude(step_b, 16)
+  edge_b = chamfer(edges(stair_b.end, stair_b.sides), 2.5)
+  sketch step_c on xy(32) { step = rect(wide - 66, 172, center: [0, 20], corner: 2) }
+  stair_c = extrude(step_c, 16)
+  edge_c = chamfer(edges(stair_c.end, stair_c.sides), 2.5)
+  // Altarblock
+  sketch block_plan on xy(48) { block = rect(250, 128, center: [0, 28]) }
+  block = extrude(block_plan, 176)
+  // Vorspringende Bogenlaibung um den Feuerraum
+  sketch hood_plan on xz(36) { hood = lancet(142, 48, 122, 0) }
+  portal = extrude(hood_plan, 13)
+  portal_edges = chamfer(edges(portal.end, portal.sides), 5)
+  // Mittelgesims
+  sketch belt_side on yz(-124) { belt = polygon([[-36, 100], [-44, 104], [-44, 111], [-36, 117]]) }
+  belt = extrude(belt_side, 248)
+  // Feuerraum
+  sketch mouth_plan on xz(60) { mouth = lancet(104, 64, 122, 0) }
+  mouth = cut(mouth_plan, depth: 116)
+  mouth_edges = chamfer(edges(portal.end, mouth.walls), 4)
+  // Deckplatte mit Hohlkehle
+  sketch mantel_side on yz(-144) { mantel = polygon([[-40, 222], [-54, 232], [-54, 243], [-50, 247], [96, 247], [98, 243], [98, 232], [92, 222]]) }
+  mantel = extrude(mantel_side, 288)
+  mantel_edges = chamfer(edges(mantel.start + mantel.end), 3)
+  // Zeichen der Gießer auf der Deckplatte
+  sketch signs_plan on xz(54) {
+    g0_0 = stroke([[-114.52, 233.2], [-114.52, 238.16]], width: 1.5)
+    g0_1 = stroke([[-116.38, 240.02], [-116.24, 239.31], [-115.84, 238.7], [-115.23, 238.3], [-114.52, 238.16], [-113.81, 238.3], [-113.2, 238.7], [-112.8, 239.31], [-112.66, 240.02]], width: 1.5)
+    g0_2 = move(ngon(8, across: 1.36), by: [-114.52, 240.76])
+    g1_0 = stroke([[-92.19, 236.92], [-90.02, 241.26], [-87.85, 236.92]], width: 1.5)
+    g1_1 = move(ngon(8, across: 1.36), by: [-90.02, 236.92])
+    g1_2 = stroke([[-91.57, 234.13], [-88.47, 234.13]], width: 1.5)
+    g2_0 = stroke([[-64.82, 240.59], [-65.83, 240.22], [-66.65, 239.53], [-67.19, 238.6], [-67.38, 237.54], [-67.19, 236.48], [-66.65, 235.55], [-65.83, 234.86], [-64.82, 234.49]], width: 1.5)
+    g2_1 = move(ngon(8, across: 1.74), by: [-64.16, 237.54])
+    g3_0 = stroke([[-43.19, 241.26], [-38.85, 241.26]], width: 1.5)
+    g3_1 = stroke([[-41.02, 241.26], [-41.02, 236.92]], width: 1.5)
+    g3_2 = move(ngon(12, across: 4.72) - ngon(12, across: 1.72), by: [-41.02, 235.31])
+    g4_0 = stroke([[-18.69, 234.44], [-14.35, 234.44]], width: 1.5)
+    g4_1 = stroke([[-18.69, 240.64], [-14.35, 240.64]], width: 1.5)
+    g4_2 = move(ngon(8, across: 1.98), by: [-16.52, 237.54])
+    g5_0 = stroke([[10.09, 235.37], [9.93, 236.18], [9.47, 236.86], [8.79, 237.32], [7.98, 237.48], [7.17, 237.32], [6.49, 236.86], [6.03, 236.18], [5.87, 235.37]], width: 1.5)
+    g5_1 = stroke([[10.09, 238.47], [9.93, 239.28], [9.47, 239.96], [8.79, 240.42], [7.98, 240.58], [7.17, 240.42], [6.49, 239.96], [6.03, 239.28], [5.87, 238.47]], width: 1.5)
+    g5_2 = stroke([[7.98, 235.06], [7.98, 233.2]], width: 1.5)
+    g6_0 = stroke([[33.56, 237.21], [34.26, 237.85], [34.62, 238.71], [34.58, 239.65], [34.14, 240.48], [33.4, 241.06], [32.48, 241.26], [31.56, 241.06], [30.82, 240.48], [30.38, 239.65], [30.34, 238.71], [30.7, 237.85], [31.39, 237.21]], width: 1.5)
+    g6_1 = stroke([[30.62, 233.82], [34.34, 233.82]], width: 1.5)
+    g6_2 = stroke([[32.48, 233.82], [32.48, 236.3]], width: 1.5)
+    g7_0 = stroke([[55.12, 233.2], [55.12, 241.26]], width: 1.5)
+    g7_1 = stroke([[55.12, 241.57], [55.84, 241.47], [56.52, 241.2], [57.09, 240.75], [57.54, 240.17], [57.81, 239.5], [57.91, 238.78]], width: 1.5)
+    g7_2 = stroke([[57.91, 238.78], [57.91, 234.44]], width: 1.5)
+    g7_3 = move(ngon(8, across: 1.36), by: [57.91, 233.57])
+    g8_0 = stroke([[79.31, 236.92], [81.48, 241.26], [83.65, 236.92]], width: 1.5)
+    g8_1 = move(ngon(8, across: 1.36), by: [81.48, 236.92])
+    g8_2 = stroke([[79.93, 234.13], [83.03, 234.13]], width: 1.5)
+    g9_0 = stroke([[105.98, 233.2], [105.98, 238.16]], width: 1.5)
+    g9_1 = stroke([[104.12, 240.02], [104.26, 239.31], [104.66, 238.7], [105.27, 238.3], [105.98, 238.16], [106.69, 238.3], [107.3, 238.7], [107.7, 239.31], [107.84, 240.02]], width: 1.5)
+    g9_2 = move(ngon(8, across: 1.36), by: [105.98, 240.76])
+  }
+  signs = cut(signs_plan, depth: 2.5)
+  // Strebepfeiler mit Fialen
+  sketch pier_plan on xy(48) { pier = rect(42, 58, center: [143, 2]) }
+  pier = extrude(pier_plan, 206)
+  sketch pier_base_plan on xy(48) { pier_base = rect(54, 70, center: [143, 2]) }
+  pier_base = extrude(pier_base_plan, 22)
+  pier_base_edges = chamfer(edges(pier_base.end, pier_base.sides), 5)
+  sketch niche_plan on xz(27) { niche = lancet(20, 92, 190, 143) }
+  niche = cut(niche_plan, depth: 7)
+  sketch pier_cap_plan on xy(250) { pier_cap = rect(54, 70, center: [143, 2]) }
+  pier_cap = extrude(pier_cap_plan, 10)
+  pier_cap_edges = chamfer(edges(pier_cap.start, pier_cap.sides), 4)
+  sketch spire_low on xy(260) { outline = rect(36, 46, center: [143, 2]) }
+  sketch spire_high on xy(326) { outline = rect(5, 6, center: [143, 2]) }
+  spire = loft([spire_low, spire_high])
+  sketch finial_half on xz(-2) { half = polygon([[143, 318], [149, 322], [152, 329], [148, 336], [145, 340], [146.5, 345], [143, 350]]) }
+  finial = revolve(finial_half, axis: y, at: 143)
+  other_pier = mirror(pier + pier_base + pier_base_edges + niche + pier_cap + pier_cap_edges + spire + finial, across: yz)
+  // Abgestoßene Stufenkanten
+  chip_a = cut(along: [[-150, -116, 16], [-112, -113, 19]], d: 12)
+  chip_b = cut(along: [[70, -92, 32], [96, -90, 35]], d: 10)
+  chip_c = cut(along: [[198, -60, 14], [200, -30, 18]], d: 13)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

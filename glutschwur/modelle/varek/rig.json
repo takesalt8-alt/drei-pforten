@@ -1,0 +1,303 @@
+{
+ "id": "varek",
+ "name": "Varek Sohl",
+ "height": 186,
+ "joints": {
+  "hips": [
+   0,
+   1,
+   98
+  ],
+  "spine": [
+   0,
+   0.8,
+   109
+  ],
+  "chest": [
+   0,
+   0.6,
+   123
+  ],
+  "neck": [
+   0,
+   2.2,
+   153
+  ],
+  "head": [
+   0,
+   1.2,
+   163
+  ],
+  "headTop": [
+   0,
+   0.6,
+   186
+  ],
+  "clavL": [
+   3,
+   1,
+   149
+  ],
+  "shoulderL": [
+   21,
+   2.6,
+   146.5
+  ],
+  "elbowL": [
+   41.3,
+   2.8,
+   126.5
+  ],
+  "wristL": [
+   60,
+   0.5,
+   107.5
+  ],
+  "handEndL": [
+   66.7,
+   -0.2,
+   100.5
+  ],
+  "hipL": [
+   10.2,
+   0.9,
+   95
+  ],
+  "kneeL": [
+   12.1,
+   -0.5,
+   51.5
+  ],
+  "ankleL": [
+   13.4,
+   2.4,
+   10
+  ],
+  "toeL": [
+   14.7,
+   -15,
+   2.5
+  ]
+ },
+ "eyes": {
+  "center": [
+   3.15,
+   -7.98,
+   174.32
+  ],
+  "radius": 1.475
+ },
+ "chains": [
+  {
+   "name": "tailFront",
+   "parent": "hips",
+   "points": [
+    [
+     0,
+     -13.6,
+     101
+    ],
+    [
+     0,
+     -14.4,
+     84
+    ],
+    [
+     0,
+     -15.2,
+     67
+    ],
+    [
+     0,
+     -16.0,
+     50
+    ]
+   ]
+  },
+  {
+   "name": "tailBack",
+   "parent": "hips",
+   "points": [
+    [
+     0,
+     14.5,
+     101
+    ],
+    [
+     0,
+     15.6,
+     82
+    ],
+    [
+     0,
+     16.6,
+     63
+    ],
+    [
+     0,
+     17.6,
+     44
+    ]
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "file": "body",
+   "material": "skin",
+   "color": "#a06c4e",
+   "bind": "auto",
+   "bones": [
+    "spine",
+    "chest",
+    "neck",
+    "head",
+    "clavL",
+    "upperArmL",
+    "foreArmL",
+    "clavR",
+    "upperArmR",
+    "foreArmR"
+   ]
+  },
+  {
+   "file": "hand_fist",
+   "material": "skin",
+   "color": "#a06c4e",
+   "bind": "handL",
+   "pose": "fist",
+   "mirror": true
+  },
+  {
+   "file": "hand_open",
+   "material": "skin",
+   "color": "#a06c4e",
+   "bind": "handL",
+   "pose": "open",
+   "mirror": true
+  },
+  {
+   "file": "eyes",
+   "material": "eyes",
+   "color": "#e8dfd0",
+   "bind": "head"
+  },
+  {
+   "file": "beard",
+   "material": "hair",
+   "color": "#2e2019",
+   "bind": "head"
+  },
+  {
+   "file": "glow_core",
+   "material": "glow",
+   "color": "#ff6a1a",
+   "bind": "chest"
+  },
+  {
+   "file": "chest_iron",
+   "material": "metal",
+   "color": "#45413e",
+   "bind": "chest"
+  },
+  {
+   "file": "wraps",
+   "material": "cloth",
+   "color": "#8a7a63",
+   "bind": "foreArmL",
+   "mirror": true
+  },
+  {
+   "file": "vest",
+   "material": "leather",
+   "color": "#4a2c1a",
+   "bind": "auto",
+   "bones": [
+    "hips",
+    "spine",
+    "chest",
+    "clavL",
+    "clavR"
+   ]
+  },
+  {
+   "file": "strap",
+   "material": "leather",
+   "color": "#2a1a12",
+   "bind": "auto",
+   "bones": [
+    "spine",
+    "chest",
+    "clavL",
+    "clavR"
+   ]
+  },
+  {
+   "file": "shoulder_plate",
+   "material": "metal",
+   "color": "#45413e",
+   "bind": "upperArmL"
+  },
+  {
+   "file": "belt",
+   "material": "leather",
+   "color": "#2a1a12",
+   "bind": "hips"
+  },
+  {
+   "file": "belt_iron",
+   "material": "metal",
+   "color": "#45413e",
+   "bind": "hips"
+  },
+  {
+   "file": "buckle_glow",
+   "material": "glow",
+   "color": "#ff6a1a",
+   "bind": "hips"
+  },
+  {
+   "file": "tail_front",
+   "material": "leather",
+   "color": "#5a3520",
+   "bind": "chain:tailFront"
+  },
+  {
+   "file": "tail_back",
+   "material": "leather",
+   "color": "#5a3520",
+   "bind": "chain:tailBack"
+  },
+  {
+   "file": "trousers",
+   "material": "cloth",
+   "color": "#3f362e",
+   "bind": "auto",
+   "bones": [
+    "hips",
+    "thighL",
+    "shinL",
+    "thighR",
+    "shinR"
+   ]
+  },
+  {
+   "file": "boot",
+   "material": "leather",
+   "color": "#33221a",
+   "bind": "auto",
+   "bones": [
+    "shinL",
+    "footL"
+   ],
+   "mirror": true
+  },
+  {
+   "file": "boot_iron",
+   "material": "metal",
+   "color": "#45413e",
+   "bind": "footL",
+   "mirror": true
+  }
+ ]
+}

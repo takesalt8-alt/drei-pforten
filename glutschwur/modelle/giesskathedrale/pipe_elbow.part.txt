@@ -1,0 +1,26 @@
+partdown 2
+part "Rohrbogen 90°" {
+  material "Wrought iron" (density: 0.0077 g/mm3)
+  color "#3f3c3a"
+  made by forge then weld
+  or made by cast
+
+  // Von [0, 0, 0] in Richtung +X, dann nach oben. Flanschflächen bei x = 0 und z = 44
+  param wide: length = 28 in 16..48 "Rohrdurchmesser"
+  param bend: length = 36 in 20..80 "Biegeradius"
+  sketch wall_plan on yz { wall = ngon(24, across: wide) }
+  body = sweep(wall_plan, along: [[0, 0, 0], [8 + bend, 0, 0], [8 + bend, 0, 8 + bend]], bend: bend)
+  sketch flange_a on yz { flange = circle(d: wide + 20) - circle(d: wide - 5) }
+  flange_start = extrude(flange_a, 7)
+  flange_start_edges = chamfer(edges(flange_start.end, flange_start.side(flange.rim)), 1.5)
+  sketch flange_b on xy(bend + 1) { flange = circle(d: wide + 20, center: [8 + bend, 0]) - circle(d: wide - 5, center: [8 + bend, 0]) }
+  flange_end = extrude(flange_b, 7)
+  flange_end_edges = chamfer(edges(flange_end.start, flange_end.side(flange.rim)), 1.5)
+  sketch bolts_a on yz(6) { bolts = repeat(ngon(6, across: 6.5), at: ring(center: [0, 0], d: wide + 11, count: 8, start: 22.5 deg)) }
+  bolts_start = extrude(bolts_a, 5)
+  sketch bolts_b on xy(bend + 2) { bolts = repeat(ngon(6, across: 6.5), at: ring(center: [8 + bend, 0], d: wide + 11, count: 8, start: 22.5 deg)) }
+  bolts_end = extrude(bolts_b, 5, down: true)
+  // Bohrung
+  bore = cut(along: [[-1, 0, 0], [8 + bend, 0, 0], [8 + bend, 0, 9 + bend]], d: wide - 5, bend: bend)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,12 @@
+partdown 2
+part "Klöppel" {
+  material "Wrought iron" (density: 0.0077 g/mm3)
+  color "#3f3c3a"
+  made by forge then weld
+  or made by cast
+
+  // Hängt innen an der Haube
+  sketch half_plan on xz { half = polygon([[0, -38], [4, -38], [4, -128], [9, -136], [13, -146], [9, -156], [5, -160], [5, -172], [0, -174]]) }
+  clapper = revolve(half_plan, axis: y)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

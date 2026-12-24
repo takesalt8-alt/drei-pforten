@@ -1,0 +1,13 @@
+partdown 2
+part "Schmelze in der Pfanne" {
+  material "Slag" (density: 0.0029 g/mm3)
+  color "#ff7a1e"
+  made by cast
+  or made by form
+
+  param level: length = 205 in 190..260 "Spiegel unter der Öse"
+  // Flüssiger Spiegel mit Zunge in der Rinne
+  sketch melt_plan on xy(-level) { bath = ngon(64, across: 246) + polygon([[-33, -110], [33, -110], [10.5, -184], [-10.5, -184]]) }
+  melt = extrude(melt_plan, 8, down: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

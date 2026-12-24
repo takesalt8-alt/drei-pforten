@@ -1,0 +1,27 @@
+partdown 2
+part "Kleines Zahnrad" {
+  material "Wrought iron" (density: 0.0077 g/mm3)
+  color "#3f3c3a"
+  made by forge then weld
+  or made by cast
+
+  param teeth: count = 16 in 12..24 "Zähne"
+  param pitch: length = 8 in 6..10 "Modul"
+  param thick: length = 42 in 20..60 "Breite"
+  let root = teeth * pitch / 2 - 1.25 * pitch
+  // Kranz, Achse längs Y, passt in das große Rad
+  sketch ring_plan on xz { outline = gear(teeth, module: pitch) - circle(r: root - 11) }
+  ring = extrude(ring_plan, thick, both: true)
+  ring_edges = chamfer(edges(ring.side(outline.rim), ring.start + ring.end), 2)
+  // Speichen
+  sketch spoke_plan on xz { spokes = spin(polygon([[14, -8], [root - 10, -5.5], [root - 10, 5.5], [14, 8]]), count: 5) }
+  spokes = extrude(spoke_plan, 20, both: true)
+  spoke_edges = chamfer(edges(spokes.end, spokes.sides), 1.5)
+  // Nabe
+  sketch hub_plan on xz { hub = circle(r: 22) }
+  hub = extrude(hub_plan, thick + 16, both: true)
+  hub_edges = chamfer(edges(hub.start + hub.end), 3)
+  sketch bore_plan on xz { bore = circle(r: 9) + rect(5, 7, center: [0, 9]) }
+  bore = cut(bore_plan)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

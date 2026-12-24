@@ -1,0 +1,24 @@
+partdown 2
+part "Goggles" {
+  // Two brass cups pushed up on the forehead
+  material "Brass" (density: 0.0085 g/mm3)
+  color "#b07a3a"
+  made by cast
+  shape = sculpt([
+    // Cup, rolled rim, vents and a knurled clamp ring, drawn facing the front
+    group([
+      slab(circle(d: 5), 2.6, on: xz, round: 0.5),
+      slab(circle(d: 5.5), 0.7, on: xz, round: 0.4, at: [0, 0.75, 0]),
+      limb(plot(t, from: 0, to: 1, count: 17, at: [2.35 * cos(t * 360 deg), -1.35, 2.35 * sin(t * 360 deg)]), d: 0.7),
+      cut(slab(circle(d: 3.9), 2, on: xz, at: [0, -1.7, 0]), blend: 0.15),
+      ball(plot(t, from: 0, to: 17 / 18, count: 18, at: [2.62 * cos(t * 360 deg), -0.35, 2.62 * sin(t * 360 deg)]), d: [0.45, 0.9, 0.45])
+    ], at: [2.95, -6.7, 167.3], turn: [-24 deg, 0, 13 deg], pair: true),
+    // Nose bridge with a thumb screw
+    limb([[1.1, -7.6, 166.9], [0, -7.9, 167.2], [-1.1, -7.6, 166.9]], d: [0.8, 0.75, 0.8]),
+    slab(circle(d: 1.1), 0.8, on: xz, round: 0.2, at: [0, -8.2, 167.2]),
+    // Lugs that hold the strap
+    limb([[5.2, -5.8, 166.7], [6.2, -4.6, 166.6]], d: [[1, 1, 1.9]], pair: true)
+  ], blend: 0.2, detail: 0.14)
+  // Common origin of the figure: floor, middle
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

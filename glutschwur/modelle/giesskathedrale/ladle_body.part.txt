@@ -1,0 +1,64 @@
+partdown 2
+part "Gießpfanne" {
+  material "Wrought iron" (density: 0.0077 g/mm3)
+  color "#3f3c3a"
+  made by forge then weld
+  or made by cast
+
+  // Ursprung ist die Aufhängeöse, der Kippzapfen liegt darunter
+  param trunnion: length = 300 in 240..360 "Zapfen unter der Öse"
+  param rim_z: length = 180 in 150..220 "Rand unter der Öse"
+  param floor_z: length = 440 in 380..500 "Boden unter der Öse"
+  let r_at = formula(z, is: 112 + 26 * (z + 440) / 240)
+  // Kessel
+  sketch shell_half on xz { half = polygon([[0, -floor_z], [98, -floor_z], [r_at(-424), -424], [r_at(-196), -196], [148, -194], [148, -rim_z], [126, -rim_z], [0, -rim_z]]) }
+  shell_body = revolve(shell_half, axis: y)
+  shell_edges = chamfer(edges(shell_body.side(half.edge[4]), shell_body.side(half.edge[5])), 3)
+  // Ausguss nach vorn
+  sketch spout_plan on xy(-rim_z) { spout = polygon([[-52, -112], [52, -112], [19, -186], [-19, -186]]) }
+  spout = extrude(spout_plan, 46, down: true, draft: 14 deg)
+  // Hohlraum und Rinne
+  sketch hollow_half on xz { half = polygon([[0, -424], [92, -424], [r_at(-410) - 14, -410], [r_at(-rim_z) - 14, -rim_z + 2], [0, -rim_z + 2]]) }
+  hollow = cut(hollow_half, axis: y)
+  sketch channel_plan on xy(-rim_z) { channel = polygon([[-36, -100], [36, -100], [10, -190], [-10, -190]]) }
+  channel = cut(channel_plan, depth: 30)
+  // Spannbänder
+  sketch band_half on xz {
+    top_band = polygon([[r_at(-250) - 3, -250], [r_at(-250) + 6, -250], [r_at(-226) + 6, -226], [r_at(-226) - 3, -226]])
+    mid_band = polygon([[r_at(-352) - 3, -352], [r_at(-352) + 6, -352], [r_at(-330) + 6, -330], [r_at(-330) - 3, -330]])
+    low_band = polygon([[r_at(-420) - 3, -420], [r_at(-420) + 7, -420], [r_at(-396) + 7, -396], [r_at(-396) - 3, -396]])
+  }
+  bands = revolve(band_half, axis: y)
+  // Senkrechte Rippen
+  sketch stave_plan on xz { stave = polygon([[r_at(-400) - 4, -400], [r_at(-400) + 9, -396], [r_at(-248) + 9, -250], [r_at(-248) - 4, -246]]) }
+  stave = extrude(stave_plan, 11, both: true)
+  first_stave = spin(stave, count: 8, about: z)
+  // Nieten auf den Bändern
+  sketch rivet_plan on yz(r_at(-341) + 4) { rivets = move(ngon(8, across: 10), by: [0, -341]) }
+  rivet = extrude(rivet_plan, 6, draft: 16 deg)
+  rivet_ring = spin(rivet, count: 16, about: z)
+  sketch rivet_high_plan on yz(r_at(-238) + 4) { rivets = move(ngon(8, across: 10), by: [0, -238]) }
+  rivet_high = extrude(rivet_high_plan, 6, draft: 16 deg)
+  rivet_high_ring = spin(rivet_high, count: 16, about: z)
+  sketch rivet_low_plan on yz(r_at(-408) + 4) { rivets = move(ngon(8, across: 10), by: [0, -408]) }
+  rivet_low = extrude(rivet_low_plan, 6, draft: 14 deg)
+  rivet_low_ring = spin(rivet_low, count: 16, about: z)
+  // Zapfen mit Lagerschild
+  sketch shield_plan on yz(114) { shield = rect(86, 92, center: [0, -trunnion], corner: 10) }
+  shield = extrude(shield_plan, 26)
+  shield_edges = chamfer(edges(shield.end), 3)
+  sketch pin_plan on yz(120) { pin = circle(r: 18, center: [0, -trunnion]) }
+  pin = extrude(pin_plan, 60)
+  sketch washer_plan on yz(171) { washer = move(ngon(6, across: 46), by: [0, -trunnion]) }
+  washer = extrude(washer_plan, 9)
+  washer_edges = chamfer(edges(washer.end), 2)
+  sketch shield_bolts on yz(138) { bolts = repeat(ngon(6, across: 11), at: [[-32, -trunnion - 35], [32, -trunnion - 35], [-32, -trunnion + 35], [32, -trunnion + 35]]) }
+  bolts = extrude(shield_bolts, 7)
+  other_side = mirror(shield + shield_edges + pin + washer + washer_edges + bolts, across: yz)
+  // Zahnscheibe zum Kippen, nur auf einer Seite
+  sketch tilt_plan on yz(181) { tilt = move(gear(26, module: 4), by: [0, -trunnion]) }
+  tilt = extrude(tilt_plan, 11, down: false)
+  sketch tilt_link on yz(178) { boss = circle(r: 22, center: [0, -trunnion]) }
+  tilt_boss = extrude(tilt_link, 20)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

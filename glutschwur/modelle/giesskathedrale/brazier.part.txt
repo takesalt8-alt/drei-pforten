@@ -1,0 +1,31 @@
+partdown 2
+part "Feuerschale" {
+  material "Wrought iron" (density: 0.0077 g/mm3)
+  color "#3f3c3a"
+  made by forge then weld
+  or made by cast
+
+  // Schale mit Rand, Ursprung am Boden
+  sketch bowl_half on xz { half = polygon([[0, 84], [14, 85], [22.55, 87.71], [30.1, 92.56], [36.11, 99.22], [40.17, 107.22], [42.0, 116.0], [48, 116], [48, 121], [39, 121], [37.52, 112.5], [33.68, 104.78], [27.8, 98.46], [20.37, 94.08], [12.0, 92.0], [0, 91]]) }
+  bowl = revolve(bowl_half, axis: y)
+  sketch knob_half on xz { half = polygon([[0, 60], [5, 62], [9, 69], [6, 76], [11, 80], [11, 87], [0, 87]]) }
+  knob = revolve(knob_half, axis: y)
+  // Drei geschwungene Beine
+  sketch leg_plan on xz { leg = stroke([48, 4], spline([[40, 5], [30, 22], [17, 52], [21, 80], [37, 104]]), width: 6) }
+  leg = extrude(leg_plan, 8, both: true)
+  sketch foot_plan on xy { foot = move(ngon(8, across: 15), by: [45, 0]) }
+  foot = extrude(foot_plan, 5)
+  legs = spin(leg + foot, count: 3, about: z)
+  // Ring verbindet die Beine
+  sketch ring_section on xz { wire = rect(4, 6, center: [25, 34]) }
+  ring = revolve(ring_section, axis: y)
+  // Zacken auf dem Rand halten die Kohlen
+  sketch prong_plan on xz { prong = polygon([[41, 118], [48, 118], [51, 130], [47, 137], [47, 128]]) }
+  prong = extrude(prong_plan, 7, both: true)
+  prongs = spin(prong, count: 9, about: z)
+  // Nieten unter dem Rand
+  sketch rivet_plan on yz(36) { rivet = move(ngon(8, across: 5), by: [0, 111]) }
+  rivet = extrude(rivet_plan, 8)
+  rivets = spin(rivet, count: 12, about: z)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,20 @@
+partdown 2
+part "Kettenglied" {
+  material "Wrought iron" (density: 0.0077 g/mm3)
+  color "#3f3c3a"
+  made by forge then weld
+  or made by cast
+
+  param long: length = 25 in 15..40 "Länge außen"
+  param wide: length = 16 in 10..24 "Breite außen"
+  param wire: length = 5 in 3..8 "Drahtstärke"
+  let bend = (wide - wire) / 2
+  let straight = long / 2 - wide / 2
+  // Bogen oben, dann ein Schenkel und das Spiegelbild
+  sketch wire_plan on xy(straight) { wire = move(ngon(10, across: wire), by: [bend, 0]) }
+  bow = revolve(wire_plan, axis: y, angle: 180 deg)
+  leg = extrude(wire_plan, 2 * straight, down: true)
+  other_leg = mirror(leg, across: yz)
+  other_bow = mirror(bow, across: xy)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

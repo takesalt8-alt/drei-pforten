@@ -1,0 +1,60 @@
+partdown 2
+part "Ofenaltar, Eisen" {
+  material "Wrought iron" (density: 0.0077 g/mm3)
+  color "#3f3c3a"
+  made by forge then weld
+  or made by cast
+
+  let lancet = formula(w, z0, z1, x, is: path([x - w / 2, z0], line([x + w / 2, z0]), line([x + w / 2, z1]), arc([x, z1 + w * 0.866025], center: [x - w / 2, z1], way: ccw), arc([x - w / 2, z1], center: [x + w / 2, z1], way: ccw)))
+  // Türzarge
+  sketch frame_plan on xz(26) { frame_ring = lancet(103, 65, 122, 0) - lancet(87, 73, 122, 0) }
+  door_frame = extrude(frame_plan, 14)
+  door_edges = chamfer(edges(door_frame.end), 2)
+  // Gitterstäbe und Riegel, auf den Bogen begrenzt
+  sketch bar_plan on xz(28) { bars = repeat(rect(5, 160, center: [0, 140]), at: row(from: [-36, 0], to: [36, 0], count: 7))
+    outline = bars & lancet(95, 69, 122, 0) }
+  bars = extrude(bar_plan, 6)
+  sketch strap_plan on xz(32) { straps = repeat(rect(94, 9), at: [[0, 108], [0, 150]]) }
+  straps = extrude(strap_plan, 6)
+  strap_edges = chamfer(edges(straps.end), 1.2)
+  sketch middle_plan on xz(32) { middle = rect(9, 118, center: [0, 128]) }
+  middle = extrude(middle_plan, 8)
+  // Unteres Aschenblech mit Lüftungsschlitzen
+  sketch plate_plan on xz(30) { plate = rect(92, 26, center: [0, 82]) - repeat(slot(from: [0, -7], to: [0, 7], width: 5), at: row(from: [-36, 82], to: [36, 82], count: 6)) }
+  plate = extrude(plate_plan, 5)
+  sketch strap_rivets on xz(37) { rivets = repeat(ngon(8, across: 5.5), at: [[-36, 108], [-24, 108], [-12, 108], [12, 108], [24, 108], [36, 108], [-36, 150], [-24, 150], [-12, 150], [12, 150], [24, 150], [36, 150]]) }
+  strap_rivet = extrude(strap_rivets, 4)
+  // Riegelrad in der Mitte
+  sketch wheel_plan on xz(38) { wheel = circle(r: 15, center: [0, 129]) - circle(r: 11, center: [0, 129]) + move(spin(rect(3, 26), count: 2), by: [0, 129]) + circle(r: 4.5, center: [0, 129]) }
+  wheel = extrude(wheel_plan, 8)
+  wheel_edges = chamfer(edges(wheel.end), 0.8)
+  // Rauchhaube über der Deckplatte
+  let boxed = formula(w, d, c, is: polygon([[-w / 2, 30 - d / 2 + c], [-w / 2 + c, 30 - d / 2], [w / 2 - c, 30 - d / 2], [w / 2, 30 - d / 2 + c], [w / 2, 30 + d / 2 - c], [w / 2 - c, 30 + d / 2], [-w / 2 + c, 30 + d / 2], [-w / 2, 30 + d / 2 - c]]))
+  sketch hood_base on xy(246) { outline = boxed(226, 116, 5) }
+  hood_band = extrude(hood_base, 14)
+  sketch hood_low on xy(260) { outline = boxed(214, 104, 6) }
+  sketch hood_mid on xy(292) { outline = boxed(134, 86, 14) }
+  sketch hood_high on xy(326) { outline = boxed(84, 78, 20) }
+  hood = loft([hood_low, hood_mid, hood_high])
+  sketch collar_plan on xy(322) { outline = circle(r: 46, center: [0, 30]) }
+  collar = extrude(collar_plan, 9)
+  collar_edges = chamfer(edges(collar.end), 2.5)
+  sketch flue_plan on xy(326) { flue = circle(r: 36, center: [0, 30]) - circle(r: 31, center: [0, 30]) }
+  flue = extrude(flue_plan, 24)
+  sketch hood_rivets on xz(28) { rivets = repeat(ngon(8, across: 7), at: row(from: [-100, 253], to: [100, 253], count: 11)) }
+  hood_rivet = extrude(hood_rivets, 4)
+  sketch side_rivets on yz(113) { rivets = repeat(ngon(8, across: 7), at: row(from: [-14, 253], to: [74, 253], count: 5)) }
+  side_rivet = extrude(side_rivets, 4)
+  side_rivet_left = mirror(side_rivet, across: yz)
+  // Druckmesser auf der Haube
+  sketch gauge_plan on xz(-10) { gauge = circle(r: 17, center: [0, 284]) }
+  gauge = extrude(gauge_plan, 32)
+  gauge_edges = chamfer(edges(gauge.end), 2.5)
+  sketch dial_plan on xz(22) { dial = circle(r: 12.5, center: [0, 284]) - stroke([[0, 284], [7, 291]], width: 2) }
+  dial = cut(dial_plan, depth: 3)
+  // Seitliche Heißluftrohre zu den Strebepfeilern
+  sketch pipe_section on yz(90) { ring = move(ngon(14, across: 17), by: [60, 270]) }
+  pipe_right = sweep(pipe_section, along: [[90, 60, 270], [136, 60, 270], [136, 60, 236]], bend: 16)
+  pipe_left = mirror(pipe_right, across: yz)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

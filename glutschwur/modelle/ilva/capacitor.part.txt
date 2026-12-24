@@ -1,0 +1,14 @@
+partdown 2
+part "Chest capacitor" {
+  // Round brass housing on the breastbone, with four clamps
+  material "Brass" (density: 0.0085 g/mm3)
+  color "#b07a3a"
+  made by cast
+  shape = sculpt([
+    slab(circle(d: 5.4) - circle(d: 3.1), 1.7, on: xz, round: 0.6, at: [0, -9.41, 125.6]),
+    limb(plot(t, from: 0, to: 1, count: 17, at: [2.75 * cos(t * 360 deg), -10.11, 125.6 + 2.75 * sin(t * 360 deg)]), d: 0.7),
+    ball(plot(t, from: 0, to: 0.75, count: 4, at: [2.7 * cos(t * 360 deg + 45 deg), -10.16, 125.6 + 2.7 * sin(t * 360 deg + 45 deg)]), d: [1.5, 1.2, 1.5])
+  ], blend: 0.2, detail: 0.17)
+  // Common origin of the figure: floor, middle
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

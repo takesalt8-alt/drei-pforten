@@ -1,0 +1,17 @@
+partdown 2
+part "Braid rings" {
+  // Copper wire wound round both ends of the braid
+  material "Copper" (density: 0.0089 g/mm3)
+  color "#b56a3a"
+  made by cast
+  rings = sculpt([
+    limb(plot(t, from: 0, to: 1, count: 9, at: [1.08 + 0.95 * cos(t * 360 deg), 12.34 + 0.95 * sin(t * 360 deg), 105.96]), d: 0.7),
+    limb(plot(t, from: 0, to: 1, count: 9, at: [1.08 + 0.95 * cos(t * 360 deg), 12.34 + 0.95 * sin(t * 360 deg), 106.56]), d: 0.7),
+    limb(plot(t, from: 0, to: 1, count: 9, at: [1.08 + 0.95 * cos(t * 360 deg), 12.34 + 0.95 * sin(t * 360 deg), 107.16]), d: 0.7),
+    limb(plot(t, from: 0, to: 1, count: 9, at: [0 + 1.45 * cos(t * 360 deg), 10.75 + 1.45 * sin(t * 360 deg), 157.52]), d: 0.75),
+    limb(plot(t, from: 0, to: 1, count: 9, at: [0 + 1.45 * cos(t * 360 deg), 10.75 + 1.45 * sin(t * 360 deg), 158.17]), d: 0.75),
+    limb(plot(t, from: 0, to: 1, count: 9, at: [0 + 1.45 * cos(t * 360 deg), 10.75 + 1.45 * sin(t * 360 deg), 158.82]), d: 0.75)
+  ], blend: 0.15, detail: 0.15)
+  // Common origin of the figure: floor, middle
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

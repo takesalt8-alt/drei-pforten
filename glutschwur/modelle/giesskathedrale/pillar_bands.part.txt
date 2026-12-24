@@ -1,0 +1,42 @@
+partdown 2
+part "Eisenbänder am Pfeiler" {
+  material "Wrought iron" (density: 0.0077 g/mm3)
+  color "#3f3c3a"
+  made by forge then weld
+  or made by cast
+
+  param low: length = 250 in 100..380 "Höhe des unteren Bandes"
+  param high: length = 590 in 450..700 "Höhe des oberen Bandes"
+  // Unteres, breites Band
+  sketch low_plan on xy(low) { outline = circle(r: 61.5) - circle(r: 55.5) }
+  low_band = extrude(low_plan, 34)
+  low_edges = chamfer(edges(low_band.start + low_band.end, low_band.side(outline.rim)), 1.5)
+  // Oberes Bandpaar
+  sketch high_plan on xy(high) { outline = circle(r: 61) - circle(r: 55.5) }
+  high_band = extrude(high_plan, 16)
+  sketch upper_plan on xy(high + 34) { outline = circle(r: 61) - circle(r: 55.5) }
+  upper_band = extrude(upper_plan, 16)
+  // Senkrechte Laschen verbinden das Bandpaar
+  sketch strap_plan on xy(high - 10) { strap = rect(6, 18, center: [61, 0]) }
+  strap = extrude(strap_plan, 70)
+  strap_edges = chamfer(edges(strap.right), 1.5)
+  straps = spin(strap + strap_edges, count: 4, about: z)
+  // Nieten
+  sketch rivet_low on yz(60.5) { rivets = move(ngon(10, across: 7), by: [0, low + 8]) + move(ngon(10, across: 7), by: [0, low + 26]) }
+  rivets_low = extrude(rivet_low, 4)
+  rivets_low_edge = chamfer(edges(rivets_low.end), 1.8)
+  rivets_low_ring = spin(rivets_low + rivets_low_edge, count: 14, about: z)
+  sketch rivet_strap on yz(63) { rivets = move(ngon(10, across: 7.5), by: [0, high + 8]) + move(ngon(10, across: 7.5), by: [0, high + 42]) }
+  rivets_strap = extrude(rivet_strap, 4.5)
+  rivets_strap_edge = chamfer(edges(rivets_strap.end), 2)
+  rivets_strap_ring = spin(rivets_strap + rivets_strap_edge, count: 4, about: z)
+  // Spannschloss vorn: zwei Laschen und ein Bolzen
+  sketch lug_plan on xz(60) { lugs = rect(6, 28, center: [-11, low + 17]) + rect(6, 28, center: [11, low + 17]) }
+  lugs = extrude(lug_plan, 16)
+  lug_edges = chamfer(edges(lugs.end), 2)
+  bolt = tube(along: [[-22, -69, low + 17], [22, -69, low + 17]], d: 7)
+  sketch nut_at on yz(14) { nut = move(ngon(6, across: 13), by: [-69, low + 17]) }
+  nut_right = extrude(nut_at, 7)
+  nut_left = mirror(nut_right, across: yz)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,28 @@
+partdown 2
+part "Spitzbogenrippe" {
+  material "Limestone" (density: 0.0024 g/mm3)
+  color "#6a645c"
+  made by carve
+  or made by cast as "Cast stone"
+
+  param span: length = 600 in 400..800 "Abstand der Pfeiler, Mitte zu Mitte"
+  param shift: length = 90 in 40..200 "Versatz der Bogenmitte"
+  let reach = span / 2 + shift
+  let turn_by = acos(shift / (reach + 34))
+  let crown = sqrt(reach * reach - shift * shift)
+  // Profil am Kämpfer: außen breit, innen schlanker Rundstab
+  sketch profile on xy {
+    web = polygon([[-span / 2 - 34, -36], [-span / 2 - 34, 36], [-span / 2 - 8, 36], [-span / 2 - 2, 26], [-span / 2 + 12, 24], [-span / 2 + 18, 14], [-span / 2 + 26, 12], [-span / 2 + 26, -12], [-span / 2 + 18, -14], [-span / 2 + 12, -24], [-span / 2 - 2, -26], [-span / 2 - 8, -36]])
+    bead = move(ngon(16, across: 21), by: [-span / 2 + 31, 0])
+    outline = web + bead
+  }
+  half = revolve(profile, axis: y, at: shift, angle: turn_by)
+  other_half = mirror(half, across: yz)
+  // Schlussstein mit gerahmtem Flammenzeichen
+  sketch boss_plan on xz { boss = circle(r: 33, center: [0, crown - 4]) }
+  boss = extrude(boss_plan, 88, both: true)
+  boss_edges = chamfer(edges(boss.start + boss.end), 4)
+  sketch sink_plan on boss.end { sink = circle(r: 24, center: [0, crown - 4]) - polygon([[0, crown + 15], [9, crown + 1], [11, crown - 11], [0, crown - 22], [-11, crown - 11], [-6, crown - 2], [-3, crown - 7]]) }
+  sink = cut(sink_plan, depth: 5)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

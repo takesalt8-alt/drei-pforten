@@ -1,0 +1,25 @@
+partdown 2
+part "Rohr, gerade" {
+  material "Wrought iron" (density: 0.0077 g/mm3)
+  color "#3f3c3a"
+  made by forge then weld
+  or made by cast
+
+  // Achse längs X, Ursprung in der Rohrmitte
+  param long: length = 200 in 80..400 "Länge"
+  param wide: length = 28 in 16..48 "Rohrdurchmesser"
+  sketch tube_plan on yz(-long / 2) { tube_wall = circle(d: wide) - circle(d: wide - 5) }
+  tube_body = extrude(tube_plan, long)
+  // Flansche mit Schrauben
+  sketch flange_plan on yz(long / 2 - 7) { flange = circle(d: wide + 20) - circle(d: wide - 5) }
+  flange_end = extrude(flange_plan, 7)
+  flange_edges = chamfer(edges(flange_end.start, flange_end.side(flange.rim)), 1.5)
+  sketch bolt_plan on yz(long / 2 - 11) { bolts = repeat(ngon(6, across: 6.5), at: ring(center: [0, 0], d: wide + 11, count: 8, start: 22.5 deg)) }
+  bolts = extrude(bolt_plan, 6)
+  other_end = mirror(flange_end + flange_edges + bolts, across: yz)
+  // Muffe in der Mitte
+  sketch sleeve_plan on yz(-13) { sleeve = circle(d: wide + 6) - circle(d: wide - 5) }
+  sleeve = extrude(sleeve_plan, 26)
+  sleeve_edges = chamfer(edges(sleeve.start, sleeve.side(sleeve.rim)) + edges(sleeve.end, sleeve.side(sleeve.rim)), 1.5)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

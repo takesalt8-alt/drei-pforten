@@ -1,0 +1,29 @@
+partdown 2
+part "Schieber mit Gehäuse" {
+  material "Wrought iron" (density: 0.0077 g/mm3)
+  color "#3f3c3a"
+  made by forge then weld
+  or made by cast
+
+  // Achse längs X, 60 lang, Spindel nach vorn (-Y)
+  param wide: length = 28 in 16..48 "Rohrdurchmesser"
+  sketch core_plan on yz(-30) { core = circle(d: wide + 4) }
+  core = extrude(core_plan, 60)
+  sketch flange_plan on yz(23) { flange = circle(d: wide + 20) }
+  flange = extrude(flange_plan, 7)
+  flange_edges = chamfer(edges(flange.start, flange.sides), 1.5)
+  sketch bolt_plan on yz(19) { bolts = repeat(ngon(6, across: 6.5), at: ring(center: [0, 0], d: wide + 11, count: 8, start: 22.5 deg)) }
+  bolts = extrude(bolt_plan, 6)
+  other_end = mirror(flange + flange_edges + bolts, across: yz)
+  // Gehäusebauch und Spindelhals
+  sketch house_plan on xz { house = ngon(8, across: 40) }
+  house = extrude(house_plan, 27)
+  house_edges = chamfer(edges(house.end, house.sides), 4)
+  sketch bonnet_plan on xz(27) { bonnet = circle(r: 15) }
+  bonnet = extrude(bonnet_plan, 6)
+  sketch stem_plan on xz(33) { stem = circle(r: 5) }
+  stem = extrude(stem_plan, 26)
+  sketch cap_plan on xz(33) { cap = ngon(6, across: 18) }
+  cap = extrude(cap_plan, 7)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,21 @@
+partdown 2
+part "Handrad" {
+  material "Oxidized copper" (density: 0.0089 g/mm3)
+  color "#6e4a35"
+  made by cast
+  or made by machine
+
+  // Achse längs Y, Ursprung auf der Achse. Sitzt bei y = -55 auf der Spindel
+  param wide: length = 62 in 30..90 "Durchmesser"
+  sketch rim_section on xy { wire = move(ngon(10, across: 6.5), by: [wide / 2 - 3, 0]) }
+  rim = revolve(rim_section, axis: y)
+  sketch hub_plan on xz { hub = circle(r: 7.5) }
+  hub = extrude(hub_plan, 12, both: true)
+  hub_edges = chamfer(edges(hub.start + hub.end), 1.5)
+  sketch spoke_plan on xz { spoke = polygon([[4, -3.4], [wide / 2 - 3, -2], [wide / 2 - 3, 2], [4, 3.4]]) }
+  spoke = extrude(spoke_plan, 4.6, both: true)
+  spokes = spin(spoke, count: 5, about: y)
+  sketch nut_plan on xz(6) { nut = ngon(6, across: 9) }
+  nut = extrude(nut_plan, 4)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

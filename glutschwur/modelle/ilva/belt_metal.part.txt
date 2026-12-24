@@ -1,0 +1,25 @@
+partdown 2
+part "Belt fittings" {
+  // Buckle, studs and a ring on the belt
+  material "Brass" (density: 0.0085 g/mm3)
+  color "#a87a44"
+  made by cast
+  shape = sculpt([
+    slab(circle(d: 1.15), 0.6, on: xz, round: 0.3, at: [-10.4, -10.22, 91.25], turn: [0, 0, -23.6 deg]),
+    slab(circle(d: 1.15), 0.6, on: xz, round: 0.3, at: [-17.66, -3.49, 92.2], turn: [0, 0, -68.65 deg]),
+    slab(circle(d: 1.15), 0.6, on: xz, round: 0.3, at: [5.91, 13.02, 93.74], turn: [0, 0, 170.74 deg]),
+    slab(circle(d: 1.15), 0.6, on: xz, round: 0.3, at: [-3.74, 13.07, 93.82], turn: [0, 0, -174.99 deg]),
+    slab(rect(5, 4.4, corner: 1) - rect(3.1, 2.5, corner: 0.6), 1.1, on: xz, round: 0.4, at: [0, -10.02, 92.5]),
+    limb([[-2.1, -10.37, 92.5], [1.7, -10.62, 92.5]], d: 0.75),
+    ball([3.48, -9.57, 92.57], d: 0.95),
+    ball([5.28, -9.23, 92.65], d: 0.95),
+    ball([-3.48, -9.57, 92.57], d: 0.95),
+    ball([13.56, 5.44, 93.98], d: 0.95),
+    ball([11.69, 7.3, 94.15], d: 0.95),
+    ball([-13.52, 5.43, 93.98], d: 0.95),
+    ball([-10.67, 8.02, 94.23], d: 0.95),
+    limb(plot(t, from: 0, to: 1, count: 13, at: [-3.55 + 1.35 * sin(t * 360 deg), -9.96, 89.37 + 1.7 * cos(t * 360 deg)]), d: 0.55)
+  ], blend: 0.1, detail: 0.18)
+  // Common origin of the figure: floor, middle
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

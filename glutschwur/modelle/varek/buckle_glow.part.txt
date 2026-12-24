@@ -1,0 +1,12 @@
+partdown 2
+part "Glut in der Schnalle" {
+  material "Resin" (density: 0.0011 g/mm3)
+  color "#ff6a1a"
+  param fine: length = 0.2 in 0.12..1 "Feinheit der Oberflaeche"
+  figure = sculpt([
+    // Glut hinter dem Rost
+    ball([0, -14.5, 103.2], d: [8.4, 1.9, 8.2]),
+    raise(ball([0, -15, 103.2], d: [9, 4, 9]), by: 0.12, blend: 0.5, rough: 0.9)
+  ], blend: 0.2, detail: fine)
+  frame root = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

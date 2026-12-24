@@ -1,0 +1,12 @@
+partdown 2
+part "Irises" {
+  // Iris caps, a hair above the eyeballs
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#3f93a6"
+  made by cast
+  balls = sculpt([
+    group([ball([3.1, -6.5, 160.95], d: 2.97), keep(limb([[3.0, -5, 160.95], [3.0, -9, 160.95]], d: 1.36))], pair: true)
+  ], blend: 0, detail: 0.06)
+  // Common origin of the figure: floor, middle
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

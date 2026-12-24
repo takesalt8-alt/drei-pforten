@@ -1,0 +1,12 @@
+partdown 2
+part "Goggle lenses" {
+  // Domed tinted lenses in the cups
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#2f6d78"
+  made by cast
+  shape = sculpt([
+    group([ball([0, -0.55, 0], d: [4.1, 1.7, 4.1])], at: [2.95, -6.7, 167.3], turn: [-24 deg, 0, 13 deg], pair: true)
+  ], blend: 0, detail: 0.14)
+  // Common origin of the figure: floor, middle
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

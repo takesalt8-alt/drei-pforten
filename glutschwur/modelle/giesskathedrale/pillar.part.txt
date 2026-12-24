@@ -1,0 +1,63 @@
+partdown 2
+part "Bündelpfeiler" {
+  material "Limestone" (density: 0.0024 g/mm3)
+  color "#6a645c"
+  made by carve
+  or made by cast as "Cast stone"
+
+  param tall: length = 900 in 600..1200 "Höhe"
+  param shaft_top: length = 752 in 500..1000 "Beginn des Kapitells"
+  // Grundriss: runder Kern mit acht Diensten
+  let cluster = formula(g, is: turn(ngon(16, across: 80 + 2 * g), 11.25 deg) + spin(move(ngon(16, across: 27 + 2 * g), by: [43, 0]), count: 4) + spin(move(ngon(12, across: 17 + 2 * g), by: [33, 33]), count: 4))
+  // Achteckiger Sockel in zwei Stufen
+  sketch plinth_plan on xy { outline = turn(ngon(8, across: 172), 22.5 deg) }
+  plinth = extrude(plinth_plan, 34)
+  plinth_edge = chamfer(edges(plinth.top, plinth.sides), 5)
+  sketch step_plan on xy(34) { outline = turn(ngon(8, across: 150), 22.5 deg) }
+  step = extrude(step_plan, 22)
+  step_edge = chamfer(edges(step.end, step.sides), [9, 6], along: step.end)
+  // Basisprofile folgen den Diensten
+  sketch torus_plan on xy(56) { outline = cluster(9) }
+  torus_low = extrude(torus_plan, 12)
+  torus_edge = chamfer(edges(torus_low.end, torus_low.sides), 4)
+  sketch neck_plan on xy(68) { outline = cluster(4.5) }
+  torus_high = extrude(neck_plan, 9)
+  torus_high_edge = chamfer(edges(torus_high.end, torus_high.sides), 3)
+  // Schaft
+  sketch shaft_plan on xy(77) { outline = cluster(0) }
+  shaft = extrude(shaft_plan, shaft_top - 77)
+  // Schaftring auf halber Höhe
+  sketch ring_plan on xy(418) { outline = cluster(4) }
+  shaft_ring = extrude(ring_plan, 14)
+  ring_edges = chamfer(edges(shaft_ring.end, shaft_ring.sides) + edges(shaft_ring.start, shaft_ring.sides), 3.5)
+  // Halsring unter dem Kapitell
+  sketch collar_plan on xy(shaft_top) { outline = cluster(5) }
+  collar = extrude(collar_plan, 11)
+  collar_edges = chamfer(edges(collar.end, collar.sides) + edges(collar.start, collar.sides), 3.5)
+  // Kelch des Kapitells
+  sketch bell_half on xz { half = path([0, shaft_top + 8], line([50, shaft_top + 8]), arc([86, tall - 42], radius: 120, way: cw), line([0, tall - 42])) }
+  bell = revolve(bell_half, axis: y)
+  // Knospenblätter, unten klein und oben groß
+  sketch low_leaf on xz { leaf = polygon([[44, shaft_top + 10], [60, shaft_top + 12], [65, shaft_top + 34], [74, shaft_top + 46], [88, shaft_top + 47], [91, shaft_top + 57], [83, shaft_top + 65], [70, shaft_top + 62], [48, shaft_top + 50]], corner: 2) }
+  low_leaves = extrude(low_leaf, 20, both: true)
+  low_leaf_edges = chamfer(edges(low_leaves.sides, low_leaves.start + low_leaves.end), 3)
+  sketch high_leaf on xz { leaf = polygon([[48, shaft_top + 44], [64, shaft_top + 50], [72, shaft_top + 72], [86, shaft_top + 85], [105, shaft_top + 85], [109, shaft_top + 97], [100, shaft_top + 107], [84, shaft_top + 105], [60, shaft_top + 98]], corner: 2.5) }
+  high_leaves = extrude(high_leaf, 26, both: true)
+  high_leaf_edges = chamfer(edges(high_leaves.sides, high_leaves.start + high_leaves.end), 4)
+  low_ring = spin(low_leaves + low_leaf_edges, count: 8, about: z)
+  high_ring = spin(high_leaves + high_leaf_edges, count: 8, about: z)
+  // Deckplatte
+  sketch abacus_plan on xy(tall - 44) { outline = turn(ngon(8, across: 186), 22.5 deg) }
+  abacus = extrude(abacus_plan, 26)
+  abacus_under = chamfer(edges(abacus.start, abacus.sides), 10)
+  sketch top_plan on xy(tall - 18) { outline = turn(ngon(8, across: 200), 22.5 deg) }
+  abacus_top = extrude(top_plan, 18)
+  top_edges = chamfer(edges(abacus_top.end, abacus_top.sides) + edges(abacus_top.start, abacus_top.sides), 4)
+  // Ausgebrochene Ecken am Sockel
+  chip_front = cut(along: [[10, -98, 44], [60, -78, 30]], d: 16)
+  chip_back = cut(along: [[-88, -16, 35], [-85, 22, 31]], d: 14)
+  // Riss durch den vorderen Dienst
+  sketch crack_plan on xz(70) { crack = stroke([[-14, 330], [-4, 296], [-9, 262], [5, 232], [1, 196], [11, 166]], width: 2.2) }
+  crack = cut(crack_plan, depth: 20)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

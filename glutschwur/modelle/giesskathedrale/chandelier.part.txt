@@ -1,0 +1,38 @@
+partdown 2
+part "Radleuchter" {
+  material "Wrought iron" (density: 0.0077 g/mm3)
+  color "#3f3c3a"
+  made by forge then weld
+  or made by cast
+
+  // Ursprung ist die Aufhängeöse, der Reif hängt darunter
+  param drop: length = 170 in 120..240 "Reif unter der Öse"
+  param radius: length = 146 in 100..200 "Radius des Reifs"
+  sketch hoop_plan on xy(-drop) { hoop = ngon(48, across: 2 * radius + 5) - ngon(48, across: 2 * radius - 3) }
+  hoop = extrude(hoop_plan, 15)
+  sketch lip_plan on xy(-drop + 5) { lip = ngon(48, across: 2 * radius + 10) - ngon(48, across: 2 * radius - 3) }
+  lip = extrude(lip_plan, 5)
+  sketch inner_plan on xy(-drop + 3) { inner = ngon(36, across: 116) - ngon(36, across: 108) }
+  inner = extrude(inner_plan, 9)
+  // Speichen mit eingerollten Ranken
+  sketch spoke_plan on xy(-drop + 5) { spoke = rect(radius - 8, 5, center: [radius / 2 + 4, 0]) }
+  spoke = extrude(spoke_plan, 5)
+  sketch scroll_plan on xy(-drop + 5) { scroll = stroke([[134, 0], [122, 14], [104, 20], [89, 13], [88, 1], [97, -4], [104, 3], [99, 8]], width: 3.4)
+    scroll_low = stroke([[74, 0], [84, -14], [100, -20], [116, -15], [119, -5]], width: 3.4) }
+  scroll = extrude(scroll_plan, 5)
+  spokes = spin(spoke + scroll, count: 6, about: z)
+  sketch hub_half on xz { half = polygon([[0, -drop - 26], [4, -drop - 22], [7, -drop - 14], [3.5, -drop - 8], [12, -drop], [15, -drop + 6], [12, -drop + 14], [0, -drop + 16]]) }
+  hub = revolve(hub_half, axis: y)
+  // Kerzenteller auf dem Reif
+  sketch cup_half on xz { half = polygon([[radius, -drop + 8], [radius + 4, -drop + 12], [radius + 3, -drop + 17], [radius + 11, -drop + 20], [radius + 12, -drop + 23.5], [radius + 9, -drop + 23.5], [radius + 6, -drop + 21.5], [radius + 5, -drop + 27], [radius, -drop + 27]]) }
+  cup = revolve(cup_half, axis: y, at: radius)
+  cups = spin(cup, count: 12, about: z)
+  // Tragstangen zum Sammelring
+  rod = tube(along: [[radius - 1, 0, -drop + 8], [9, 0, -22]], d: 4)
+  rods = spin(rod, count: 3, about: z)
+  sketch crown_half on xz { half = polygon([[0, -30], [8, -30], [14, -26], [14, -19], [8, -15], [5, -11], [0, -11]]) }
+  crown = revolve(crown_half, axis: y)
+  sketch eye_section on xy { wire = move(ngon(10, across: 5), by: [9.5, 0]) }
+  eye = revolve(eye_section, axis: y)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

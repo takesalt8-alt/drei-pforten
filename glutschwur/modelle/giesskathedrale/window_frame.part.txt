@@ -1,0 +1,44 @@
+partdown 2
+part "Maßwerk des Lanzettfensters" {
+  material "Limestone" (density: 0.0024 g/mm3)
+  color "#6a645c"
+  made by carve
+  or made by cast as "Cast stone"
+
+  param wide: length = 240 in 160..320 "Breite"
+  param spring: length = 490 in 300..600 "Kämpferhöhe"
+  // Spitzbogen: jede Seite ist ein Kreisbogen um den gegenüberliegenden Kämpfer
+  let lancet = formula(w, z0, z1, x, is: path([x - w / 2, z0], line([x + w / 2, z0]), line([x + w / 2, z1]), arc([x, z1 + w * 0.866025], center: [x - w / 2, z1], way: ccw), arc([x - w / 2, z1], center: [x + w / 2, z1], way: ccw)))
+  sketch frame_plan on xz {
+    outer = lancet(wide, 14, spring, 0)
+    left_light = lancet(92, 34, 396, -52)
+    right_light = lancet(92, 34, 396, 52)
+    lobes = spin(circle(r: 25, center: [0, 41]), count: 6) + circle(r: 42)
+    rose = move(lobes, by: [0, 545])
+    eye = path([0, 675], arc([-15, 636], radius: 60, way: ccw), arc([15, 636], radius: 40, way: ccw), arc([0, 675], radius: 60, way: ccw))
+    ear_left = polygon([[-100, 480], [-73, 500], [-83, 528], [-99, 512]], corner: 4)
+    ear_right = polygon([[100, 480], [73, 500], [83, 528], [99, 512]], corner: 4)
+    outline = outer - left_light - right_light - rose - eye - ear_left - ear_right
+  }
+  frame = extrude(frame_plan, 24, both: true)
+  // Kräftiger Außenrahmen steht vor dem Maßwerk
+  sketch rim_plan on xz { outline = lancet(wide, 14, spring, 0) - lancet(wide - 30, 14, spring, 0) }
+  rim = extrude(rim_plan, 42, both: true)
+  rim_edges = chamfer(edges(rim.start + rim.end), 5)
+  // Rundstäbe auf Mittelpfosten und um die Rose
+  sketch mullion_plan on xz { mullion = rect(7, 440, center: [0, 230]) }
+  mullion = extrude(mullion_plan, 36, both: true)
+  mullion_edges = chamfer(edges(mullion.start + mullion.end, mullion.sides), 2.5)
+  sketch rose_plan on xz { ring = circle(r: 75, center: [0, 545]) - circle(r: 68, center: [0, 545]) }
+  rose_ring = extrude(rose_plan, 34, both: true)
+  rose_edges = chamfer(edges(rose_ring.start + rose_ring.end), 2.2)
+  // Sohlbank mit Wasserschräge
+  sketch sill_side on yz { sill = polygon([[-44, 0], [-44, 13], [-20, 30], [20, 30], [44, 13], [44, 0]]) }
+  sill = extrude(sill_side, wide + 34, both: true)
+  sill_edges = chamfer(edges(sill.start + sill.end), 2.5)
+  // Verwitterung: Ausbrüche an Sohlbank und Rahmen
+  chip_sill = cut(along: [[-70, -46, 10], [-38, -40, 18]], d: 12)
+  chip_rim = cut(along: [[121, -22, 205], [121, -20, 246]], d: 11)
+  chip_rim_low = cut(along: [[-120, -22, 326], [-121, -21, 350]], d: 9)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
