@@ -66,7 +66,7 @@ Wortspiel für ein Handy und 2 bis 12 Leute (Ordner `heissekartoffel/`). Eine Ka
 
 # Partykiste – acht Partyspiele für ein Handy
 
-Sammlung kurzer Minispiele für 3 bis 12 Leute, bei der ein einziges Handy herumgeht (Ordner `partykiste/`). Dabei sind Kritzeln, Wer ist der Spion?, Stirnraten, Verbotene Wörter, Pantomime, Wer würde eher?, Wahrheit oder Pflicht und Reaktionsduell. Jeder bekommt eine eigene Monsterfigur. Ihr sucht ein Spiel aus oder startet den Partymix mit 5, 10 oder 15 Runden. Punkte zählen über alle Spiele, am Ende kommt die Siegerehrung. Familienfreundlich, ohne Alkohol. Spielen: https://takesalt8-alt.github.io/drei-pforten/partykiste/
+Sammlung kurzer Minispiele für 2 bis 12 Leute, bei der ein einziges Handy herumgeht (Ordner `partykiste/`). Dabei sind Kritzeln, Wer ist der Spion?, Stirnraten, Verbotene Wörter, Pantomime, Wer würde eher?, Wahrheit oder Pflicht und Reaktionsduell. Zu zweit gelten angepasste Regeln, nur der Spion braucht drei Leute. Jeder bekommt eine eigene Monsterfigur. Ihr sucht ein Spiel aus oder startet den Partymix mit 5, 10 oder 15 Runden. Punkte zählen über alle Spiele, am Ende kommt die Siegerehrung. Familienfreundlich, ohne Alkohol. Spielen: https://takesalt8-alt.github.io/drei-pforten/partykiste/
 
 **Inhalte:** Mindestens 100 Begriffe, Fragen oder Aufgaben je Spiel, ohne Wiederholung, bis alles dran war. Eigene Wörter und Fragen lassen sich im Spiel hinzufügen und kommen öfter dran.
 

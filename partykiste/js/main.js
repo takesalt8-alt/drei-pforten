@@ -1,5 +1,5 @@
 {
-const MAX_SPIELER = 12, MIN_SPIELER = 3;
+const MAX_SPIELER = 12, MIN_SPIELER = 2;
 const KREUZ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
 document.body.insertAdjacentHTML('afterbegin', FORMEN);
 document.addEventListener('click', () => Ton.start(), true);
@@ -63,9 +63,10 @@ function menue() {
   $('runden').innerHTML = RUNDEN.map(r => `<button data-v="${r}" aria-pressed="${opt.runden === r}" aria-label="${r} Runden">${r}</button>`).join('');
   $('zeiten').innerHTML = ZEITEN.map(z => `<button data-v="${z}" aria-pressed="${opt.zeit === z}">${z} Sekunden</button>`).join('');
   $('ehren').hidden = !hatPunkte();
+  for (const b of $('comic').children) b.disabled = !spielbar(b.dataset.spiel);
   zeige('menue', '#ff4f8b');
 }
-$('comic').innerHTML = Object.entries(SPIELE).map(([id, s]) => `<button data-spiel="${id}" style="--p:${s.f}"><span class="feld"><span class="punkte"></span>${bild(id)}<b>${s.n}</b></span></button>`).join('');
+$('comic').innerHTML = Object.entries(SPIELE).map(([id, s]) => `<button data-spiel="${id}" style="--p:${s.f}"><span class="feld">${bild(id)}${s.ab ? `<i>ab ${s.ab} Leuten</i>` : ''}<b>${s.n}</b></span></button>`).join('');
 $('comic').onclick = e => { const b = e.target.closest('[data-spiel]'); if (b) { Ton.plop(); runde(b.dataset.spiel); } };
 $('runden').onclick = e => { const b = e.target.closest('button'); if (b) { opt.runden = +b.dataset.v; Ton.plop(); optSichern(); menue(); } };
 $('zeiten').onclick = e => { const b = e.target.closest('button'); if (b) { const y = scrollY; opt.zeit = +b.dataset.v; Ton.plop(); optSichern(); menue(); scrollTo(0, y); } };
@@ -87,8 +88,9 @@ function schlafen() { wach?.release?.().catch(() => {}); wach = null; }
 // Jedes Spiel kommt einmal dran, bevor sich eins wiederholt
 function mixrunde() {
   const m = opt.mix;
-  if (!m.id) {
-    if (!m.beutel.length) m.beutel = mische(Object.keys(SPIELE));
+  m.beutel = m.beutel.filter(spielbar);
+  if (!m.id || !spielbar(m.id)) {
+    if (!m.beutel.length) m.beutel = mische(Object.keys(SPIELE).filter(spielbar));
     if (m.beutel[0] === m.zuletzt) m.beutel.push(m.beutel.shift());
     m.id = m.beutel.shift(); m.zuletzt = m.id;
     optSichern();
@@ -109,7 +111,7 @@ async function runde(id, mix = false) {
       Ton.tusch();
     }
     zeige('buehne', s.f, s.t);
-    await schirm(`<div class="mitte erklaerung strahlen">${bild(id)}<h1 class="wortmarke" data-passt>${s.n}</h1><p class="blase">${s.regel}</p><ul class="chips">${s.punkte.map(p => `<li>${p}</li>`).join('')}</ul></div><div class="unten">${knopf('los', 'Los geht’s!')}</div>`);
+    await schirm(`<div class="mitte erklaerung strahlen">${bild(id)}<h1 class="wortmarke" data-passt>${s.n}</h1><p class="blase">${zuZweit() && s.regel2 || s.regel}</p><ul class="chips">${(zuZweit() && s.punkte2 || s.punkte).map(p => `<li>${p}</li>`).join('')}</ul></div><div class="unten">${knopf('los', 'Los geht’s!')}</div>`);
     const plus = await s.los();
     plus.forEach((p, i) => { opt.spieler[i].p += p; });
     if (mix) { opt.mix.nr++; opt.mix.id = null; }
@@ -157,9 +159,9 @@ function ehrung() {
   schlafen();
   const l = nachPunkten(), sieger = l.filter(i => rang(i) === 1), trost = mische(TROST);
   const namen = sieger.map(nameVon);
-  $('e-titel').textContent = sieger.length === l.length ? 'Alle gewinnen!' : sieger.length > 3 ? 'Gleichstand an der Spitze!' : (namen.length > 1 ? namen.slice(0, -1).join(', ') + ' und ' + namen.at(-1) + ' gewinnen!' : namen[0] + ' gewinnt!');
+  $('e-titel').textContent = sieger.length === l.length ? (zuZweit() ? 'Unentschieden!' : 'Alle gewinnen!') : sieger.length > 3 ? 'Gleichstand an der Spitze!' : (namen.length > 1 ? namen.slice(0, -1).join(', ') + ' und ' + namen.at(-1) + ' gewinnen!' : namen[0] + ' gewinnt!');
   // Zweiter links, Erster in der Mitte, Dritter rechts; aufgedeckt wird von hinten
-  $('podest').innerHTML = [1, 0, 2].map(k => { const i = l[k], r = rang(i); return `<li class="platz p${r}" style="--c:${FIGUREN[opt.spieler[i].f].f};--w:${[2.1, 1.2, .3][k]}s">${kopf(i, r === 1 ? 'jubel' : 'froh')}<span data-passt>${esc(nameVon(i))}</span><div><b>${r}</b><small>${punkteText(opt.spieler[i].p)}</small></div></li>`; }).join('');
+  $('podest').innerHTML = [1, 0, 2].filter(k => k < l.length).map(k => { const i = l[k], r = rang(i); return `<li class="platz p${r}" style="--c:${FIGUREN[opt.spieler[i].f].f};--w:${[2.1, 1.2, .3][k]}s">${kopf(i, r === 1 ? 'jubel' : 'froh')}<span data-passt>${esc(nameVon(i))}</span><div><b>${r}</b><small>${punkteText(opt.spieler[i].p)}</small></div></li>`; }).join('');
   $('e-liste').innerHTML = l.slice(3).map((i, k) => `<li style="--c:${FIGUREN[opt.spieler[i].f].f}"><b class="rang">${rang(i)}</b>${kopf(i)}<span data-passt>${esc(nameVon(i))}<small>${trost[k]}</small></span><b class="stand">${opt.spieler[i].p}</b></li>`).join('');
   $('konfetti').innerHTML = Array.from({ length: 44 }, (_, i) => `<i style="left:${(Math.random() * 100).toFixed(1)}%;--d:${(2.2 + Math.random() * 1.8).toFixed(2)}s;--s:${(2.4 + Math.random() * 1.6).toFixed(2)}s;--r:${i * 47 % 360}deg;background:${['#f5323c', '#ffcf1f', '#2fa4ff', '#1fc27e', '#fff', '#ff79b9'][i % 6]}"></i>`).join('');
   zeige('ende', '#6a3df0', '#fff'); passen();

@@ -269,3 +269,10 @@ svg.figur{display:block;width:96px;height:auto}
 .kopfzeile{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 @media(max-width:380px){.spieler{padding:5px 6px;gap:4px}.spieler svg.figur{width:38px}}
 .kopfzeile h2{font-size:min(23px,6.1vw)}.kopfzeile .leise{padding:8px 12px;font-size:16px}
+/* Zu zweit: Podest mit zwei Plätzen, Spiele ab drei Leuten gesperrt */
+#podest:has(.platz:nth-child(2):last-child){grid-template-columns:1fr 1.15fr;width:78%;margin-inline:auto}
+#podest .platz:nth-child(2):last-child div{border-left:4px solid var(--k);border-radius:14px 14px 0 0}
+.feld i{display:none;position:absolute;left:50%;top:36%;padding:6px 12px;border:4px solid var(--k);border-radius:12px;background:var(--gelb);font:400 17px/1.1 Titan,sans-serif;white-space:nowrap;transform:translateX(-50%) rotate(-8deg)}
+#comic button:disabled{cursor:default}
+#comic button:disabled i{display:block}
+#comic button:disabled .bild{opacity:.35}

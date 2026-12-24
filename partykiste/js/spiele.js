@@ -1,10 +1,13 @@
 // Die acht Minispiele. los() spielt eine Runde und gibt die Punkte je Spieler zurück.
+// regel2 und punkte2 gelten zu zweit, ab ist die Mindestzahl an Spielern (sonst 2).
+const zuZweit = () => opt.spieler.length === 2;
+const spielbar = id => opt.spieler.length >= (SPIELE[id].ab || 2);
 const punkteliste = () => opt.spieler.map(() => 0);
 const karte = (oben, wort, klasse = '') => `<div class="karte ${klasse}"><p>${oben}</p><h1 data-passt>${esc(wort)}</h1></div>`;
 
 /* Geheimes Wort zeigen, einmal tauschen erlaubt */
 async function geheimwort(topf, i, los, hinweis) {
-  await gib(i, 'Gleich siehst du ein geheimes Wort. Alle anderen gucken weg!');
+  await gib(i, `Gleich siehst du ein geheimes Wort. ${zuZweit() ? nb(1 - i) + ' guckt' : 'Alle anderen gucken'} weg!`);
   let wort = zieh(topf), getauscht = false;
   while (await schirm(`<div class="mitte">${karte('Dein Geheimwort', wort)}<p class="tipp">${hinweis}</p></div><div class="unten">${knopf('los', los)}${getauscht ? '' : leise('neu', 'Anderes Wort')}</div>`) === 'neu') {
     wort = zieh(topf); getauscht = true;
@@ -18,7 +21,7 @@ async function aufloesung(erraten, wort, i) {
     const w = await schirm(`<div class="mitte"><h1 class="wortmarke">Zeit um!</h1>${karte('Das Wort war', wort)}${kopf(i, 'doof')}</div><div class="unten">${knopf('weiter', 'Weiter')}${leise('doch', 'Wurde gerade noch erraten')}</div>`);
     if (w !== 'doch') return plus;
   } else Ton.richtig();
-  const r = await wer(`Wer hat „${esc(wort)}“ erraten?`, [i]);
+  const r = zuZweit() ? 1 - i : await wer(`Wer hat „${esc(wort)}“ erraten?`, [i]);
   plus[r] += 2; plus[i] += 2;
   return plus;
 }
@@ -62,6 +65,7 @@ const SPIELE = {
   kritzeln: {
     n: 'Kritzeln', f: '#ffcf1f', t: K,
     regel: 'Einer bekommt ein geheimes Wort und malt es mit dem Finger. Alle anderen raten laut drauflos, bis die Zeit um ist. Buchstaben und Zahlen sind verboten!',
+    regel2: 'Einer bekommt ein geheimes Wort und malt es mit dem Finger. Der andere rät laut drauflos, bis die Zeit um ist. Buchstaben und Zahlen sind verboten!',
     punkte: ['2 Punkte fürs Erraten', '2 fürs Malen'],
     async los() {
       const [m] = waehle(1);
@@ -126,7 +130,7 @@ const SPIELE = {
 
   /* ================= Wer ist der Spion? ================= */
   spion: {
-    n: 'Wer ist der Spion?', f: '#3a2f8f', t: '#fff',
+    n: 'Wer ist der Spion?', ab: 3, f: '#3a2f8f', t: '#fff',
     regel: 'Alle sehen dasselbe Wort, nur der Spion nicht. Stellt euch reihum Fragen dazu, ohne zu viel zu verraten. Danach stimmt ihr ab, wer der Spion ist.',
     punkte: ['Spion erwischt: 2 Punkte für alle', 'Spion entwischt: 3 für ihn'],
     async los() {
@@ -161,6 +165,7 @@ const SPIELE = {
   stirn: {
     n: 'Stirnraten', f: '#ff8124', t: K,
     regel: 'Halte dir das Handy an die Stirn, ohne hinzugucken. Die anderen erklären dir das Wort, und du rätst. Tippe auf „Richtig“, wenn du es hast, und auf „Weiter“, wenn du festhängst.',
+    regel2: 'Halte dir das Handy an die Stirn, ohne hinzugucken. Der andere erklärt dir das Wort, und du rätst. Tippe auf „Richtig“, wenn du es hast, und auf „Weiter“, wenn du festhängst.',
     punkte: ['1 Punkt je Wort, höchstens 5'],
     async los() {
       const [i] = waehle(1), plus = punkteliste();
@@ -176,10 +181,12 @@ const SPIELE = {
   verboten: {
     n: 'Verbotene Wörter', f: '#f23645', t: '#fff',
     regel: 'Erkläre den Begriff, ohne die fünf verbotenen Wörter zu sagen. Dein Aufpasser guckt mit aufs Handy und drückt bei jedem Patzer auf die Hupe. Alle anderen raten.',
+    regel2: 'Erkläre den Begriff, ohne die fünf verbotenen Wörter zu sagen. Der andere rät und darf nicht aufs Handy gucken. Rutscht dir eins raus, sei ehrlich und drück auf die Hupe.',
     punkte: ['1 Punkt je erratenes Wort', '1 je Hupe für den Aufpasser'],
+    punkte2: ['1 Punkt je erratenes Wort', '1 je Hupe für den anderen'],
     async los() {
       const [i] = waehle(1), a = (i + 1) % opt.spieler.length, plus = punkteliste();
-      await gib(i, `${nb(a)} ist dein Aufpasser und setzt sich neben dich. Alle anderen dürfen nicht gucken.`);
+      await gib(i, zuZweit() ? `Du erklärst, ${nb(a)} rät und darf nicht gucken.` : `${nb(a)} ist dein Aufpasser und setzt sich neben dich. Alle anderen dürfen nicht gucken.`);
       await countdown('Gleich geht es los!');
       const l = await wortlauf('verboten', x => `<div class="karte tabu"><h1 data-passt>${esc(x.w)}</h1><ul>${x.v.map(v => `<li>${esc(v)}</li>`).join('')}</ul></div>`,
         knopf('ja', 'Erraten!', 'gruen') + knopf('hupe', 'Hupe!', 'rot') + knopf('weiter', 'Weiter', 'gelb'));
@@ -194,10 +201,11 @@ const SPIELE = {
   pantomime: {
     n: 'Pantomime', f: '#1fc27e', t: K,
     regel: 'Spiel den Begriff vor, ohne ein Wort oder ein Geräusch. Die anderen raten, bis die Zeit um ist.',
+    regel2: 'Spiel den Begriff vor, ohne ein Wort oder ein Geräusch. Der andere rät, bis die Zeit um ist.',
     punkte: ['2 Punkte fürs Erraten', '2 fürs Vorspielen'],
     async los() {
       const [i] = waehle(1);
-      const wort = await geheimwort('pantomime', i, 'Los, vorspielen!', 'Leg das Handy danach so hin, dass alle die Zeit sehen.');
+      const wort = await geheimwort('pantomime', i, 'Los, vorspielen!', 'Leg das Handy danach so hin, dass ihr die Zeit seht.');
       const e = await schirm(`${uhr(opt.zeit)}<div class="mitte strahlen"><p class="ansage">Psst! ${nb(i)} spielt vor</p>${figur(opt.spieler[i].f, 'jubel', 'tanzt')}</div><div class="unten">${knopf('erraten', 'Erraten!', 'gruen')}</div>`, { sek: opt.zeit });
       return aufloesung(e, wort, i);
     },
@@ -207,6 +215,7 @@ const SPIELE = {
   eher: {
     n: 'Wer würde eher?', f: '#ff79b9', t: K,
     regel: 'Eine Frage erscheint, und der Countdown läuft. Bei „Zeigt!“ zeigen alle gleichzeitig auf die Person, die am besten passt. Wer die meisten Finger abbekommt, kriegt einen Punkt.',
+    regel2: 'Eine Frage erscheint, und der Countdown läuft. Bei „Zeigt!“ zeigt ihr gleichzeitig auf euch selbst oder den anderen. Seid ihr euch einig, bekommt diese Person einen Punkt.',
     punkte: ['3 Fragen, je 1 Punkt'],
     async los() {
       const plus = punkteliste();
@@ -217,6 +226,11 @@ const SPIELE = {
           f = esc(/\?$/.test(f) ? f : `Wer würde eher ${f.replace(/^wer würde eher\s+/i, '')}?`);
         } while (await schirm(`<div class="mitte"><p class="ansage">Frage ${k} von 3</p><h1 class="blase frage" data-passt="hoch">${f}</h1>${figur(6, 'jubel')}</div><div class="unten">${knopf('ok', 'Alle bereit!')}${leise('neu', 'Andere Frage')}</div>`) === 'neu');
         await countdown(f, 'Zeigt!');
+        if (zuZweit()) {
+          const w = await wer('Auf wen habt ihr beide gezeigt?', [], leise('keiner', 'Wir sind uns nicht einig'));
+          if (w !== 'keiner') plus[w]++;
+          continue;
+        }
         const an = new Set();
         await schirm(`<div class="mitte oben-an"><h1 data-passt>Wer hat die meisten Finger?</h1><p class="tipp">Bei Gleichstand mehrere antippen.</p><div class="spielerwahl">${opt.spieler.map((_, i) => spielerknopf(i, false)).join('')}</div></div><div class="unten">${knopf('ok', 'Weiter')}</div>`, {
           klick(w, ende, b) {
@@ -235,6 +249,7 @@ const SPIELE = {
   wahrheit: {
     n: 'Wahrheit oder Pflicht', f: '#2fa4ff', t: K,
     regel: 'Drei von euch sind nacheinander dran. Du entscheidest: eine Frage ehrlich beantworten oder eine Quatschaufgabe machen. Wer kneift, bekommt keine Punkte.',
+    regel2: 'Ihr seid nacheinander dran. Du entscheidest: eine Frage ehrlich beantworten oder eine Quatschaufgabe machen. Wer kneift, bekommt keine Punkte.',
     punkte: ['2 Punkte, wenn du es schaffst'],
     async los() {
       const plus = punkteliste();
