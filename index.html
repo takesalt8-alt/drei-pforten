@@ -1791,8 +1791,8 @@ function hurtPlayer(dmg,src,touch){
   if(R()<P.st.dodge){G.texts.push({x:P.x,y:P.y-18,txt:'AUSGEWICHEN',col:'#e8f0ff',t:0,dur:0.8,vy:-25});P.inv=0.35;sfx('block');return false;}
   if(P.st.blockCd&&P.shieldT<=0){P.shieldT=P.st.blockCd;P.inv=0.6;sfx('block');ringFx(P.x,P.y-6,16,'#c8c8ff',0.4,2);G.texts.push({x:P.x,y:P.y-18,txt:'GEBLOCKT',col:'#c8c8ff',t:0,dur:0.8,vy:-25});return false;}
   if(P.smoke>0&&R()<0.5){G.texts.push({x:P.x,y:P.y-18,txt:'AUSGEWICHEN',col:'#c8ffc0',t:0,dur:0.8,vy:-25});P.inv=0.3;return false;}
-  // in a boss fight every hit takes at least a share of max life (5% first boss .. ~10% last), so stacking life doesn't make you unkillable
-  if(G.boss&&!G.boss.dead&&G.boss.bidx!=null)dmg=Math.max(dmg,P.st.maxHp*(0.05+0.0045*G.boss.bidx));
+  // in a boss fight every hit takes at least a share of max life (10% first boss .. ~20% last, before armour), so stacking life doesn't make you unkillable
+  if(G.boss&&!G.boss.dead&&G.boss.bidx!=null)dmg=Math.max(dmg,P.st.maxHp*(0.05+0.0045*G.boss.bidx)*BOSS_HIT);
   dmg=Math.max(1,Math.round(dmg*(1-P.st.armor)*(P.shieldWall>0?0.25:1)*DF().hurt*(cursed('glas')?1.4:1)));
   if(G.combo>=10)G.texts.push({x:P.x,y:P.y-34,txt:'KOMBO VERLOREN',col:'#ff8a8a',t:0,dur:1,vy:-14});G.combo=0;G.comboT=0;if(G.boss)G.bossHit=true;
   P.hp-=dmg;P.inv=0.7;G.shake=Math.max(G.shake,5);G.hitstop=Math.max(G.hitstop,0.06);G.redFlash=0.3;sfx('hurt');vibrate(35);
@@ -1983,6 +1983,7 @@ function updateEnemies(dt){
 
 // ---------- BOSSES
 const BOSS_HP={riesenschleim:540,urbaum:1450,feuerball:1300,golem:2600,eiskrieger:2300,koenigin:4100,auge:3400,schattenkoenig:6300,torwaechter:5200,morvath:10500,krake:6000,leviathan:12500};
+const BOSS_HIT=2; // overall boss damage factor
 const BOSS_DMG={riesenschleim:10,urbaum:12,feuerball:14,golem:16,eiskrieger:17,koenigin:19,auge:21,schattenkoenig:23,torwaechter:25,morvath:27,krake:28,leviathan:30};
 // estimated sustained player DPS against a single target (weapon, stats, crits, projectiles)
 function playerDps(){const w=P.weapon,d=w.def,st=P.st;const cc=clamp(st.crit+(d.crit||0),0,1);const perHit=w.dmg*dynDmg()*(1+cc*(st.critMul-1));
@@ -1996,7 +1997,7 @@ function bossHp(id,kind){const i=bossIdx(kind),base=(BOSS_BASE[i]||BOSS_HP[id])*
 function spawnBoss(r,kind){G.bossHit=false;
   const W=WORLDS[G.world],id=kind==='mini'?W.mini:W.boss,B=BOSS[id];
   const e=spawnEnemy('goblin',r.w*8,B.y||6*16,{});e.id=id;e.def={...B,blood:B.blood,heavy:1,cost:0};e.boss=true;e.r=B.r;
-  e.hp=e.maxHp=bossHp(id,kind);e.bidx=bossIdx(kind);e.dmg=Math.round(BOSS_DMG[id]*(1.25+0.12*e.bidx)*DF().bdmg);e.spdMul=1.04+0.013*bossIdx(kind);e.st='idle';e.t=1;e.noCollide=B.static;e.spr=B.spr;e.isMini=kind==='mini';
+  e.hp=e.maxHp=bossHp(id,kind);e.bidx=bossIdx(kind);e.dmg=Math.round(BOSS_HIT*BOSS_DMG[id]*(1.25+0.12*e.bidx)*DF().bdmg);e.spdMul=1.04+0.013*bossIdx(kind);e.st='idle';e.t=1;e.noCollide=B.static;e.spr=B.spr;e.isMini=kind==='mini';
   G.boss=e;G.introT=2.2;sfx('roar');G.shake=8;
   banner(kind==='mini'?W.mn:W.bn,kind==='mini'?'— Miniboss —':'— Weltenboss —',2.6,kind==='mini'?'#ff8a2a':'#ff3a4a');
   if(B.init)B.init(e);
