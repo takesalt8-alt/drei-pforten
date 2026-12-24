@@ -189,7 +189,7 @@
     {
       "file": "head",
       "material": "skin",
-      "color": "#d3a07f",
+      "color": "#b58769",
       "bind": "auto",
       "bones": [
         "neck",
@@ -217,25 +217,25 @@
     {
       "file": "freckles",
       "material": "skin",
-      "color": "#b5734e",
+      "color": "#8f5c3d",
       "bind": "head"
     },
     {
       "file": "hair",
       "material": "hair",
-      "color": "#8a3a1a",
+      "color": "#5c2412",
       "bind": "head"
     },
     {
       "file": "mask",
       "material": "bone",
-      "color": "#c79a62",
+      "color": "#75593c",
       "bind": "head"
     },
     {
       "file": "mask_paint",
       "material": "bone",
-      "color": "#7d2a17",
+      "color": "#5a1c10",
       "bind": "head"
     },
     {
@@ -253,7 +253,7 @@
     {
       "file": "scarf",
       "material": "cloth",
-      "color": "#7d3420",
+      "color": "#541d13",
       "bind": "auto",
       "bones": [
         "spine",
@@ -264,13 +264,13 @@
     {
       "file": "scarf_tail",
       "material": "cloth",
-      "color": "#7d3420",
+      "color": "#541d13",
       "bind": "chain:scarf"
     },
     {
       "file": "scarf_stripes",
       "material": "cloth",
-      "color": "#c8b48c",
+      "color": "#85765a",
       "bind": "chain:scarf"
     },
     {
@@ -300,7 +300,7 @@
     {
       "file": "stripes",
       "material": "cloth",
-      "color": "#6f5a3c",
+      "color": "#4a3c29",
       "bind": "auto",
       "bones": [
         "hips",
@@ -342,7 +342,7 @@
     {
       "file": "shin_wraps",
       "material": "cloth",
-      "color": "#8d7c5c",
+      "color": "#5f533e",
       "bind": "shinL",
       "mirror": true
     },
@@ -390,7 +390,7 @@
     {
       "file": "hand_fist",
       "material": "skin",
-      "color": "#d3a07f",
+      "color": "#b58769",
       "bind": "handL",
       "pose": "fist",
       "mirror": true
@@ -398,7 +398,7 @@
     {
       "file": "hand_open",
       "material": "skin",
-      "color": "#d3a07f",
+      "color": "#b58769",
       "bind": "handL",
       "pose": "open",
       "mirror": true

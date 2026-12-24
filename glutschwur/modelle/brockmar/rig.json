@@ -171,7 +171,7 @@
   {
    "file": "body",
    "material": "skin",
-   "color": "#bd8d78",
+   "color": "#a37665",
    "bind": "auto",
    "bones": [
     "spine",
@@ -189,7 +189,7 @@
   {
    "file": "hand_fist",
    "material": "skin",
-   "color": "#bd8d78",
+   "color": "#a37665",
    "bind": "handL",
    "pose": "fist",
    "mirror": true
@@ -197,7 +197,7 @@
   {
    "file": "hand_open",
    "material": "skin",
-   "color": "#bd8d78",
+   "color": "#a37665",
    "bind": "handL",
    "pose": "open",
    "mirror": true
@@ -211,19 +211,19 @@
   {
    "file": "moustache",
    "material": "hair",
-   "color": "#7a5240",
+   "color": "#5a392b",
    "bind": "head"
   },
   {
    "file": "hair",
    "material": "hair",
-   "color": "#7a5240",
+   "color": "#5a392b",
    "bind": "head"
   },
   {
    "file": "topknot",
    "material": "hair",
-   "color": "#7a5240",
+   "color": "#5a392b",
    "bind": "chain:topknot"
   },
   {
@@ -308,13 +308,13 @@
   {
    "file": "cloth_front",
    "material": "cloth",
-   "color": "#a3967a",
+   "color": "#6f654f",
    "bind": "chain:clothFront"
   },
   {
    "file": "cloth_back",
    "material": "cloth",
-   "color": "#a3967a",
+   "color": "#6f654f",
    "bind": "chain:clothBack"
   },
   {

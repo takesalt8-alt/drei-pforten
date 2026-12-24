@@ -78,3 +78,14 @@ export function mergeParts(m: ModelFile, parts: PartHead[], lod: boolean, key = 
     return { material: list[0].material, pose: list[0].pose ?? '', geo: g, names: list.map((p) => p.name) };
   });
 }
+
+/** Haare als Schalen: dieselbe Fläche `n`-mal, jede weiter außen und löchriger. Ergibt Strähnen und einen weichen Umriss. */
+export function furShells(g: THREE.BufferGeometry, n: number): THREE.BufferGeometry {
+  const out = new THREE.BufferGeometry(), nv = g.attributes.position.count, src = g.index!.array, idx = new Uint32Array(src.length * n), sh = new Float32Array(nv * n);
+  for (const [k, a] of Object.entries(g.attributes) as [string, THREE.BufferAttribute][]) {
+    const A = a.array.constructor as new (n: number) => Float32Array, d = new A(a.array.length * n); for (let i = 0; i < n; i++) d.set(a.array as Float32Array, a.array.length * i);
+    out.setAttribute(k, new THREE.BufferAttribute(d, a.itemSize, a.normalized));
+  }
+  for (let i = 0; i < n; i++) { sh.fill((i + 1) / n, nv * i, nv * (i + 1)); for (let k = 0; k < src.length; k++) idx[src.length * i + k] = src[k] + nv * i; }
+  out.setAttribute('shell', new THREE.BufferAttribute(sh, 1)); out.setIndex(new THREE.BufferAttribute(idx, 1)); return out;
+}

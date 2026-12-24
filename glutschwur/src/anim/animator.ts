@@ -1,5 +1,5 @@
 import type { Fighter } from '../sim/fighter';
-import { flip, LEN, sampleClip, type Clip, type Pose } from './pose';
+import { flip, I, LEN, sampleClip, type Clip, type Pose } from './pose';
 import type { ClipSet } from './build';
 
 const TURNS = [3, 6, 9, 34, 26, 32];
@@ -30,7 +30,7 @@ export class Animator {
         const p = t < m.startup ? t / m.startup : t < m.startup + m.active ? 1 + (t - m.startup) / m.active : 2 + (t - m.startup - m.active) / Math.max(1, m.recovery);
         return [m.anim ?? m.id, Math.min(3, p)];
       }
-      case 'hitstun': return [f.crouching ? 'hitCrouch' : f.hitArea === 'head' ? 'hitHigh' : f.hitArea === 'legs' ? 'hitLegs' : 'hitBody', Math.min(1, t / Math.max(1, f.stun)) * 23];
+      case 'hitstun': return [f.crouching ? 'hitCrouch' : f.hitArea === 'head' ? 'hitHigh' : f.hitArea === 'legs' ? 'hitLegs' : 'hitBody', Math.max(f.stop > 0 ? 2 : 0, Math.min(1, t / Math.max(1, f.stun)) * 23)];
       case 'launched': return [f.vy > 1.5 ? 'launchUp' : 'launchFall', t];
       case 'ko': return this.clips.ko ? ['ko', t] : ['down', t + 30];
       case 'held': return [f.victimClip || 'heldBody', f.victimT];
@@ -42,6 +42,7 @@ export class Animator {
     const [name, time] = this.pick(f, t);
     const c: Clip | undefined = this.clips[name] ?? this.clips.idle;
     sampleClip(c, time, this.target);
+    if (f.state === 'hitstun') this.recoil(c, f);
     // Seitenwechsel: die alte Haltung in die neue Blickrichtung übersetzen und weich herumdrehen
     const turned = this.face !== 0 && f.facing !== this.face;
     if (turned) flip(this.pose, this.pose);
@@ -63,6 +64,15 @@ export class Animator {
     for (let j = 0; j < LEN; j++) this.pose[j] = this.target[j] + this.delta[j] * w;
     this.started = true;
     return this.pose;
+  }
+
+  /** Härtere Treffer werfen Oberkörper und Kopf weiter herum, jeder zweite zur anderen Seite */
+  private recoil(c: Clip, f: Fighter) {
+    const base = c.keys[0].p, p = this.target, g = (f.hitArea === 'head' ? [1, 1, 1.4, 1.75] : [1, 1, 1.1, 1.2])[f.hitPower] ?? 1, side = f.serial % 2 ? 1 : -0.8;
+    for (const o of [I.H, I.C, I.N]) for (let k = 0; k < 3; k++) { const d = p[o + k] - base[o + k]; p[o + k] = base[o + k] + d * g * (k !== 1 && f.hitArea === 'head' ? side : 1); }
+    p[I.h] = base[I.h] + (p[I.h] - base[I.h]) * g; p[I.N + 1] = Math.max(-62, Math.min(62, p[I.N + 1]));
+    // Arme schleudern hinterher
+    for (const o of [I.L, I.R]) for (let k = 0; k < 3; k++) p[o + k] = base[o + k] + (p[o + k] - base[o + k]) * (0.6 + g * 0.6);
   }
 
   reset() { this.started = false; this.name = ''; this.serial = -1; this.face = 0; }

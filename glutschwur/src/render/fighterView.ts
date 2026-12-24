@@ -4,10 +4,10 @@ import type { ClipSet } from '../anim/build';
 import { I } from '../anim/pose';
 import { Rig } from '../anim/rig';
 import type { Fighter } from '../sim/fighter';
-import { bodyUniforms, makeMaterial, type BodyUniforms } from './materials';
-import { mergeParts, type ModelFile } from './model';
+import { bodyUniforms, makeMaterial, type BodyUniforms, type SkinInfo } from './materials';
+import { furShells, mergeParts, type ModelFile } from './model';
 
-export interface Look { eye: string; rimBoost?: number }
+export interface Look extends SkinInfo { eye: string; /** Haarlänge in Metern */ fur?: number; /** Größe von Kopf, Händen und Füßen (Breite, Höhe, Länge) gegenüber dem Modell */ head?: number; hand?: number; foot?: [number, number, number] }
 
 /** Ein sichtbarer Kämpfer: Netz, Knochen, Animation */
 export class FighterView {
@@ -21,8 +21,10 @@ export class FighterView {
   readonly meshes: THREE.SkinnedMesh[] = [];
   x = 0; y = 0;
 
-  constructor(readonly model: ModelFile, clips: ClipSet, look: Look, lod = false, cold = false) {
+  constructor(readonly model: ModelFile, clips: ClipSet, look: Look, lod = false, cold = false, shells = 8) {
     this.rig = new Rig(model.joints, model.bones, model.chains, model.height);
+    const hd = look.head ?? 0.92, ha = look.hand ?? 0.95, ft = look.foot ?? [0.92, 1, 0.86];
+    this.rig.size('head', hd, hd, hd); this.rig.size('neck', 0.97, 1, 0.97); for (const s of ['L', 'R']) { this.rig.size('hand' + s, ha, ha, ha); this.rig.size('foot' + s, ...ft); }
     this.anim = new Animator(clips);
     const bones = this.rig.bones.map(() => { const b = new THREE.Bone(); b.matrixAutoUpdate = false; return b; });
     const inv = this.rig.restPos.map((p) => new THREE.Matrix4().makeTranslation(-p.x, -p.y, -p.z));
@@ -34,7 +36,7 @@ export class FighterView {
     for (const g of groups) {
       const eye = g.material === 'eyes' && model.eyes ? { ...model.eyes, color: look.eye } : undefined;
       let mat = cache.get(g.material);
-      if (!mat) { mat = makeMaterial(g.material, this.u, { eye }); if (cold && ['cloth', 'leather', 'hair', 'copper'].includes(g.material)) (mat as THREE.MeshStandardMaterial).color.setRGB(0.42, 0.55, 0.9); cache.set(g.material, mat); this.mats.push(mat); }
+      if (!mat) { mat = makeMaterial(g.material, this.u, { eye, body: look }); if (cold && ['cloth', 'leather', 'hair', 'copper'].includes(g.material)) (mat as THREE.MeshStandardMaterial).color.setRGB(0.42, 0.55, 0.9); cache.set(g.material, mat); this.mats.push(mat); }
       const mesh = new THREE.SkinnedMesh(g.geo, mat);
       mesh.bindMode = THREE.DetachedBindMode;
       mesh.bind(this.skeleton, new THREE.Matrix4());
@@ -47,6 +49,10 @@ export class FighterView {
       }
       this.meshes.push(mesh);
       this.group.add(mesh);
+      if (g.material === 'hair' && shells) {
+        const fm = makeMaterial('hair', this.u, { body: look, fur: look.fur ?? 0.01 }); if (cold) fm.color.setRGB(0.42, 0.55, 0.9); this.mats.push(fm);
+        const fur = new THREE.SkinnedMesh(furShells(g.geo, shells), fm); fur.bindMode = THREE.DetachedBindMode; fur.bind(this.skeleton, new THREE.Matrix4()); fur.frustumCulled = false; fur.receiveShadow = true; this.meshes.push(fur); this.group.add(fur);
+      }
     }
   }
 
@@ -66,8 +72,7 @@ export class FighterView {
   apply(p: Float32Array, x: number, y: number, facing: number, dt: number) {
     this.x = x; this.y = y;
     this.rig.solve(p, x, y, facing, dt);
-    const one = _one;
-    this.rig.bones.forEach((b, i) => this.skeleton.bones[i].matrixWorld.compose(b.pos, b.rot, one));
+    this.rig.bones.forEach((b, i) => this.skeleton.bones[i].matrixWorld.compose(b.pos, b.rot, this.rig.sizes[i]));
     // Beim Blick nach links sind linke und rechte Knochen getauscht
     const [l, r] = facing > 0 ? [p[I.oL], p[I.oR]] : [p[I.oR], p[I.oL]];
     [l, r].forEach((o, s) => {
@@ -80,4 +85,3 @@ export class FighterView {
 }
 /** Kanäle für die Vorwärtslage von Händen und Füßen */
 const LIMBS = [I.L, I.R, I.l, I.r];
-const _one = new THREE.Vector3(1, 1, 1);

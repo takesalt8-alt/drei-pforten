@@ -22,9 +22,12 @@ const TIPS = ['handL', 'handR', 'footL', 'footR'] as const;
 export type Level = 0 | 1 | 2;
 
 /** Zeigt einen Kampf: Kulisse, Kämpfer, Licht, Kamera, Effekte und Klang zu den Ereignissen des Kampfkerns */
+/** Sparstufen im laufenden Betrieb: innere Auflösung, Kantenglättung */
+export const ECO: [number, number][] = [[1, 4], [0.88, 4], [0.8, 2], [0.7, 2], [0.6, 2]];
+
 export class Stage {
   readonly renderer: THREE.WebGLRenderer; readonly scene = new THREE.Scene(); readonly camera = new FightCamera();
-  views: (FighterView | null)[] = [null, null]; fx!: Effects; arena!: Arena; private post!: Post; level: Level = 2; scale = 1;
+  views: (FighterView | null)[] = [null, null]; fx!: Effects; arena!: Arena; private post!: Post; level: Level = 2; eco = 0; inner = 1;
   private key!: THREE.SpotLight; private rimR!: THREE.DirectionalLight; private rimL!: THREE.DirectionalLight; private hemi!: THREE.HemisphereLight;
   private prev: Snap[] = []; private cur: Snap[] = []; private flash = [0, 0]; private flashCol = [new THREE.Color(), new THREE.Color()];
   private tips: { p: THREE.Vector3; o: THREE.Vector3; v: number }[][] = [[], []]; private limb = [-1, -1]; private limbSerial = [-1, -1];
@@ -41,12 +44,12 @@ export class Stage {
     const next = await loadArena(arena, level); this.level = level; this.arenaId = arena; const s = this.scene; s.clear(); this.arena?.dispose();
     this.arena = next; const d = this.arena.def;
     s.background = new THREE.Color(d.fog); s.fog = new THREE.FogExp2(d.fog, d.fogDensity); s.add(this.arena.group);
-    this.key = new THREE.SpotLight(d.key.color, d.key.intensity, 0, 0.62, 0.85, 1.6); this.key.castShadow = true; const sz = [512, 1024, 2048][level]; this.key.shadow.mapSize.set(sz, sz); this.key.shadow.camera.near = 2; this.key.shadow.camera.far = 18; this.key.shadow.bias = -0.0004; this.key.shadow.normalBias = 0.02; this.key.shadow.radius = 3;
+    this.key = new THREE.SpotLight(d.key.color, d.key.intensity, 0, 0.62, 0.85, 1.6); this.key.castShadow = true; const sz = [1024, 2048, 2048][level]; this.key.shadow.mapSize.set(sz, sz); this.key.shadow.camera.near = 2; this.key.shadow.camera.far = 18; this.key.shadow.bias = -0.0004; this.key.shadow.normalBias = 0.045; this.key.shadow.radius = 3;
     this.rimR = new THREE.DirectionalLight(d.rimR.color, d.rimR.intensity); this.rimL = new THREE.DirectionalLight(d.rimL.color, d.rimL.intensity); this.hemi = new THREE.HemisphereLight(d.sky, d.ground, d.hemi);
     s.add(this.key, this.key.target, this.rimR, this.rimR.target, this.rimL, this.rimL.target, this.hemi, this.debug);
     s.environment?.dispose(); s.environment = this.env(); s.environmentIntensity = d.envPower;
     this.blobs = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uA: { value: 0.6 } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }', fragmentShader: 'varying vec2 vUv; uniform float uA; void main(){ float d = length(vUv - 0.5) * 2.0; gl_FragColor = vec4(0.0,0.0,0.0, uA * smoothstep(1.0, 0.0, d)); }' })); m.rotation.x = -Math.PI / 2; m.position.y = 0.012; m.renderOrder = 1; s.add(m); return m; });
-    this.post?.dispose(); this.post = new Post(this.renderer, s, this.camera.cam, [0, 2, 4][level], [0.35, 0.5, 0.5][level]);
+    this.post?.dispose(); this.post = new Post(this.renderer, s, this.camera.cam, [2, 4, 4][level], [0.35, 0.5, 0.5][level]);
     this.renderer.shadowMap.needsUpdate = true;
     this.arena.update(0, 0.001);
     const ids = this.ids; this.keys = ['', '']; if (ids[0]) await this.setFighters(ids[0], ids[1]);
@@ -65,7 +68,7 @@ export class Stage {
     for (let i = 0; i < 2; i++) {
       if (this.keys[i] === keys[i] && this.views[i] && this.scene === this.views[i]!.group.parent) continue;
       const old = this.views[i]; if (old) { this.scene.remove(old.group); old.dispose(); }
-      const v = new FighterView(models[i], CLIPS[ids[i]](), LOOKS[ids[i]], this.level === 0, keys[i].endsWith('*')); this.views[i] = v; this.scene.add(v.group); this.keys[i] = keys[i];
+      const v = new FighterView(models[i], CLIPS[ids[i]](), LOOKS[ids[i]], this.level === 0, keys[i].endsWith('*'), [4, 6, 9][this.level]); this.views[i] = v; this.scene.add(v.group); this.keys[i] = keys[i];
     }
     this.ids = [a, b];
     if (this.fx) { this.scene.remove(this.fx.group); this.fx.dispose(); }
@@ -80,7 +83,13 @@ export class Stage {
     for (const v of this.views) { if (!v) continue; v.anim.reset(); v.rig.reset(); v.group.visible = true; Object.assign(v.u.uCast, { value: -1 }); v.u.uDissolve.value = 0; v.u.uCastHeat.value = 0; }
   }
 
-  resize(w: number, h: number) { this.w = w; this.h = h; const pr = Math.min(devicePixelRatio || 1, [1, 1.5, 2][this.level]) * this.scale; this.renderer.setPixelRatio(pr); this.renderer.setSize(w, h, false); this.post.resize(w, h, pr); }
+  /** Die Leinwand hat volle Schärfe, die innere Auflösung folgt der Sparstufe `eco` */
+  resize(w: number, h: number) {
+    this.w = w; this.h = h; const dpr = devicePixelRatio || 1, [k, aa] = ECO[Math.min(this.eco, ECO.length - 1)];
+    // Obergrenze in Bildpunkten, damit ein 4K-Schirm die Grafikkarte nicht erdrückt
+    const cap = Math.sqrt([1.3e6, 2.4e6, 4.2e6][this.level] / (w * h)), inner = Math.max(0.5, Math.min(dpr, cap, [1.5, 2, 2][this.level]) * k);
+    this.renderer.setPixelRatio(Math.min(dpr, [2, 2.5, 3][this.level])); this.renderer.setSize(w, h, false); this.post.resize(w, h, inner, Math.min(aa, [2, 4, 4][this.level])); this.inner = inner;
+  }
 
   /** Nach jedem Tick: Zustand merken, Ereignisse in Bild und Ton übersetzen */
   sync(m: Match) {
@@ -97,7 +106,7 @@ export class Stage {
         const d = m.f[e.who], dir = -d.facing;
         fx.hit(e.x, e.y, dir, e.power, e.fx); s.hit(e.power, e.fx === 'slam' ? '' : e.fx, this.pan(e.x));
         c.shake([0, 0.2, 0.42, 0.72][e.power], dir * e.power, e.power > 2 ? 1 : 0); if (e.power > 1) c.zoomPunch(0.28 + e.power * 0.16);
-        this.flash[e.who] = 0.5 + e.power * 0.17; this.flashCol[e.who].copy((PALETTES[e.fx] ?? PALETTES['']).mid).multiplyScalar(e.fx === 'volt' || e.fx === 'steam' ? 0.07 : e.fx === 'prism' ? 0.06 : 0.11); this.aberr = Math.max(this.aberr, e.power * 0.4 - 0.2);
+        this.flash[e.who] = 0.5 + e.power * 0.17; this.flashCol[e.who].copy((PALETTES[e.fx] ?? PALETTES['']).mid).multiplyScalar(e.fx === 'volt' || e.fx === 'steam' ? 0.07 : e.fx === 'prism' ? 0.05 : 0.06); this.aberr = Math.max(this.aberr, e.power * 0.4 - 0.2);
         if (e.power === 3 && d.grounded) fx.slam(e.x, 1); break;
       }
       case 'block': fx.block(e.x, e.y, -m.f[e.who].facing, e.power, e.fx); s.block(e.power, this.pan(e.x)); c.shake(0.08 + e.power * 0.05); break;
@@ -179,7 +188,7 @@ export class Stage {
     const mv = f.move, on = !!mv && ((f.state === 'attack' && f.t >= mv.startup * 0.45 && f.t <= mv.startup + mv.active + 2 && mv.kind !== 'throw') || (f.state === 'script' && mv.kind === 'script'));
     if (on && (this.limbSerial[i] !== f.serial || f.state === 'script')) { let b = 0; T.forEach((q, k2) => { if (q.v > T[b].v) b = k2; }); if (T[b].v > 4) { this.limb[i] = b; this.limbSerial[i] = f.serial; } }
     const l = this.limb[i], tr = this.fx.trails[i];
-    if (l >= 0) { const inner = v.rig.at(l < 2 ? (l ? 'foreArmR' : 'foreArmL') : l === 2 ? 'shinL' : 'shinR', _a).lerp(T[l].p, 0.55), tip = _b.copy(T[l].p).addScaledVector(_c.copy(T[l].p).sub(inner), 0.55); tr.update(inner, tip, on && this.limbSerial[i] === f.serial ? (mv!.fx ? 1.5 : mv!.power > 1 ? 0.8 : 0.4) : 0, dt); }
+    if (l >= 0) { const inner = v.rig.at(l < 2 ? (l ? 'foreArmR' : 'foreArmL') : l === 2 ? 'shinL' : 'shinR', _a).lerp(T[l].p, 0.55), tip = _b.copy(T[l].p).addScaledVector(_c.copy(T[l].p).sub(inner), 0.2); tr.update(inner, tip, on && this.limbSerial[i] === f.serial ? (mv!.fx ? 1.2 : mv!.power > 1 ? 0.34 : 0.18) : 0, dt); }
     if (dt <= 0) return;
     if (act || sup) {
       const h = l >= 0 ? T[l].p : T[1].p;
@@ -206,7 +215,7 @@ export class Stage {
   }
 
   private lights(m: Match, dt: number) {
-    const d = this.arena.def, x = this.camera.center, f = 1 - this.dark * 0.45; this.key.position.set(x - 2.6, 7.2, 5.4); this.key.target.position.set(x + 0.2, 0.7, 0); this.key.intensity = d.key.intensity * f;
+    const d = this.arena.def, x = this.camera.center, f = 1 - this.dark * 0.45; this.key.position.set(x - 4.1, 6.4, 4.7); this.key.target.position.set(x + 0.2, 0.7, 0); this.key.intensity = d.key.intensity * f;
     this.rimR.position.set(x + 5, 4.6, -5.4); this.rimR.target.position.set(x, 1, 0); this.rimL.position.set(x - 5, 5.6, -4.6); this.rimL.target.position.set(x, 1, 0); this.rimR.intensity = d.rimR.intensity * (1 + this.dark * 0.35); this.rimL.intensity = d.rimL.intensity * (1 + this.dark * 0.35); this.hemi.intensity = d.hemi * f;
     this.scene.environmentIntensity = d.envPower * f; const fl = this.arena.flash; if (fl > 0) { this.rimL.intensity += fl * 9; this.hemi.intensity += fl * 1.6; } void m; void dt;
   }

@@ -123,7 +123,7 @@ export class Trail {
     const n = Trail.N; this.pos = new Float32Array(n * 6); this.alpha = new Float32Array(n * 2); const uv = new Float32Array(n * 4), idx: number[] = [];
     for (let i = 0; i < n; i++) { uv.set([i / (n - 1), 0, i / (n - 1), 1], i * 4); if (i) idx.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2, i * 2 - 1, i * 2 + 1); this.pts.push({ a: V(), b: V() }); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx);
-    this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uC: { value: color }, uA: { value: 0 } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * viewMatrix * vec4(position,1.0); }', fragmentShader: 'varying vec2 vUv; uniform vec3 uC; uniform float uA; void main(){ float a = pow(1.0 - vUv.x, 1.6) * smoothstep(0.0, 0.25, vUv.y) * (0.25 + 0.75 * vUv.y * vUv.y); gl_FragColor = vec4(uC * a * uA, 1.0); }' }));
+    this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uC: { value: color }, uA: { value: 0 } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * viewMatrix * vec4(position,1.0); }', fragmentShader: 'varying vec2 vUv; uniform vec3 uC; uniform float uA; void main(){ float s = 0.55 + 0.45 * sin(vUv.y * 41.0 + sin(vUv.y * 13.0) * 3.0); float a = pow(1.0 - vUv.x, 2.2) * smoothstep(0.0, 0.03, vUv.x) * smoothstep(0.0, 0.3, vUv.y) * smoothstep(1.0, 0.8, vUv.y) * s * 0.7; gl_FragColor = vec4(uC * a * uA, 1.0); }' }));
     this.mesh.frustumCulled = false; this.mesh.renderOrder = 7; this.mesh.visible = false;
   }
   update(a: THREE.Vector3, b: THREE.Vector3, on: number, dt: number) {
@@ -239,21 +239,22 @@ export class Effects {
 
   hit(x: number, y: number, dir: number, power: number, fx: string) {
     const p = PALETTES[fx] ?? PALETTES[''], q = this.level > 0 ? 1 : 0.5;
-    const k = this.star(x, y, 0.32, 0.75 + power * 0.42, 0.11 + power * 0.035, p.mid, power / 3);
-    const n = Math.round([0, 12, 26, 54][power] * q);
-    for (let i = 0; i < n; i++) { const a = rnd(1.15), s = rnd(2, 5 + power * 2.6); this.sparks.add(x, y, 0.2, Math.cos(a) * s * dir + rnd(0.8), Math.sin(a) * s + 1.2, rnd(2.2), Math.random() < 0.4 ? p.hot : p.mid, rnd(0.018, 0.042), rnd(0.18, 0.5 + power * 0.16), 9, 2.2); }
-    if (power > 1) for (let i = 0; i < 5 * q; i++) this.smoke.add(x, y, 0.15, dir * rnd(0.3, 1.6), rnd(0.2, 1), rnd(0.6), p.smoke, rnd(0.2, 0.42), rnd(0.35, 0.7), -0.5, 3, 0.26);
+    // Kurzer, kleiner Lichtkern. Die Wucht tragen Funken, Staub und Hitstop, nicht ein großer Stern.
+    const k = this.star(x, y, 0.32, fx ? 0.55 + power * 0.26 : 0.34 + power * 0.2, 0.07 + power * 0.02, p.mid, power / 3 + 0.35);
+    const n = Math.round([0, 18, 38, 72][power] * q);
+    for (let i = 0; i < n; i++) { const a = rnd(1.15), s = rnd(2, 5 + power * 2.6); this.sparks.add(x, y, 0.2, Math.cos(a) * s * dir + rnd(0.8), Math.sin(a) * s + 1.2, rnd(2.2), Math.random() < 0.4 ? p.hot : p.mid, rnd(0.01, 0.028), rnd(0.16, 0.5 + power * 0.18), 11, 2.4); }
+    for (let i = 0; i < (2 + power * 3) * q; i++) this.smoke.add(x, y, 0.15, dir * rnd(0.4, 2.4), rnd(0.1, 1.2), rnd(0.7), p.smoke, rnd(0.12, 0.34), rnd(0.35, 0.8), -0.4, 3.4, 0.3);
     if (fx === 'volt') for (let i = 0; i < power + 1; i++) { const a = rnd(3.1); this.bolt(V(x, y, 0.2), V(x + Math.cos(a) * rnd(0.4, 1), y + Math.sin(a) * rnd(0.4, 0.9), rnd(0.3)), 0.16, 0.022, 0.12); }
     if (fx === 'steam') this.cloud(x, y, 0.15, power * 5, 'steam', 0.2, 1.2 + power * 0.4, 1.1, 0.3);
     if (fx === 'mist') this.cloud(x, y, 0.1, power * 3, 'mist', 0.2, 0.8, 1.2, 0.34);
     if (fx === 'klang') this.wave(x, y, 1.3 + power * 0.7);
     if (fx === 'prism') for (let i = 0; i < power + 2; i++) { const a = (i / (power + 2)) * 6.28 + rnd(0.3), l = rnd(0.5, 1) * (0.5 + power * 0.25); this.bolt(V(x, y, 0.2), V(x + Math.cos(a) * l, y + Math.sin(a) * l, 0.2 + rnd(0.2)), 0.13, 0.014, 0, i % 2 ? p.hot : p.mid); }
-    this.flashLight(x, y, 1, p.mid, (8 + power * 7) * k, 0.14 + power * 0.04);
+    this.flashLight(x, y, 1, p.mid, (3 + power * 3.2) * k, 0.1 + power * 0.03);
   }
   block(x: number, y: number, dir: number, power: number, fx: string) {
-    const p = PALETTES.block; this.star(x, y, 0.34, 0.55 + power * 0.22, 0.14, p.mid, 0.3);
+    const p = PALETTES.block; this.star(x, y, 0.34, 0.36 + power * 0.12, 0.09, p.mid, 0.5);
     for (let i = 0; i < 8 + power * 5; i++) { const a = rnd(1.5); this.sparks.add(x, y, 0.25, -Math.cos(a) * rnd(1, 4.5) * dir, Math.sin(a) * rnd(1, 4), rnd(1.6), i % 3 ? p.mid : (PALETTES[fx] ?? p).hot, rnd(0.014, 0.03), rnd(0.12, 0.34), 7, 3); }
-    this.flashLight(x, y, 1, p.mid, 9, 0.14);
+    this.flashLight(x, y, 1, p.mid, 6, 0.12);
   }
   dust(x: number, power: number, dir = 0) { const c = PALETTES.slam.smoke; for (let i = 0; i < power * 5; i++) this.smoke.add(x + rnd(0.2), 0.08, rnd(0.25), rnd(1 + power * 0.8) + dir, rnd(0.1, 0.5), rnd(0.6), c, rnd(0.16, 0.26 + power * 0.07), rnd(0.35, 0.75), -0.25, 3.4, 0.2); }
   slam(x: number, power: number, fx = 'slam') { this.free(this.rings).fire(x, 0.03, 0, 1.6 + power * 0.8, 0.42, (PALETTES[fx] ?? PALETTES.slam).mid); this.dust(x, power + 1); for (let i = 0; i < power * 9; i++) this.sparks.add(x + rnd(0.3), 0.05, rnd(0.3), rnd(3), rnd(1, 4), rnd(1.5), PALETTES[fx]?.mid ?? PALETTES.slam.mid, rnd(0.016, 0.032), rnd(0.25, 0.6), 10, 1.5); }

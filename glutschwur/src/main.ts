@@ -9,7 +9,7 @@ import { Controls } from './core/controls';
 import { keyName, save, settings } from './core/settings';
 import { fighterById } from './data/roster';
 import { loading, loadModel } from './render/model';
-import { Stage, type Level } from './render/stage';
+import { ECO, Stage, type Level } from './render/stage';
 import { AI, type Level as Skill } from './sim/ai';
 import { Match } from './sim/match';
 import { ladder, type Rung } from './core/arcade';
@@ -28,7 +28,7 @@ class Game implements MenuHost {
   readonly sound = new Sound(); readonly controls = new Controls(() => this.running && !this.menu.open);
   readonly stage = new Stage($<HTMLCanvasElement>('#view'), this.sound); readonly hud = new Hud($('#hud')); readonly menu = new Menu($('#ui'), this, this.sound, this.controls);
   match!: Match; mode: Mode = 'ki'; running = false; paused = false; private ais: AI[] = []; private acc = 0; private last = 0; private endShown = false; private single = false; private stepOnce = false; dummy = 0; private rungs: Rung[] = []; private rung = 0; private ids: [string, string] = ['', '']; private skill: Skill = 'mittel'; private lastIn = 0; private jumpT = 0;
-  private readonly touch = matchMedia('(pointer: coarse)').matches; private slow = 0; private fast = 0; private autoLevel: Level = this.touch ? 0 : 2; private t = 0; fps = 60; private busy = false;
+  private readonly touch = matchMedia('(pointer: coarse)').matches; private slow = 0; private fast = 0; private autoLevel: Level = this.touch ? 1 : 2; private t = 0; fps = 60; private busy = false;
 
   async boot() {
     const ui = $('#ui'); ui.innerHTML = '<div id="load"><h1>Glutschwur</h1><div class="b"><i></i></div></div>'; const bar = $('#load .b i'); loading.on = (p) => (bar.style.width = 6 + p * 94 + '%');
@@ -58,7 +58,7 @@ class Game implements MenuHost {
   private async load(p1: string, p2: string, arena: string) {
     const note = setTimeout(() => document.body.classList.add('loading'), 120);
     try { if (this.stage.arenaId !== arena) { await Promise.all([loadModel(p1), loadModel(p2)]); this.stage.ids = [p1, p2]; await this.stage.init(this.level(), arena); this.fit(); } else await this.stage.setFighters(p1, p2); }
-    finally { clearTimeout(note); document.body.classList.remove('loading'); }
+    finally { this.warm = 90; clearTimeout(note); document.body.classList.remove('loading'); }
   }
   /** Kulisse passend zur Auswahl, oder zu `rung` (nächster Gegner im Arcade) */
   async preview(rung?: Rung) {
@@ -67,7 +67,7 @@ class Game implements MenuHost {
     try { let w; do { w = want(); await this.load(...w); } while (!this.running && w.join() !== want().join()); if (!this.running) this.attract(w[1]); } finally { this.busy = false; }
   }
   private next?: Rung;
-  async quality() { this.stage.camera.shakeScale = settings.shake ? 1 : 0; if (this.stage.level !== this.level() && !this.busy) { this.busy = true; this.stage.scale = 1; await this.stage.init(this.level()); this.fit(); this.busy = false; } }
+  async quality() { this.stage.camera.shakeScale = settings.shake ? 1 : 0; if (this.stage.level !== this.level() && !this.busy) { this.busy = true; this.stage.eco = 0; this.warm = 90; await this.stage.init(this.level()); this.fit(); this.busy = false; } }
 
   async start(mode: Mode) {
     if (mode === 'arcade') { this.mode = mode; this.rungs = ladder(settings.p1, settings.level, +(url.get('seed') ?? Date.now() % 1e9)); this.rung = 0; this.menu.ladder(this.rungs, 0, false); void this.preview(this.rungs[0]); return; }
@@ -124,12 +124,21 @@ class Game implements MenuHost {
     if (++this.rung < this.rungs.length) { this.menu.ladder(this.rungs, this.rung, false); return; }
     const k = `${settings.p1}:${settings.level}`, first = !settings.done.includes(k); if (first) { settings.done.push(k); save(); } this.menu.ending(settings.p1, first);
   }
-  /** Hält 60 Bilder: erst die Auflösung senken, dann die Grafikstufe */
+  /** Hält 60 Bilder: erst die innere Auflösung senken, dann die Grafikstufe. Bringt das nichts, bremst etwas anderes, dann geht es zurück auf scharf. */
   private adapt(raw: number) {
-    if (raw <= 0 || raw > 1.5 || document.hidden) return; if (raw > 0.12) this.slow += 6; this.fps += (1 / raw - this.fps) * 0.05;
-    if (settings.quality !== 'auto' || url.has('fest')) return; if (raw > 0.0195) { this.slow++; this.fast = 0; } else { this.fast++; this.slow = Math.max(0, this.slow - 0.34); }
-    if (this.slow > 70) { this.slow = 0; if (this.stage.scale > 0.72) { this.stage.scale -= 0.14; this.fit(); } else if (this.autoLevel > 0 && !this.running) { this.autoLevel--; void this.quality(); } else if (this.stage.scale > 0.5) { this.stage.scale -= 0.1; this.fit(); } }
+    if (raw <= 0 || raw > 1.5 || document.hidden) return; this.fps += (1 / raw - this.fps) * 0.05;
+    // Einzelne Hänger (Laden, Übersetzen der Shader) sagen nichts über die Leistung
+    if (settings.quality !== 'auto' || url.has('fest') || raw > 0.12 || this.locked || this.warm-- > 0) return;
+    this.avg += (raw - this.avg) * 0.04; const st = this.stage;
+    if (raw > 0.0195) { this.slow++; this.fast = 0; } else { this.fast++; this.slow = Math.max(0, this.slow - 0.34); }
+    if (this.slow > 90) {
+      this.slow = 0; this.warm = 20;
+      if (this.trial && this.avg > this.trial.avg * 0.93 && ++this.trial.fails > 1) { st.eco = this.trial.eco; this.locked = true; this.fit(); return; }
+      if (!this.trial || this.avg <= this.trial.avg * 0.93) this.trial = { avg: this.avg, eco: st.eco, fails: 0 };
+      if (st.eco < ECO.length - 1) { st.eco++; this.fit(); } else if (this.autoLevel > 0 && !this.running) { this.autoLevel--; this.trial = undefined; void this.quality(); }
+    } else if (this.fast > 1200 && st.eco > 0 && !this.raised) { this.raised = true; this.fast = 0; this.trial = undefined; st.eco--; this.fit(); }
   }
+  private warm = 90; private avg = 1 / 60; private locked = false; private raised = false; private trial?: { avg: number; eco: number; fails: number };
 }
 const game = new Game();
 (window as unknown as { game: Game }).game = game;

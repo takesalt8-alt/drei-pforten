@@ -3,7 +3,7 @@ import { I, type Pose } from './pose';
 
 const V = () => new THREE.Vector3();
 const Qn = () => new THREE.Quaternion();
-const RAD = Math.PI / 180;
+const RAD = Math.PI / 180, ONE = new THREE.Vector3(1, 1, 1);
 const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
 
 export interface ChainDef { name: string; parent: string; points: [number, number, number][]; bones: number[] }
@@ -33,6 +33,8 @@ export class Rig {
   private readonly len: Record<string, number> = {};
   private readonly restBasis: Record<string, THREE.Quaternion> = {};
   readonly restPos: THREE.Vector3[] = [];
+  /** Größe je Knochen, gemessen von seinem Gelenk aus */
+  readonly sizes: THREE.Vector3[];
   private readonly work: BoneState[];
   private readonly chains: { def: ChainDef; pts: THREE.Vector3[]; old: THREE.Vector3[]; rest: THREE.Vector3[]; len: number[]; stiff: number }[] = [];
   private fresh = true;
@@ -61,17 +63,20 @@ export class Rig {
       c.bones.forEach((_, i) => { this.index.set(`${c.name}_${i}`, names.length + this.restPos.length - names.length); this.restPos.push(pts[i].clone()); });
       this.chains.push({ def: c, pts: pts.map((p) => p.clone()), old: pts.map((p) => p.clone()), rest: pts, len: pts.slice(1).map((p, i) => p.distanceTo(pts[i])), stiff: /braid|hair|sash/i.test(c.name) ? 0.05 : 0.12 });
     }
+    this.sizes = this.restPos.map(() => new THREE.Vector3(1, 1, 1));
     this.bones = this.restPos.map(() => ({ pos: V(), rot: Qn() }));
     this.work = this.restPos.map(() => ({ pos: V(), rot: Qn() }));
   }
+
+  size(bone: string, x: number, y: number, z: number) { this.sizes[this.index.get(bone)!].set(x, y, z); }
 
   private orient(p: Pose, o: number, out: THREE.Quaternion) {
     return out.setFromAxisAngle(Y, (90 - p[o]) * RAD).multiply(_q3.setFromAxisAngle(X, p[o + 1] * RAD)).multiply(_q3.setFromAxisAngle(Z, p[o + 2] * RAD));
   }
 
   /** Punkt, der in Ruhe bei `rest` liegt, am Knochen `b` */
-  private attach(b: BoneState, restBone: THREE.Vector3, rest: THREE.Vector3, out: THREE.Vector3) {
-    return out.copy(rest).sub(restBone).applyQuaternion(b.rot).add(b.pos);
+  private attach(b: BoneState, restBone: THREE.Vector3, rest: THREE.Vector3, out: THREE.Vector3, size = ONE) {
+    return out.copy(rest).sub(restBone).multiply(size).applyQuaternion(b.rot).add(b.pos);
   }
 
   solve(p: Pose, x: number, y: number, facing: number, dt: number) {
@@ -203,9 +208,9 @@ export class Rig {
     const id = (n: string) => this.index.get(n)!;
     const steps = Math.min(3, Math.max(1, Math.round(dt * 60)));
     for (const c of this.chains) {
-      const par = this.bones[id(c.def.parent)], pr = this.restPos[id(c.def.parent)];
-      const anchor = this.attach(par, pr, c.rest[0], _u);
-      if (this.fresh || anchor.distanceToSquared(c.pts[0]) > 1.2) c.pts.forEach((pt, i) => { this.attach(par, pr, c.rest[i], pt); c.old[i].copy(pt); });
+      const pi = id(c.def.parent), par = this.bones[pi], pr = this.restPos[pi], sz = this.sizes[pi];
+      const anchor = this.attach(par, pr, c.rest[0], _u, sz);
+      if (this.fresh || anchor.distanceToSquared(c.pts[0]) > 1.2) c.pts.forEach((pt, i) => { this.attach(par, pr, c.rest[i], pt, sz); c.old[i].copy(pt); });
       const start = c.pts[0].clone();
       for (let k = 1; k <= steps && dt > 0; k++) {
         c.pts[0].lerpVectors(start, anchor, k / steps);
@@ -214,7 +219,7 @@ export class Rig {
           _w.copy(pt).sub(old).multiplyScalar(0.94);
           old.copy(pt);
           pt.add(_w); pt.y -= 9.81 / 3600;
-          this.attach(par, pr, c.rest[i], _p);
+          this.attach(par, pr, c.rest[i], _p, sz);
           pt.lerp(_p, c.stiff / (1 + i * 0.8));
         }
         for (let it = 0; it < 3; it++) for (let i = 1; i < c.pts.length; i++) {

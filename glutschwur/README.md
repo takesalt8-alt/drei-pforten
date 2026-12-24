@@ -86,6 +86,13 @@ normalen Moves) und `lean` in den Kämpferdateien.
 3. Modell nach `docs/modelle.md` bauen, als STL ausgeben und mit `npx tsx tools/models.ts <stl-ordner> <id>` umwandeln.
 4. Ablauf, Kamera und Effekte des Finishers stehen in `src/render/finishers.ts`.
 
+Das Aussehen über das Modell hinaus steht in `src/anim/index.ts` unter `LOOKS`: Stoppeln, Schmutz, Haarlänge, Größe von Kopf, Händen und Füßen.
+
+## Bildschärfe
+
+Die Leinwand läuft in voller Bildschirmauflösung. Die innere Auflösung senkt das Spiel in der Einstellung „Auto“ nur,
+wenn 60 Bilder sonst nicht erreichbar sind, und nimmt es zurück, falls das nichts bringt. Die Stufen stehen als `ECO` in `src/render/stage.ts`.
+
 ## Neue Arena
 
 1. Farben, Nebel und Licht in `src/data/arenas.ts` eintragen.
