@@ -13,13 +13,25 @@ export interface ModelFile {
   parts: PartHead[]; data: ArrayBuffer; base: number;
 }
 
+/** Größen aller Modelldateien in Bytes, trägt vite.config.ts beim Bauen ein */
+declare const __MODEL_SIZES__: Record<string, number>;
+let got = 0, want = 0;
+/** Meldet den echten Ladefortschritt von 0 bis 1 */
+export const loading: { on: ((p: number) => void) | null } = { on: null };
+async function read(r: Response) {
+  if (!r.body) return r.arrayBuffer();
+  const out: Uint8Array[] = [], rd = r.body.getReader(); let n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; out.push(value); n += value.length; got += value.length; loading.on?.(Math.min(1, got / Math.max(want, 1))); }
+  const all = new Uint8Array(n); let o = 0; for (const c of out) { all.set(c, o); o += c.length; } return all.buffer;
+}
 const cache = new Map<string, Promise<ModelFile>>();
 export function loadModel(id: string): Promise<ModelFile> {
   let p = cache.get(id);
   if (!p) {
+    want += __MODEL_SIZES__[id] ?? 2e6;
     p = fetch(`./models/${id}.bin`).then(async (r) => {
       if (!r.ok) throw new Error(`Modell ${id} fehlt (${r.status})`);
-      const buf = await r.arrayBuffer(), v = new DataView(buf);
+      const buf = await read(r), v = new DataView(buf);
       if (v.getUint32(0, true) !== 0x4d535247) throw new Error(`Modell ${id} ist beschädigt`);
       const n = v.getUint32(4, true);
       return { ...JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, n))), data: buf, base: 8 + n } as ModelFile;

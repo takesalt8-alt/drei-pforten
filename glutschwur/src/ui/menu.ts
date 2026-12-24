@@ -10,6 +10,12 @@ export interface MenuHost { start(mode: Mode): void; resume(): void; quit(): voi
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
+/** Vollbild an und aus, auf dem Handy dabei möglichst quer */
+function full() {
+  if (document.fullscreenElement) { void document.exitFullscreen(); return; }
+  document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> })?.lock?.('landscape')).catch(() => {});
+}
+
 /** Alle Menüseiten. Bedienbar mit Maus, Touch, Tastatur und Gamepad. */
 export class Menu {
   private back: (() => void) | null = null; private sel = 0; open = false;
@@ -36,8 +42,8 @@ export class Menu {
   }
 
   title() {
-    this.show(`<div class="screen"><div><h1>Glutschwur</h1><p>Alte Magie. Kaltes Eisen. Ein Schwur.</p></div><div class="list"><button data-a="ki">Gegen die KI</button><button data-a="zwei">Zwei Spieler</button><button data-a="training">Training</button><button data-a="set">Einstellungen</button></div><p class="hint">${matchMedia('(pointer: coarse)').matches ? 'Tippe auf einen Eintrag' : '<kbd>↑</kbd> <kbd>↓</kbd> wählen, <kbd>Enter</kbd> bestätigen'}</p></div>`,
-      { ki: () => this.pick('ki'), zwei: () => this.pick('zwei'), training: () => this.pick('training'), set: () => this.settings(() => this.title()) }, null);
+    this.show(`<div class="screen"><div><h1>Glutschwur</h1><p>Alte Magie. Kaltes Eisen. Ein Schwur.</p></div><div class="list"><button data-a="ki">Gegen die KI</button><button data-a="zwei">Zwei Spieler</button><button data-a="training">Training</button><button data-a="set">Einstellungen</button>${document.fullscreenEnabled ? '<button data-a="full">Vollbild</button>' : ''}</div><p class="hint">${matchMedia('(pointer: coarse)').matches ? 'Tippe auf einen Eintrag' : '<kbd>↑</kbd> <kbd>↓</kbd> wählen, <kbd>Enter</kbd> bestätigen'}</p></div>`,
+      { ki: () => this.pick('ki'), zwei: () => this.pick('zwei'), training: () => this.pick('training'), set: () => this.settings(() => this.title()), full }, null);
   }
 
   pick(mode: Mode, keep = false) {
