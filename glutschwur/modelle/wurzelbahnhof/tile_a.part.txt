@@ -1,0 +1,30 @@
+partdown 2
+part "Bahnsteigplatte, quadratisch" {
+  material "Limestone" (density: 0.0024 g/mm3)
+  color "#6d6a5e"
+  made by carve
+  or made by cast as "Cast stone"
+  // Mörtelbett unter den Fliesen
+  sketch bed_plan on xy(-3) { bed = rect(200, 200) }
+  bed = extrude(bed_plan, 9, down: true)
+  // Fliesen, Oberkante bei 0
+  sketch flush_plan on xy(-4) { flush = polygon([[-65.14, 48.9], [-98.9, 48.9], [-98.9, 1.1], [-51.1, 1.1], [-51.1, 38.14], [-58.17, 43.48]]) + polygon([[-88.43, 51.1], [-51.1, 51.1], [-51.1, 98.9], [-98.9, 98.9], [-98.9, 58.52], [-93.83, 54.7]]) + polygon([[-48.9, -98.9], [-1.1, -98.9], [-1.1, -51.1], [-48.9, -51.1]]) + polygon([[-48.9, 1.1], [-1.1, 1.1], [-1.1, 48.9], [-48.9, 48.9]]) + polygon([[-48.9, 51.1], [-1.1, 51.1], [-1.1, 98.9], [-48.9, 98.9]]) + polygon([[7.46, -98.9], [48.9, -98.9], [48.9, -51.1], [1.1, -51.1], [1.1, -84.1], [4.28, -91.5]]) + polygon([[1.1, 51.1], [48.9, 51.1], [48.9, 98.9], [1.1, 98.9]]) + polygon([[51.1, -98.9], [98.9, -98.9], [98.9, -51.1], [51.1, -51.1]]) + polygon([[51.1, 1.1], [98.9, 1.1], [98.9, 48.9], [51.1, 48.9]]) }
+  flush = extrude(flush_plan, 4)
+  flush_edge = chamfer(edges(flush.end), 0.9)
+  // Fliesen, Oberkante bei -0.7
+  sketch worn_plan on xy(-4) { worn = polygon([[51.1, -48.9], [98.9, -48.9], [98.9, -1.1], [51.1, -1.1]]) }
+  worn = extrude(worn_plan, 3.3)
+  worn_edge = chamfer(edges(worn.end), 0.9)
+  // Fliesen, Oberkante bei -1.4
+  sketch sunken_plan on xy(-4) { sunken = polygon([[-98.9, -98.9], [-51.1, -98.9], [-51.1, -51.1], [-98.9, -51.1]]) + polygon([[-98.9, -48.9], [-51.1, -48.9], [-51.1, -1.1], [-98.9, -1.1]]) + polygon([[-48.9, -48.9], [-1.1, -48.9], [-1.1, -1.1], [-48.9, -1.1]]) + polygon([[1.1, -48.9], [48.9, -48.9], [48.9, -1.1], [1.1, -1.1]]) + polygon([[1.1, 1.1], [48.9, 1.1], [48.9, 48.9], [1.1, 48.9]]) }
+  sunken = extrude(sunken_plan, 2.6)
+  sunken_edge = chamfer(edges(sunken.end), 0.9)
+  // Risse quer durch die Fliesen
+  sketch crack_plan on xy { crack = stroke([[-100, 38], [-71, 30], [-52, 41], [-24, 20], [-9, 27], [8, 4]], width: 1.3) + stroke([[-52, 41], [-44, 62], [-51, 78]], width: 1) + stroke([[100, -61], [74, -55], [58, -70], [41, -62]], width: 1.2) }
+  crack = cut(crack_plan, depth: 2.6)
+  // Bruchstücke im Loch der fehlenden Fliese
+  sketch shard_plan on xy(-4) { shards = polygon([[54, 56], [76, 53], [80, 66], [63, 74], [52, 69]]) + polygon([[82, 80], [96, 78], [97, 95], [86, 97]]) }
+  shards = extrude(shard_plan, 2.6)
+  shard_edge = chamfer(edges(shards.end), 0.7)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

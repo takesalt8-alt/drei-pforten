@@ -1,0 +1,24 @@
+partdown 2
+part "Schwellen" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#3d2f24"
+  made by carve
+  or made by cast as "Cast resin"
+  // Drei Schwellen je Modul, Abstand 66,7, dadurch lückenlos reihbar
+  sketch tie_0_plan on xy { tie = polygon([[-80.1, -70.17], [-55.1, -71.04], [-53.23, 71.51], [-78.23, 73.36]]) }
+  tie_0 = extrude(tie_0_plan, 13)
+  tie_0_edge = chamfer(edges(tie_0.end), 1.6)
+  sketch grain_0_plan on xy(13) { grain = polygon([[-72.67, -72.17], [-71.87, -72.17], [-70.67, -36.17]]) + polygon([[-62.67, 73.51], [-61.27, 73.51], [-63.67, 43.51]]) + polygon([[-65.67, -24], [-64.67, 2], [-65.27, 26], [-66.27, 3]]) }
+  grain_0 = cut(grain_0_plan, depth: 3)
+  sketch tie_1_plan on xy { tie = polygon([[-13.17, -70.48], [11.83, -68.82], [13.17, 68.92], [-11.83, 69.23]]) }
+  tie_1 = extrude(tie_1_plan, 13)
+  tie_1_edge = chamfer(edges(tie_1.end), 1.6)
+  sketch grain_1_plan on xy(13) { grain = polygon([[-6, -72.48], [-5.2, -72.48], [-4, -30.48]]) + polygon([[4, 70.92], [5.4, 70.92], [3, 33.92]]) + polygon([[1, -24], [2, 2], [1.4, 26], [0.4, 3]]) }
+  grain_1 = cut(grain_1_plan, depth: 3)
+  sketch tie_2_plan on xy { tie = polygon([[53.72, -69.44], [78.72, -70.55], [79.62, 68.1], [54.62, 69.05]]) }
+  tie_2 = extrude(tie_2_plan, 13)
+  tie_2_edge = chamfer(edges(tie_2.end), 1.6)
+  sketch grain_2_plan on xy(13) { grain = polygon([[60.67, -71.44], [61.47, -71.44], [62.67, -23.44]]) + polygon([[70.67, 70.1], [72.07, 70.1], [69.67, 26.1]]) + polygon([[67.67, -24], [68.67, 2], [68.07, 26], [67.07, 3]]) }
+  grain_2 = cut(grain_2_plan, depth: 3)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

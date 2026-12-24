@@ -1,0 +1,25 @@
+partdown 2
+part "Bahnsteigbank, Gestell" {
+  material "Cast iron" (density: 0.0072 g/mm3)
+  color "#3a4340"
+  made by cast
+  or made by forge then weld
+  // Gusseisernes Seitenteil mit Ranken und Armlehne
+  sketch side_plan on yz(-3) {
+    front = stroke([[-32, 2], [-29, 12], [-31, 24], [-29, 34], [-22, 40.5]], width: 5)
+    rear = stroke([[20, 2], [14, 14], [10, 28], [8, 42], [12, 56], [17, 70], [23, 88]], width: 5)
+    rail = stroke([[-35, 41], [-20, 42.4], [-8, 42.6], [8, 41]], width: 4)
+    arm = stroke([[-30, 42], [-33, 54], [-32, 63], [-24, 67], [-8, 66], [14, 66]], width: 4.4)
+    curl = stroke([[-32, 63], [-38, 61], [-39, 55], [-34, 54]], width: 3.4)
+    scroll = stroke([[-29, 30], [-18, 22], [-6, 25], [-3, 34], [-10, 37], [-14, 32]], width: 3.2) + stroke([[12, 26], [2, 14], [-10, 12], [-15, 19], [-10, 24]], width: 3.2)
+    feet = rect(14, 4, center: [-32, 2], corner: 1) + rect(14, 4, center: [21, 2], corner: 1)
+    outline = front + rear + rail + arm + curl + scroll + feet
+  }
+  side = extrude(side_plan, 6)
+  side_edge = chamfer(edges(side.start + side.end), 1)
+  left_side = repeat(side + side_edge, count: 2, by: [-86, 0, 0])
+  right_side = repeat(side + side_edge, count: 2, by: [86, 0, 0])
+  // Zugstange zwischen den Seitenteilen
+  brace = tube(along: [[-86, -13, 21], [86, -13, 21]], d: 3)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

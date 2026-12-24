@@ -1,0 +1,31 @@
+partdown 2
+part "Zierleisten" {
+  material "Oxidized copper" (density: 0.0089 g/mm3)
+  color "#5f7f6c"
+  made by form
+  or made by cast
+  let win = formula(g, is: path([-34 - g, 120 - g], line([34 + g, 120 - g]), line([34 + g, 172]), arc([-34 - g, 172], through: [0, 206 + g])))
+
+  // Zierlinien entlang des Kastens
+  sketch line_plan on xz(94) { lines = rect(308, 4, center: [-276, 112]) + rect(212, 4, center: [120, 112]) + rect(90, 4, center: [385, 112]) + rect(308, 2.4, center: [-276, 105]) + rect(212, 2.4, center: [120, 105]) + rect(90, 2.4, center: [385, 105]) + rect(308, 3, center: [-276, 213]) + rect(406, 3, center: [227, 213]) }
+  lines = extrude(line_plan, 4)
+  line_edge = chamfer(edges(lines.end), 0.7)
+  // Fensterrahmen
+  sketch frame_plan on xz(93) { frames = (move(win(4), by: [-385, 0]) - move(win(0), by: [-385, 0])) + (move(win(4), by: [-185, 0]) - move(win(0), by: [-185, 0])) + (move(win(4), by: [75, 0]) - move(win(0), by: [75, 0])) + (move(win(4), by: [175, 0]) - move(win(0), by: [175, 0])) + (move(win(4), by: [275, 0]) - move(win(0), by: [275, 0])) + (move(win(4), by: [375, 0]) - move(win(0), by: [375, 0])) }
+  frames = extrude(frame_plan, 6)
+  frame_edge = chamfer(edges(frames.end), 0.8)
+  // Rundes Wappen: Reif, Zeichenkranz und Wurzelbaum
+  sketch crest_plan on xz(94) {
+    ring = circle(r: 32, center: [-285, 155]) - circle(r: 28, center: [-285, 155]) + circle(r: 11.5, center: [-285, 155]) - circle(r: 10, center: [-285, 155])
+    tree = stroke([[-285, 146], [-285, 156], [-290, 163]], width: 2) + stroke([[-285, 156], [-280, 163]], width: 2) + stroke([[-285, 153], [-285, 164]], width: 2) + stroke([[-290, 147], [-285, 151], [-280, 147]], width: 2)
+    runes = stroke([[-287.48, 178.46], [-282.52, 173.5], [-287.48, 168.54]], width: 2.2) + stroke([[-282.52, 178.46], [-282.52, 168.54]], width: 2.2) + stroke([[-274.51, 163.92], [-265.92, 168.88]], width: 2.2) + stroke([[-272.03, 159.62], [-263.44, 164.58]], width: 2.2) + stroke([[-271.29, 165.78], [-265.59, 163.34]], width: 2.2) + stroke([[-264.68, 143.27], [-270.53, 143.07], [-273.27, 148.23], [-267.43, 148.43], [-264.68, 143.27]], width: 2.2) + stroke([[-267.37, 144.82], [-270.59, 146.68]], width: 2.2) + stroke([[-281.9, 132.78], [-285, 131.54], [-288.1, 132.78]], width: 2.2) + stroke([[-285, 131.54], [-285, 141.46]], width: 2.2) + stroke([[-282.52, 141.46], [-285, 138.36], [-287.48, 141.46]], width: 2.2) + stroke([[-295.49, 146.08], [-305.32, 143.27], [-297.97, 150.38]], width: 2.2) + stroke([[-299.41, 146.68], [-296.73, 148.23]], width: 2.2) + stroke([[-306.56, 164.58], [-304.08, 168.88], [-297.97, 159.62], [-295.49, 163.92]], width: 2.2) + stroke([[-301.95, 162.64], [-300.09, 165.86]], width: 2.2)
+  }
+  crest = extrude(crest_plan, 4)
+  // Türgriff und Türfenster
+  sketch leaf_trim_plan on xz(90) { outline = move(turn(rect(42, 64, center: [0, 24], corner: 10) - rect(36, 58, center: [0, 24], corner: 8) + rect(4, 26, center: [-22, -14]), 2.6 deg), by: [-27, 140]) }
+  leaf_trim = extrude(leaf_trim_plan, 4)
+  // Türrahmen
+  sketch door_plan on xz(94) { door = rect(120, 147, center: [-55, 145.5], corner: [0, 0, 12, 12]) - rect(111, 143, center: [-55, 143.4], corner: [0, 0, 9, 9]) }
+  door_frame = extrude(door_plan, 4)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

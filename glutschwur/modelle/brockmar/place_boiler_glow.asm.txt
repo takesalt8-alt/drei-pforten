@@ -1,0 +1,7 @@
+partdown 2
+assembly "Lage boiler_glow" {
+  // Setzt das Teil aus seinen eigenen Achsen an seinen Platz an der Figur
+  use it = part("boiler_glow.part")
+  frame seat = place(origin: [0, 30.6, 147.5], z: [0, 0, 1], x: [1, 0, 0])
+  joint at_seat = fixed(seat, it.root, same_way: true)
+}

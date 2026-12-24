@@ -1,0 +1,19 @@
+partdown 2
+part "Uhrzeiger" {
+  material "Cast iron" (density: 0.0072 g/mm3)
+  color "#23282a"
+  made by cast
+  or made by forge then weld
+  let c = -150
+  // Kurzer und langer Zeiger, blattförmig durchbrochen
+  let long = formula(is: turn(polygon([[-1.6, -14], [1.6, -14], [1.4, 26], [5, 38], [0, 62], [-5, 38], [-1.4, 26]]) - polygon([[0, 32], [2.4, 39], [0, 50], [-2.4, 39]]), -48 deg))
+  let short = formula(is: turn(polygon([[-2, -10], [2, -10], [1.8, 14], [6.5, 25], [0, 42], [-6.5, 25], [-1.8, 14]]) - polygon([[0, 19], [3.2, 26], [0, 34], [-3.2, 26]]), 62 deg))
+  sketch hand_plan on xz(12) { hands = move(long() + short() + circle(r: 6), by: [0, c]) }
+  hands = extrude(hand_plan, 2)
+  hand_edge = chamfer(edges(hands.end), 0.6)
+  hands_back = mirror(hands + hand_edge, across: xz)
+  // Durchgehende Achse
+  sketch axle_plan on xz { axle = circle(r: 3.4, center: [0, c]) }
+  axle = extrude(axle_plan, 32, both: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

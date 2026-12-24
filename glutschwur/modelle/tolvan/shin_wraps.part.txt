@@ -1,0 +1,26 @@
+partdown 2
+part "Beinwickel" {
+  material "Cotton" (density: 0.0006 g/mm3)
+  color "#4a4038"
+  param fine: length = 0.2 in 0.12..1 "Feinheit der Oberflaeche"
+  figure = sculpt([
+    // Schienbein und Knoechel
+    limb([[11.4, 1.6, 26], [11.4, 1.9, 17], [11.4, 1.9, 9.6]], d: [9.8, 8.4, 7.2]),
+    slab(ellipse(8.19, 8.6), 2.48, on: xy, round: 0.6, turn: [-6.24 deg, 7.74 deg, 0], at: [11.4, 1.8, 8.6], blend: 0.12),
+    slab(ellipse(8.53, 8.96), 2.42, on: xy, round: 0.6, turn: [10.97 deg, -10.34 deg, 0], at: [11.4, 1.8, 10.35], blend: 0.12),
+    slab(ellipse(8.47, 8.9), 2.23, on: xy, round: 0.6, turn: [-7.52 deg, -9.49 deg, 0], at: [11.4, 1.8, 12.1], blend: 0.12),
+    slab(ellipse(8.91, 9.35), 2.19, on: xy, round: 0.6, turn: [12.08 deg, 11.67 deg, 0], at: [11.4, 1.8, 13.85], blend: 0.12),
+    slab(ellipse(9.11, 9.56), 2.6, on: xy, round: 0.6, turn: [-11.63 deg, -6.12 deg, 0], at: [11.4, 1.8, 15.6], blend: 0.12),
+    slab(ellipse(9.54, 10.02), 2.09, on: xy, round: 0.6, turn: [11.23 deg, -7.65 deg, 0], at: [11.4, 1.8, 17.35], blend: 0.12),
+    slab(ellipse(9.82, 10.31), 2.13, on: xy, round: 0.6, turn: [-8.76 deg, 11.29 deg, 0], at: [11.4, 1.8, 19.1], blend: 0.12),
+    slab(ellipse(9.93, 10.43), 2.19, on: xy, round: 0.6, turn: [7.49 deg, -5.36 deg, 0], at: [11.4, 1.8, 20.85], blend: 0.12),
+    slab(ellipse(10.11, 10.62), 2.6, on: xy, round: 0.6, turn: [-11.15 deg, -6.13 deg, 0], at: [11.4, 1.8, 22.6], blend: 0.12),
+    slab(ellipse(10.49, 11.02), 2.55, on: xy, round: 0.6, turn: [7.11 deg, 8.23 deg, 0], at: [11.4, 1.8, 24.35], blend: 0.12),
+    // Bindeband mit Knoten
+    limb([[16.8, 1.7, 24.4], [16.08, 4.5, 24.65], [14.1, 6.55, 24.83], [11.4, 7.3, 24.9], [8.7, 6.55, 24.83], [6.72, 4.5, 24.65], [6, 1.7, 24.4], [6.72, -1.1, 24.15], [8.7, -3.15, 23.97], [11.4, -3.9, 23.9], [14.1, -3.15, 23.97], [16.08, -1.1, 24.15], [16.8, 1.7, 24.4]], d: 1.2, blend: 0.3),
+    ball([16.8, -0.6, 24.4], d: [1.8, 2.4, 2], blend: 0.4),
+    limb([[17, -0.8, 24], [17.6, -1.6, 21.6], [17.2, -1.8, 19.4]], d: [[0.8, 1.2, 1], [0.7, 1.5, 1], [0.5, 1.3, 0.8]], blend: 0.3),
+    limb([[17, -0.2, 24], [17.5, 0.4, 22], [17.1, 0.8, 20.4]], d: [[0.8, 1.2, 1], [0.7, 1.4, 1], [0.5, 1.2, 0.8]], blend: 0.3)
+  ], blend: 1.2, detail: fine)
+  frame root = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

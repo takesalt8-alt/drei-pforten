@@ -1,0 +1,50 @@
+partdown 2
+part "Fahrkartenhäuschen" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#5a3a24"
+  made by carve
+  or made by cast as "Cast resin"
+  // Sockel in zwei Stufen
+  sketch step_plan on xy { outline = turn(ngon(8, across: 200), 22.5 deg) }
+  step = extrude(step_plan, 8)
+  step_edge = chamfer(edges(step.end), 2)
+  sketch wall_plan on xy(6) { outline = turn(ngon(8, across: 176), 22.5 deg) - turn(ngon(8, across: 160), 22.5 deg) }
+  wall = extrude(wall_plan, 212)
+  sketch skirting_plan on xy(6) { outline = turn(ngon(8, across: 184), 22.5 deg) - turn(ngon(8, across: 170), 22.5 deg) }
+  skirting = extrude(skirting_plan, 12)
+  skirting_edge = chamfer(edges(skirting.end, skirting.side(outline)) , 2)
+  // Bogenfenster auf allen acht Seiten, leer
+  sketch window_plan on xz(90) { window = path([-24, 112], line([24, 112]), line([24, 168]), arc([-24, 168], through: [0, 192])) }
+  window = cut(window_plan, depth: 14)
+  windows = spin(window, count: 8, about: z)
+  // Kassetten unter den Fenstern
+  sketch panel_plan on xz(88) { panel = rect(50, 66, center: [0, 58]) - rect(38, 54, center: [0, 58]) + rect(24, 3, center: [0, 58]) }
+  panel = cut(panel_plan, depth: 2.6)
+  panels = spin(panel, count: 8, about: z)
+  // Pfosten auf den Ecken mit Ringen
+  sketch post_half on xz { post = polygon([[95.3, 6], [103, 6], [103, 20], [100.5, 24], [100.5, 96], [103, 100], [103, 106], [100, 112], [99.5, 160], [100.5, 194], [104, 200], [104, 214], [95.3, 214]]) }
+  post = revolve(post_half, axis: y, at: 95.3)
+  posts = spin(post, count: 8, step: 45 deg, about: z)
+  // Tresen, vorn breiter
+  sketch counter_plan on xy(100) { outline = turn(ngon(8, across: 198), 22.5 deg) - turn(ngon(8, across: 158), 22.5 deg) + rect(84, 26, center: [0, -98]) }
+  counter = extrude(counter_plan, 7)
+  counter_edge = chamfer(edges(counter.start + counter.end), 1.5)
+  // Konsolen unter dem Tresen
+  sketch bracket_plan on yz { bracket = polygon([[-86, 101], [-108, 101], [-106, 94], [-96, 86], [-90, 76], [-86, 74]]) }
+  bracket_mid = extrude(bracket_plan, 5, both: true)
+  brackets = repeat(bracket_mid, at: [[0, 0, 0], [-33, 0, 0], [33, 0, 0]])
+  // Gebälk mit Zahnfries
+  sketch frieze_plan on xy(210) { outline = turn(ngon(8, across: 190), 22.5 deg) - turn(ngon(8, across: 158), 22.5 deg) }
+  frieze = extrude(frieze_plan, 14)
+  sketch tooth_plan on xz(94) { teeth = repeat(rect(5, 7, center: [0, 216]), at: row(from: [-30, 0], to: [30, 0], count: 6)) }
+  teeth = extrude(tooth_plan, 5)
+  all_teeth = spin(teeth, count: 8, about: z)
+  sketch cornice_plan on xy(223) { outline = turn(ngon(8, across: 212), 22.5 deg) - turn(ngon(8, across: 150), 22.5 deg) }
+  cornice = extrude(cornice_plan, 7)
+  cornice_edge = chamfer(edges(cornice.start, cornice.side(outline)), 4)
+  // Reste der Sprossen in zwei Fenstern
+  sketch bar_plan on xz(86) { bars = rect(3, 84, center: [0, 152]) + rect(52, 3, center: [0, 146]) }
+  bars = extrude(bar_plan, 3)
+  more_bars = spin(bars, count: 2, step: 135 deg, about: z)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

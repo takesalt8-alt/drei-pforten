@@ -1,0 +1,10 @@
+partdown 2
+part "Zifferblatt" {
+  // Leuchtendes Zifferblatt
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#a8fff0"
+  sketch dial_plan on xz(1.9) { dial = circle(d: 10.6) }
+  dial = extrude(dial_plan, 0.6)
+  // Gemeinsamer Ursprung der Figur: Boden, Mitte
+  frame root = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

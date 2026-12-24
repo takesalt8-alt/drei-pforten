@@ -1,13 +1,22 @@
 import type { Sound } from '../core/audio';
 import type { Controls, UiKey } from '../core/controls';
 import { ACTIONS, DEFAULT_KEYS, keyName, save, settings, type Action, type Quality } from '../core/settings';
+import type { Rung } from '../core/arcade';
+import { arenaById, ARENAS } from '../data/arenas';
 import { fighterById, ROSTER } from '../data/roster';
 import type { MoveDef } from '../sim/types';
 import { button, pretty } from './keys';
 
-export type Mode = 'ki' | 'zwei' | 'training';
-export interface MenuHost { start(mode: Mode): void; resume(): void; quit(): void; rematch(): void; preview(): void; quality(): void; mode: Mode }
+export type Mode = 'arcade' | 'ki' | 'zwei' | 'training';
+export const DUMMY = ['steht', 'duckt', 'springt', 'blockt', 'kämpft'];
+export interface MenuHost {
+  mode: Mode; boxes: boolean; dummy: number;
+  start(mode: Mode): void; resume(): void; quit(): void; rematch(): void; preview(): void; quality(): void;
+  /** Nächste Sprosse der Arcade-Leiter, `retry` wiederholt die aktuelle */
+  climb(retry: boolean): void;
+}
 
+const LEVELS = ['leicht', 'mittel', 'schwer'] as const, cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 /** Vollbild an und aus, auf dem Handy dabei möglichst quer */
@@ -42,28 +51,56 @@ export class Menu {
   }
 
   title() {
-    this.show(`<div class="screen"><div><h1>Glutschwur</h1><p>Alte Magie. Kaltes Eisen. Ein Schwur.</p></div><div class="list"><button data-a="ki">Gegen die KI</button><button data-a="zwei">Zwei Spieler</button><button data-a="training">Training</button><button data-a="set">Einstellungen</button>${document.fullscreenEnabled ? '<button data-a="full">Vollbild</button>' : ''}</div><p class="hint">${matchMedia('(pointer: coarse)').matches ? 'Tippe auf einen Eintrag' : '<kbd>↑</kbd> <kbd>↓</kbd> wählen, <kbd>Enter</kbd> bestätigen'}</p></div>`,
-      { ki: () => this.pick('ki'), zwei: () => this.pick('zwei'), training: () => this.pick('training'), set: () => this.settings(() => this.title()), full }, null);
+    this.show(`<div class="screen"><div><h1>Glutschwur</h1><p>Alte Magie. Kaltes Eisen. Ein Schwur.</p></div><div class="list"><button data-a="arcade">Arcade</button><button data-a="ki">Einzelkampf</button><button data-a="zwei">Zwei Spieler</button><button data-a="training">Training</button><button data-a="set">Einstellungen</button>${document.fullscreenEnabled ? '<button data-a="full">Vollbild</button>' : ''}</div><p class="hint">${matchMedia('(pointer: coarse)').matches ? 'Tippe auf einen Eintrag' : '<kbd>↑</kbd> <kbd>↓</kbd> wählen, <kbd>Enter</kbd> bestätigen'}</p></div>`,
+      { arcade: () => this.pick('arcade'), ki: () => this.pick('ki'), zwei: () => this.pick('zwei'), training: () => this.pick('training'), set: () => this.settings(() => this.title()), full }, null);
   }
 
+  /** Kämpferwahl. Das 3D-Bild dahinter zeigt die Auswahl sofort. */
   pick(mode: Mode, keep = false) {
-    const card = (id: string, i: number) => { const f = fighterById(id); return `<div class="card ${i ? 'r' : ''}" style="--c:${f.color}"><p class="st">${i ? (mode === 'ki' ? 'Gegner' : mode === 'zwei' ? 'Spieler 2' : 'Übungspartner') : mode === 'zwei' ? 'Spieler 1' : 'Du'}</p><h3>${f.name}</h3><p class="st">${f.title} · ${f.style}</p><p>${esc(f.story)}</p><div class="row" style="margin-top:1vh">${ROSTER.map((r) => `<button class="chip ${r.id === id ? 'on' : ''}" data-a="p${i}${r.id}">${r.name}</button>`).join('')}</div></div>`; };
-    const lv = (['leicht', 'mittel', 'schwer'] as const).map((l) => `<button class="chip ${settings.level === l ? 'on' : ''}" data-a="lv${l}">${l[0].toUpperCase() + l.slice(1)}</button>`).join('');
-    const acts: Record<string, () => void> = { go: () => this.host.start(mode), back: () => this.title() };
+    const solo = mode === 'arcade';
+    const card = (id: string, i: number) => { const f = fighterById(id); return `<div class="card ${i ? 'r' : ''}" style="--c:${f.color}"><p class="st">${i ? (mode === 'ki' ? 'Gegner' : mode === 'zwei' ? 'Spieler 2' : 'Übungspartner') : mode === 'zwei' ? 'Spieler 1' : 'Du'}</p><h3>${f.name}</h3><p class="st">${f.title} · ${f.style}</p><p class="story">${esc(f.story)}</p><div class="row">${ROSTER.map((r) => `<button class="chip ${r.id === id ? 'on' : ''}" style="--c:${r.color}" data-a="p${i}${r.id}">${r.name.split(' ')[0]}</button>`).join('')}</div></div>`; };
+    const lv = LEVELS.map((l) => `<button class="chip ${settings.level === l ? 'on' : ''}" data-a="lv${l}">${cap(l)}</button>`).join('');
+    const acts: Record<string, () => void> = { go: () => (solo ? this.host.start(mode) : this.arena(mode)), back: () => this.title() };
     for (const r of ROSTER) for (const i of [0, 1] as const) acts[`p${i}${r.id}`] = () => { settings[i ? 'p2' : 'p1'] = r.id; save(); this.host.preview(); this.pick(mode, true); };
-    for (const l of ['leicht', 'mittel', 'schwer'] as const) acts['lv' + l] = () => { settings.level = l; save(); this.pick(mode, true); };
-    this.show(`<div class="pick"><h2>Wer schwört?</h2>${card(settings.p1, 0)}${card(settings.p2, 1)}<div class="foot"><button class="chip" data-a="back">Zurück</button>${mode === 'ki' ? lv : ''}<button class="go" data-a="go">In die Arena</button></div></div>`, acts, () => this.title(), keep);
+    for (const l of LEVELS) acts['lv' + l] = () => { settings.level = l; save(); this.pick(mode, true); };
+    const won = solo && settings.done.includes(`${settings.p1}:${settings.level}`) ? '<p class="st">Auf dieser Stufe schon durchgespielt</p>' : '';
+    this.show(`<div class="pick ${solo ? 'solo' : ''}"><h2>Wer schwört?</h2>${card(settings.p1, 0)}${solo ? `<div class="card r"><p class="st">Sechs Kämpfe</p><p>Fünf Gegner in fünf Kämpfen, jeder härter als der davor. Am Ende wartet der eigene Schatten.</p>${won}</div>` : card(settings.p2, 1)}<div class="foot"><button class="chip" data-a="back">Zurück</button>${mode === 'ki' || solo ? lv : ''}<button class="go" data-a="go">${solo ? 'Den Schwur antreten' : 'Weiter'}</button></div></div>`, acts, () => this.title(), keep);
     if (!keep) { this.sel = this.items().findIndex((b) => b.dataset.a === 'go'); this.mark(); }
   }
 
+  /** Arenawahl, die Kulisse dahinter wechselt mit */
+  arena(mode: Mode, keep = false) {
+    const acts: Record<string, () => void> = { go: () => this.host.start(mode), back: () => this.pick(mode) };
+    for (const id of [...ARENAS.map((a) => a.id), 'zufall']) acts['a' + id] = () => { if (settings.arena === id) { this.host.start(mode); return; } settings.arena = id; save(); if (id !== 'zufall') this.host.preview(); this.arena(mode, true); };
+    const tile = (id: string, name: string, text: string, color: string) => `<button class="place ${settings.arena === id ? 'on' : ''}" style="--c:${color}" data-a="a${id}"><b>${name}</b><span>${text}</span></button>`;
+    this.show(`<div class="pick stage"><h2>Wo wird gekämpft?</h2><div class="places">${ARENAS.map((a) => tile(a.id, a.name, a.text, a.color)).join('')}${tile('zufall', 'Zufall', 'Das Los entscheidet.', '#a2968a')}</div><div class="foot"><button class="chip" data-a="back">Zurück</button><button class="go" data-a="go">In die Arena</button></div></div>`, acts, () => this.pick(mode), keep);
+    if (!keep) { this.sel = this.items().findIndex((b) => b.dataset.a === 'go'); this.mark(); }
+  }
+
+  /** Die Arcade-Leiter zwischen zwei Kämpfen */
+  ladder(list: Rung[], at: number, lost: boolean) {
+    const next = fighterById(list[at].id), last = at === list.length - 1;
+    const row = (r: Rung, i: number) => { const f = fighterById(r.id); return `<li class="${i < at ? 'won' : i === at ? 'now' : ''}" style="--c:${f.color}"><b>${i === list.length - 1 ? 'Dein Schatten' : f.name}</b><span>${i < at ? 'besiegt' : i === at ? `${arenaById(r.arena).name}, ${cap(r.level)}` : ''}</span></li>`; };
+    this.show(`<div class="screen"><div><h2>${lost ? 'Noch nicht vorbei' : `Kampf ${at + 1} von ${list.length}`}</h2><p class="st">${last ? 'Jetzt stehst du dir selbst gegenüber.' : `${next.name}, ${next.title}: „${esc(next.quote)}“`}</p></div><ol class="ladder">${list.map(row).join('')}</ol><div class="list"><button data-a="go">${lost ? 'Noch einmal versuchen' : 'Kämpfen'}</button><button data-a="quit">Schwur brechen</button></div></div>`,
+      { go: () => this.host.climb(true), quit: () => this.host.quit() }, null);
+  }
+  /** Geschafft: Schlusstext des Kämpfers */
+  ending(id: string, first: boolean) {
+    const f = fighterById(id);
+    this.show(`<div class="screen"><div><h2>${f.name}</h2><p class="st">Der Schwur ist erfüllt${first ? ', zum ersten Mal auf dieser Stufe' : ''}</p></div><p class="end">${esc(f.ending)}</p><div class="list"><button data-a="pick">Anderen Kämpfer wählen</button><button data-a="quit">Hauptmenü</button></div></div>`,
+      { pick: () => { this.host.quit(); this.pick('arcade'); }, quit: () => this.host.quit() }, () => this.host.quit());
+  }
+
   pause() {
-    this.show(`<div class="screen"><h2>Pause</h2><div class="list"><button data-a="go">Weiter</button><button data-a="moves">Move-Liste</button><button data-a="set">Einstellungen</button><button data-a="again">Neu starten</button><button data-a="quit">Zum Hauptmenü</button></div></div>`,
-      { go: () => this.host.resume(), moves: () => this.moves(settings.p1), set: () => this.settings(() => this.pause()), again: () => this.host.rematch(), quit: () => this.host.quit() }, () => this.host.resume());
+    const h = this.host, train = h.mode === 'training', again = () => { const i = this.sel; this.pause(); this.sel = i; this.mark(); };
+    const opt = train ? `<div class="row"><button class="chip ${h.boxes ? 'on' : ''}" data-a="box">Trefferzonen ${h.boxes ? 'an' : 'aus'}</button><button class="chip" data-a="dum">Gegner ${DUMMY[h.dummy]}</button></div>` : '';
+    this.show(`<div class="screen"><h2>Pause</h2>${opt}<div class="list"><button data-a="go">Weiter</button><button data-a="moves">Move-Liste</button><button data-a="set">Einstellungen</button><button data-a="again">Neu starten</button><button data-a="quit">Zum Hauptmenü</button></div></div>`,
+      { box: () => { h.boxes = !h.boxes; again(); }, dum: () => { h.dummy = (h.dummy + 1) % DUMMY.length; again(); }, go: () => this.host.resume(), moves: () => this.moves(settings.p1), set: () => this.settings(() => this.pause()), again: () => this.host.rematch(), quit: () => this.host.quit() }, () => this.host.resume());
   }
 
   result(name: string, line: string, quote: string) {
-    this.show(`<div class="screen"><div><h2>${name}</h2><p class="st">${line}</p></div><p style="max-width:22em;color:#cfc3b4">„${esc(quote)}“</p><div class="list"><button data-a="again">Revanche</button><button data-a="pick">Kämpfer wählen</button><button data-a="quit">Hauptmenü</button></div></div>`,
-      { again: () => this.host.rematch(), pick: () => { this.host.quit(); this.pick(this.host.mode); }, quit: () => this.host.quit() }, () => this.host.quit());
+    this.show(`<div class="screen"><div><h2>${name}</h2><p class="st">${line}</p></div><p style="max-width:22em;color:#cfc3b4">„${esc(quote)}“</p><div class="list"><button data-a="again">Revanche</button><button data-a="pick">Kämpfer wählen</button><button data-a="arena">Arena wechseln</button><button data-a="quit">Hauptmenü</button></div></div>`,
+      { again: () => this.host.rematch(), pick: () => { this.host.quit(); this.pick(this.host.mode); }, arena: () => { this.host.quit(); this.arena(this.host.mode); }, quit: () => this.host.quit() }, () => this.host.quit());
   }
 
   moves(id: string) {
@@ -72,7 +109,7 @@ export class Menu {
     const row = (m: MoveDef) => `<div><b>${m.name}</b><em>${pretty(m.input, dev)}</em><small>${[m.hint, dmg(m) ? `Schaden ${dmg(m)}, Start ${m.startup} Bilder` : ''].filter(Boolean).join('. ')}</small></div>`;
     const routes = f.ai.combos.map((c) => `<div><b>Combo</b><em>${c.map((s) => pretty(s, dev)).join(', ')}</em></div>`).join('');
     const acts: Record<string, () => void> = { back: () => this.pause() }; for (const r of ROSTER) acts['m' + r.id] = () => this.moves(r.id);
-    this.show(`<div class="screen full"><h2>${f.name}</h2><div class="row"><button class="chip" data-a="back">Zurück</button>${ROSTER.map((r) => `<button class="chip ${r.id === id ? 'on' : ''}" data-a="m${r.id}">${r.name}</button>`).join('')}</div><div class="moves">${[...g('special'), ...g('super'), ...g('finisher')].map(row).join('')}${routes}${g('normal').map(row).join('')}</div><p class="hint">${dev === 'touch' ? 'Die großen Knöpfe sind die schweren Angriffe.' : `${button('LP', dev)} leichter Schlag, ${button('HP', dev)} schwerer Schlag, ${button('LK', dev)} leichter Tritt, ${button('HK', dev)} schwerer Tritt.`} Pfeile gelten beim Blick nach rechts.</p></div>`, acts, () => this.pause());
+    this.show(`<div class="screen full"><h2>${f.name}</h2><div class="row"><button class="chip" data-a="back">Zurück</button>${ROSTER.map((r) => `<button class="chip ${r.id === id ? 'on' : ''}" data-a="m${r.id}">${r.name.split(' ')[0]}</button>`).join('')}</div><div class="moves">${[...g('special'), ...g('super'), ...g('finisher')].map(row).join('')}${routes}${g('normal').map(row).join('')}</div><p class="hint">${dev === 'touch' ? 'Die großen Knöpfe sind die schweren Angriffe.' : `${button('LP', dev)} leichter Schlag, ${button('HP', dev)} schwerer Schlag, ${button('LK', dev)} leichter Tritt, ${button('HK', dev)} schwerer Tritt.`} Pfeile gelten beim Blick nach rechts.</p></div>`, acts, () => this.pause());
   }
 
   settings(back: () => void) {

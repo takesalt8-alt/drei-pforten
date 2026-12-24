@@ -1,0 +1,15 @@
+partdown 2
+part "Soles" {
+  // Slim soles with a low heel
+  material "Leather" (density: 0.0009 g/mm3)
+  color "#17121a"
+  made by mold
+  shape = sculpt([
+    group([
+      slab(path([10.8, 8], spline([[7.4, 5.4], [7.4, 0], [7.4, -6], [7.4, -10.4], [9.2, -16.4], [11.9, -18], [14.6, -15.8], [15.5, -10.4], [14.8, -5], [14.4, 0.4], [14.2, 5.4], [10.8, 8]])), 1.5, on: xy, round: 0.5, at: [0, 0, 1.3]),
+      slab(path([10.8, 8], spline([[7.3, 5.6], [7.4, 1.4], [10.8, 0.2], [14.3, 1.4], [14.2, 5.6], [10.8, 8]])), 2, on: xy, round: 0.4, at: [0, 0, 1])
+    ], pair: true)
+  ], blend: 0.4, detail: 0.3)
+  // Common origin of the figure: floor, middle
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

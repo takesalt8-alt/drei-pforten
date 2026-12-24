@@ -1,0 +1,423 @@
+{
+  "id": "fennick",
+  "name": "Fennick Trug",
+  "height": 170,
+  "joints": {
+    "hips": [
+      0,
+      0.3,
+      89
+    ],
+    "spine": [
+      0,
+      0,
+      98.5
+    ],
+    "chest": [
+      0,
+      0.4,
+      111
+    ],
+    "neck": [
+      0,
+      1.8,
+      140
+    ],
+    "head": [
+      0,
+      0.8,
+      148.5
+    ],
+    "headTop": [
+      0,
+      0.5,
+      170
+    ],
+    "clavL": [
+      2.8,
+      1.6,
+      135
+    ],
+    "shoulderL": [
+      15.4,
+      2,
+      133
+    ],
+    "elbowL": [
+      34.8,
+      2.3,
+      114.2
+    ],
+    "wristL": [
+      53.5,
+      0.7,
+      96.3
+    ],
+    "handEndL": [
+      59.6,
+      0.4,
+      90.4
+    ],
+    "hipL": [
+      7.8,
+      0.4,
+      85.5
+    ],
+    "kneeL": [
+      9,
+      -0.6,
+      46.5
+    ],
+    "ankleL": [
+      9.8,
+      1.8,
+      8.5
+    ],
+    "toeL": [
+      10.8,
+      -14.4,
+      2.6
+    ]
+  },
+  "chains": [
+    {
+      "name": "scarf",
+      "parent": "chest",
+      "points": [
+        [
+          2.4,
+          10.4,
+          145.6
+        ],
+        [
+          3.1,
+          16,
+          139.6
+        ],
+        [
+          3.5,
+          16.8,
+          124.2
+        ],
+        [
+          3.7,
+          14.6,
+          104
+        ],
+        [
+          4.2,
+          15.5,
+          81.5
+        ]
+      ]
+    },
+    {
+      "name": "tailL",
+      "parent": "hips",
+      "points": [
+        [
+          5.6,
+          10.4,
+          89.5
+        ],
+        [
+          6.5,
+          12.2,
+          75.6
+        ],
+        [
+          7.3,
+          13.7,
+          61.8
+        ],
+        [
+          8.2,
+          14.6,
+          47.5
+        ]
+      ]
+    },
+    {
+      "name": "tailR",
+      "parent": "hips",
+      "points": [
+        [
+          -5.6,
+          10.4,
+          89.5
+        ],
+        [
+          -6.5,
+          12.2,
+          74
+        ],
+        [
+          -7.3,
+          13.7,
+          58.5
+        ],
+        [
+          -8.2,
+          14.6,
+          42.5
+        ]
+      ]
+    }
+  ],
+  "eyes": {
+    "centerL": [
+      2.95,
+      -6.3,
+      158.45
+    ],
+    "radius": 1.4,
+    "note": "iris und pupil sind eigene Teile mit Material eyes; right = x -> -x"
+  },
+  "parts": [
+    {
+      "file": "coat",
+      "material": "cloth",
+      "color": "#3a4428",
+      "bind": "auto"
+    },
+    {
+      "file": "trousers",
+      "material": "cloth",
+      "color": "#2e2620",
+      "bind": "auto"
+    },
+    {
+      "file": "head",
+      "material": "skin",
+      "color": "#d3a07f",
+      "bind": "auto",
+      "bones": [
+        "neck",
+        "head"
+      ]
+    },
+    {
+      "file": "eyes",
+      "material": "eyes",
+      "color": "#ece8da",
+      "bind": "head"
+    },
+    {
+      "file": "iris",
+      "material": "eyes",
+      "color": "#8a9a2c",
+      "bind": "head"
+    },
+    {
+      "file": "pupil",
+      "material": "eyes",
+      "color": "#0d0c08",
+      "bind": "head"
+    },
+    {
+      "file": "freckles",
+      "material": "skin",
+      "color": "#b5734e",
+      "bind": "head"
+    },
+    {
+      "file": "hair",
+      "material": "hair",
+      "color": "#8a3a1a",
+      "bind": "head"
+    },
+    {
+      "file": "mask",
+      "material": "bone",
+      "color": "#c79a62",
+      "bind": "head"
+    },
+    {
+      "file": "mask_paint",
+      "material": "bone",
+      "color": "#7d2a17",
+      "bind": "head"
+    },
+    {
+      "file": "mask_strap",
+      "material": "leather",
+      "color": "#3a2618",
+      "bind": "head"
+    },
+    {
+      "file": "collar",
+      "material": "cloth",
+      "color": "#232a1b",
+      "bind": "chest"
+    },
+    {
+      "file": "scarf",
+      "material": "cloth",
+      "color": "#7d3420",
+      "bind": "auto",
+      "bones": [
+        "spine",
+        "chest",
+        "neck"
+      ]
+    },
+    {
+      "file": "scarf_tail",
+      "material": "cloth",
+      "color": "#7d3420",
+      "bind": "chain:scarf"
+    },
+    {
+      "file": "scarf_stripes",
+      "material": "cloth",
+      "color": "#c8b48c",
+      "bind": "chain:scarf"
+    },
+    {
+      "file": "patches",
+      "material": "cloth",
+      "color": "#5a4426",
+      "bind": "auto"
+    },
+    {
+      "file": "tail_l",
+      "material": "cloth",
+      "color": "#3a4428",
+      "bind": "chain:tailL"
+    },
+    {
+      "file": "tail_r",
+      "material": "cloth",
+      "color": "#3a4428",
+      "bind": "chain:tailR"
+    },
+    {
+      "file": "tail_patches",
+      "material": "cloth",
+      "color": "#5a4426",
+      "bind": "chain:tailR"
+    },
+    {
+      "file": "stripes",
+      "material": "cloth",
+      "color": "#6f5a3c",
+      "bind": "auto",
+      "bones": [
+        "hips",
+        "thighL",
+        "shinL",
+        "thighR",
+        "shinR"
+      ]
+    },
+    {
+      "file": "strap",
+      "material": "leather",
+      "color": "#4a3020",
+      "bind": "auto",
+      "bones": [
+        "spine",
+        "chest",
+        "clavL",
+        "clavR"
+      ]
+    },
+    {
+      "file": "belt",
+      "material": "leather",
+      "color": "#4a3020",
+      "bind": "hips"
+    },
+    {
+      "file": "trinkets",
+      "material": "copper",
+      "color": "#9a6b34",
+      "bind": "auto",
+      "bones": [
+        "hips",
+        "spine",
+        "chest"
+      ]
+    },
+    {
+      "file": "shin_wraps",
+      "material": "cloth",
+      "color": "#8d7c5c",
+      "bind": "shinL",
+      "mirror": true
+    },
+    {
+      "file": "shoes",
+      "material": "leather",
+      "color": "#3b2a1c",
+      "bind": "auto",
+      "bones": [
+        "shinL",
+        "footL",
+        "shinR",
+        "footR"
+      ]
+    },
+    {
+      "file": "roots",
+      "material": "bone",
+      "color": "#5c3d22",
+      "bind": "foreArmL"
+    },
+    {
+      "file": "spores_arm",
+      "material": "glow",
+      "color": "#c8ff4a",
+      "bind": "foreArmL"
+    },
+    {
+      "file": "spores_shoulder",
+      "material": "glow",
+      "color": "#c8ff4a",
+      "bind": "auto",
+      "bones": [
+        "chest",
+        "clavL",
+        "upperArmL"
+      ]
+    },
+    {
+      "file": "spores_belt",
+      "material": "glow",
+      "color": "#c8ff4a",
+      "bind": "hips"
+    },
+    {
+      "file": "hand_fist",
+      "material": "skin",
+      "color": "#d3a07f",
+      "bind": "handL",
+      "pose": "fist",
+      "mirror": true
+    },
+    {
+      "file": "hand_open",
+      "material": "skin",
+      "color": "#d3a07f",
+      "bind": "handL",
+      "pose": "open",
+      "mirror": true
+    },
+    {
+      "file": "glove_fist",
+      "material": "leather",
+      "color": "#4a3524",
+      "bind": "handL",
+      "pose": "fist",
+      "mirror": true
+    },
+    {
+      "file": "glove_open",
+      "material": "leather",
+      "color": "#4a3524",
+      "bind": "handL",
+      "pose": "open",
+      "mirror": true
+    }
+  ]
+}

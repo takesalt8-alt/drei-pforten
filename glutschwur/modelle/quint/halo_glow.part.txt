@@ -1,0 +1,15 @@
+partdown 2
+part "Halo light" {
+  // Light caught in the seven lenses
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#e6dcff"
+  made by cast
+  shape = sculpt([
+    ball([0, 18.73, 180.92], d: [1.5, 2.7, 2.3]),
+    ball([16, 18.2, 176.56], d: [1.5, 2.7, 2.3], pair: true),
+    ball([28.29, 16.89, 165.94], d: [1.9, 2.7, 1.7], pair: true),
+    ball([34.53, 15.09, 151.28], d: [1.9, 2.7, 1.7], pair: true)
+  ], blend: 0, detail: 0.12)
+  // Common origin of the figure: floor, middle
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

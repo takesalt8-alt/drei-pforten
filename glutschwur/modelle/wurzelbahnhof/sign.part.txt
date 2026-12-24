@@ -1,0 +1,33 @@
+partdown 2
+part "Stationsschild" {
+  material "Cast iron" (density: 0.0072 g/mm3)
+  color "#2f4a48"
+  made by cast
+  or made by forge then weld
+  // Tafel mit eingezogenen Ecken
+  let board = formula(g, is: rect(300 - 2 * g, 80 - 2 * g, center: [0, -52]) - circle(r: 13 + g, center: [-150, -12]) - circle(r: 13 + g, center: [150, -12]) - circle(r: 13 + g, center: [-150, -92]) - circle(r: 13 + g, center: [150, -92]))
+  sketch frame_plan on xz { outline = board(0) }
+  frame_body = extrude(frame_plan, 11, both: true)
+  frame_edge = chamfer(edges(frame_body.sides, frame_body.start + frame_body.end), 1.6)
+  // Vertieftes Emailfeld auf beiden Seiten
+  sketch field_front_plan on xz(5.5) { outline = board(8) }
+  field_front = cut(field_front_plan, depth: 2.5)
+  field_back = mirror(field_front, across: xz)
+  // Innere Zierleiste
+  sketch line_plan on xz { outline = board(13) - board(15) }
+  line = extrude(line_plan, 8, both: true)
+  // Nieten auf dem Rahmen
+  sketch rivet_plan on xz(5) { rivets = repeat(ngon(8, across: 4.5), at: row(from: [-126, -16], to: [126, -16], count: 10)) + repeat(ngon(8, across: 4.5), at: row(from: [-126, -88], to: [126, -88], count: 10)) + repeat(ngon(8, across: 4.5), at: [[-146, -66], [-146, -38], [146, -66], [146, -38]]) }
+  rivets = extrude(rivet_plan, 2.2)
+  rivet_edge = chamfer(edges(rivets.end), 0.9)
+  // Aufhänger
+  sketch hanger_plan on xz { hangers = rect(9, 19, center: [-104, -10]) + rect(9, 19, center: [104, -10]) + rect(24, 4, center: [-104, -2]) + rect(24, 4, center: [104, -2]) + polygon([[-120, -12], [-88, -12], [-96, -5], [-112, -5]]) + polygon([[88, -12], [120, -12], [112, -5], [96, -5]]) }
+  hangers = extrude(hanger_plan, 7, both: true)
+  // Bekrönung mit Wurzelornament
+  sketch crest_plan on xz { crest = polygon([[-40, -13], [-30, -8], [-18, -8], [-9, -3], [0, -1], [9, -3], [18, -8], [30, -8], [40, -13]]) }
+  crest = extrude(crest_plan, 6, both: true)
+  // Durchgerostete Stelle an der Ecke
+  sketch rust_plan on xz { rust = polygon([[118, -83], [128, -78], [131, -70], [126, -66], [119, -71], [112, -74], [111, -81]]) + polygon([[104, -83], [108, -80], [105, -77], [101, -80]]) }
+  rust = cut(rust_plan)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

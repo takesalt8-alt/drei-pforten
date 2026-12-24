@@ -1,4 +1,4 @@
-import { make, type Clip, type Ease, type Key, type Pose, type PoseSpec } from './pose';
+import { flip, I, make, type Clip, type Ease, type Key, type Pose, type PoseSpec } from './pose';
 
 /** [Zeit, Änderung gegenüber der vorigen Haltung | 'S' für Grundhaltung, Kurve] */
 export type Row = [number, PoseSpec | 'S', Ease?];
@@ -12,6 +12,16 @@ export function clip(base: Pose, rows: Row[], opt: Partial<Clip> = {}): Clip {
 }
 /** Angriff: Zeit als Phase. 1 = Einschlag, 2 = Ende der aktiven Frames, 3 = wieder bereit */
 export const move = (base: Pose, rows: Row[], blend = 2): Clip => clip(base, rows, { phased: true, blend });
+
+/** Zerlegt eine Haltung wieder in eine Beschreibung, um in ihr zu enden */
+export function sp(p: Pose): PoseSpec {
+  const g = (o: number, n: number) => Array.from(p.slice(o, o + n));
+  return { h: g(I.h, 3), H: g(I.H, 3), C: g(I.C, 3), N: g(I.N, 3), L: g(I.L, 5), R: g(I.R, 5), l: g(I.l, 6), r: g(I.r, 6), T: p[I.T], oL: p[I.oL], oR: p[I.oR], pt: p[I.pt] };
+}
+/** Haltung zur anderen Seite gewandt */
+export const turned = (base: Pose, spec: PoseSpec = {}): PoseSpec => sp(flip(make(base, spec)));
+/** Rückenlage am Ende eines Sturzes, Ausgangspunkt für eigene K.o.-Bewegungen */
+export const LYING: PoseSpec = { h: [0, 0.15, 0], H: [50, 0, 0], C: [55, 4, 0], N: [58, 8, 0], L: [-0.12, 0.66, -0.42, 0, 0], R: [-0.1, 0.6, 0.5, 0, 0], l: [0.06, -0.62, -0.14, 0, 0, 0], r: [0.08, -0.55, 0.16, 0, 0, 0], T: 88, oL: 1, oR: 1, pt: 0 };
 
 export interface Style {
   S: PoseSpec; CR: PoseSpec; A: PoseSpec;

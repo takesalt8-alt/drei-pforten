@@ -1,0 +1,21 @@
+partdown 2
+part "Manometer" {
+  // Rundes Druckmanometer auf der Kreuzung der Gurte
+  material "Iron" (density: 0.0078 g/mm3)
+  color "#4a4a4c"
+  // Grundplatte, Gehaeuse und Rand
+  sketch case_half on xy { half = polygon([[0, 3], [7.6, 3], [8.2, 1.4], [8.2, -0.4], [7.6, -1], [6.6, -1.2], [6.6, -3], [6, -3.6], [5.2, -3.6], [5.2, -2.1], [0, -2.1]]) }
+  case = revolve(case_half, axis: y)
+  sketch bolt_plan on xz(0.6) { bolts = repeat(ngon(6, across: 1.5), at: ring(center: [0, 0], d: 14.7, count: 8, start: 22.5 deg)) }
+  bolts = extrude(bolt_plan, 1.5)
+  // Zeiger und Skala
+  sketch hand_plan on xz(2) { hand = turn(polygon([[-0.45, -1.4], [0.45, -1.4], [0.2, 4], [-0.2, 4]]), -52 deg) + circle(d: 1.6) }
+  needle = extrude(hand_plan, 1)
+  sketch tick_plan on xz(2) { ticks = spin(rect(0.4, 1.1, center: [0, 4.6]), count: 12) }
+  ticks = extrude(tick_plan, 0.75)
+  // Druckleitung nach unten
+  sketch stem_plan on xy(-9.6) { stem = circle(d: 3, center: [0, 0.8]) }
+  stem = extrude(stem_plan, 3)
+  // Gemeinsamer Ursprung der Figur: Boden, Mitte
+  frame root = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

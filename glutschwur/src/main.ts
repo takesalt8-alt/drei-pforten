@@ -6,59 +6,83 @@ import '@fontsource/barlow-condensed/latin-700.css';
 import './ui/style.css';
 import { Sound } from './core/audio';
 import { Controls } from './core/controls';
-import { keyName, settings } from './core/settings';
+import { keyName, save, settings } from './core/settings';
 import { fighterById } from './data/roster';
 import { loading, loadModel } from './render/model';
 import { Stage, type Level } from './render/stage';
-import { AI } from './sim/ai';
+import { AI, type Level as Skill } from './sim/ai';
 import { Match } from './sim/match';
+import { ladder, type Rung } from './core/arcade';
+import { arenaById, ARENAS } from './data/arenas';
 import { B } from './sim/types';
 import { Hud } from './ui/hud';
-import { Menu, type MenuHost, type Mode } from './ui/menu';
+import { DUMMY, Menu, type MenuHost, type Mode } from './ui/menu';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const STEP = 1 / 60;
 const url = new URLSearchParams(location.search);
+// Zum Testen: ?p1=quint&p2=tolvan&arena=sturmdeck&start=ki
+for (const k of ['p1', 'p2', 'arena'] as const) if (url.has(k)) settings[k] = url.get(k)!;
 
 class Game implements MenuHost {
   readonly sound = new Sound(); readonly controls = new Controls(() => this.running && !this.menu.open);
   readonly stage = new Stage($<HTMLCanvasElement>('#view'), this.sound); readonly hud = new Hud($('#hud')); readonly menu = new Menu($('#ui'), this, this.sound, this.controls);
-  match!: Match; mode: Mode = 'ki'; running = false; paused = false; private ais: AI[] = []; private acc = 0; private last = 0; private endShown = false; private single = false; private stepOnce = false; private dummy = 0; private lastIn = 0; private jumpT = 0;
+  match!: Match; mode: Mode = 'ki'; running = false; paused = false; private ais: AI[] = []; private acc = 0; private last = 0; private endShown = false; private single = false; private stepOnce = false; dummy = 0; private rungs: Rung[] = []; private rung = 0; private ids: [string, string] = ['', '']; private skill: Skill = 'mittel'; private lastIn = 0; private jumpT = 0;
   private readonly touch = matchMedia('(pointer: coarse)').matches; private slow = 0; private fast = 0; private autoLevel: Level = this.touch ? 0 : 2; private t = 0; fps = 60; private busy = false;
 
   async boot() {
     const ui = $('#ui'); ui.innerHTML = '<div id="load"><h1>Glutschwur</h1><div class="b"><i></i></div></div>'; const bar = $('#load .b i'); loading.on = (p) => (bar.style.width = 6 + p * 94 + '%');
     await document.fonts.load('700 40px "Grenze Gotisch"').catch(() => {});
-    await Promise.all([loadModel(settings.p1), loadModel(settings.p2), this.stage.init(this.level())]); await this.stage.setFighters(settings.p1, settings.p2); loading.on = null;
+    await Promise.all([loadModel(settings.p1), loadModel(settings.p2), this.stage.init(this.level(), this.place())]); await this.stage.setFighters(settings.p1, settings.p2); loading.on = null;
     this.stage.camera.shakeScale = settings.shake ? 1 : 0; this.fit(); addEventListener('resize', () => this.fit());
     this.controls.onUi = (k) => { if (this.running && !this.menu.open) { if (k === 'pause') this.pause(); } else this.menu.key(k); };
     this.controls.onAny = () => this.sound.unlock(); addEventListener('pointerdown', () => this.sound.unlock());
     if (this.touch) { this.controls.buildTouch($('#touch'), () => this.pause()); document.body.classList.add('touch'); addEventListener('contextmenu', (e) => e.preventDefault()); }
-    addEventListener('keydown', (e) => { if (this.mode !== 'training' || !this.running) return; if (e.code === 'F1') { e.preventDefault(); this.stage.showBoxes = !this.stage.showBoxes; } if (e.code === 'F2') { e.preventDefault(); if (this.single) this.stepOnce = true; else this.single = true; } if (e.code === 'F4') { e.preventDefault(); this.single = false; } if (e.code === 'F3') { e.preventDefault(); this.dummy = (this.dummy + 1) % 5; } });
+    addEventListener('keydown', (e) => { if (this.mode !== 'training' || !this.running) return; if (e.code === 'F1') { e.preventDefault(); this.stage.showBoxes = !this.stage.showBoxes; } if (e.code === 'F2') { e.preventDefault(); if (this.single) this.stepOnce = true; else this.single = true; } if (e.code === 'F4') { e.preventDefault(); this.single = false; } if (e.code === 'F3') { e.preventDefault(); this.dummy = (this.dummy + 1) % DUMMY.length; } });
     this.attract(); this.menu.title(); this.sound.mode = 'menu'; this.last = performance.now(); requestAnimationFrame((n) => this.frame(n));
-    if (url.has('start')) this.start(url.get('start') as Mode);
+    if (url.has('start')) await this.start(url.get('start') as Mode);
   }
   /** Hochkant liegt das Bild oben und die Knöpfe darunter, sonst füllt es alles */
   private fit() {
     const port = innerWidth < innerHeight * 0.85, touch = port && this.touch; document.body.classList.toggle('port', port); document.body.classList.toggle('split', touch);
     this.stage.resize(innerWidth, Math.max(1, Math.round(innerHeight * (touch ? 0.56 : 1))));
   }
+  get boxes() { return this.stage.showBoxes; } set boxes(v: boolean) { this.stage.showBoxes = v; }
+  /** Gewählte Arena, bei Zufall eine ausgeloste */
+  private place() { return settings.arena === 'zufall' ? ARENAS[Math.floor(Math.random() * ARENAS.length)].id : arenaById(settings.arena).id; }
   private level(): Level { return ({ auto: this.autoLevel, hoch: 2, mittel: 1, niedrig: 0 } as const)[settings.quality]; }
   /** Beide Kämpfer stehen als Kulisse hinter dem Menü */
   private attract() { this.match = new Match(fighterById(settings.p1), fighterById(settings.p2), { training: true, skipIntro: true }); this.ais = []; this.stage.reset(); this.stage.showBoxes = false; this.hud.hide(); $('#touch').hidden = true; }
 
-  async preview() { if (this.busy) return; this.busy = true; try { do { await this.stage.setFighters(settings.p1, settings.p2); } while (this.stage.ids[0] !== settings.p1 || this.stage.ids[1] !== settings.p2); this.attract(); } finally { this.busy = false; } }
+  /** Lädt Arena und Kämpfer nach, solange steht das Bild und ein Hinweis erscheint */
+  private async load(p1: string, p2: string, arena: string) {
+    const note = setTimeout(() => document.body.classList.add('loading'), 120);
+    try { if (this.stage.arenaId !== arena) { await Promise.all([loadModel(p1), loadModel(p2)]); this.stage.ids = [p1, p2]; await this.stage.init(this.level(), arena); this.fit(); } else await this.stage.setFighters(p1, p2); }
+    finally { clearTimeout(note); document.body.classList.remove('loading'); }
+  }
+  async preview() {
+    if (this.busy) return; this.busy = true; const want = () => [settings.p1, settings.p2, settings.arena === 'zufall' ? this.stage.arenaId : settings.arena] as const;
+    try { let w; do { w = want(); await this.load(...w); } while (w.join() !== want().join()); if (!this.running) this.attract(); } finally { this.busy = false; }
+  }
   async quality() { this.stage.camera.shakeScale = settings.shake ? 1 : 0; if (this.stage.level !== this.level() && !this.busy) { this.busy = true; this.stage.scale = 1; await this.stage.init(this.level()); this.fit(); this.busy = false; } }
 
-  start(mode: Mode) {
-    this.mode = mode; this.endShown = false; this.paused = false; this.single = false; this.acc = 0; this.dummy = 0; const seed = +(url.get('seed') ?? Date.now() % 1e9);
-    this.match = new Match(fighterById(settings.p1), fighterById(settings.p2), { training: mode === 'training', skipIntro: mode === 'training' });
-    this.ais = mode === 'ki' ? [new AI(1, settings.level, seed)] : mode === 'training' ? [new AI(1, 'mittel', seed)] : []; if (url.has('demo')) this.ais.unshift(new AI(0, 'schwer', seed + 7));
-    this.stage.reset(); this.hud.start(this.match, mode === 'training'); this.menu.close(); this.controls.clear(); this.running = true; this.sound.mode = 'fight'; $('#touch').hidden = !this.touch; this.sound.suspend(false);
+  async start(mode: Mode) {
+    if (mode === 'arcade') { this.mode = mode; this.rungs = ladder(settings.p1, settings.level, +(url.get('seed') ?? Date.now() % 1e9)); this.rung = 0; this.menu.ladder(this.rungs, 0, false); return; }
+    await this.fight(mode, settings.p1, settings.p2, this.place(), settings.level);
+  }
+  async climb() { const r = this.rungs[this.rung]; await this.fight('arcade', settings.p1, r.id, r.arena, r.level); }
+
+  private async fight(mode: Mode, p1: string, p2: string, arena: string, skill: Skill) {
+    while (this.busy) await new Promise((r) => setTimeout(r, 30));
+    this.busy = true; try { await this.load(p1, p2, arena); } finally { this.busy = false; }
+    this.ids = [p1, p2]; this.skill = skill; this.mode = mode; this.endShown = false; this.paused = false; this.single = false; this.acc = 0; this.dummy = 0; const seed = +(url.get('seed') ?? Date.now() % 1e9);
+    this.match = new Match(fighterById(p1), fighterById(p2), { training: mode === 'training', skipIntro: mode === 'training' });
+    this.ais = mode === 'training' ? [new AI(1, 'mittel', seed)] : mode === 'zwei' ? [] : [new AI(1, skill, seed)]; if (url.has('demo')) this.ais.unshift(new AI(0, 'schwer', seed + 7));
+    this.stage.reset(); this.stage.showBoxes = false; this.hud.start(this.match, mode === 'training', mode === 'arcade' && this.rung === this.rungs.length - 1 ? ['', 'Dein Schatten'] : ['', ''], this.stage.arena.def.name); this.menu.close(); this.controls.clear(); this.running = true; this.sound.mode = 'fight'; $('#touch').hidden = !this.touch; this.sound.suspend(false); this.last = performance.now();
   }
   pause() { if (this.endShown) return; this.paused = true; this.menu.pause(); $('#touch').hidden = true; }
   resume() { this.paused = false; this.menu.close(); this.controls.clear(); $('#touch').hidden = !this.touch; this.last = performance.now(); }
-  rematch() { this.start(this.mode); }
+  rematch() { void this.fight(this.mode, ...this.ids, this.stage.arenaId, this.skill); }
   quit() { this.running = this.paused = false; this.sound.mode = 'menu'; this.attract(); this.menu.title(); }
 
   private inputs(): [number, number] {
@@ -82,13 +106,20 @@ class Game implements MenuHost {
       if (this.single) { if (this.stepOnce) { this.stepOnce = false; this.tick(); } this.acc = STEP; }
       else { this.acc += dt * m.timeScale; let n = 0; while (this.acc >= STEP && n++ < 6) { this.tick(); this.acc -= STEP; } if (n > 6) this.acc = 0; }
     }
-    if (!this.running) { const pick = !!document.querySelector('.pick'); const w = this.stage.w / this.stage.h; const low = document.body.className.match(/port/) && !document.body.className.includes('split') ? 0.75 : 0; this.stage.camera.shot = pick ? { x: 0, y: 0.92 - low, dist: 5.4, yaw: Math.sin(this.t * 0.2) * 3, pitch: 1, speed: 0.5 } : { x: w > 1.2 ? -1.15 : 0, y: 1.2 - low, dist: 5.9, yaw: 13 + Math.sin(this.t * 0.13) * 6, pitch: -1.5, speed: 0.8 }; }
+    if (!this.running) { const pick = document.querySelector('.pick'), solo = pick?.classList.contains('solo'), view = pick?.classList.contains('stage'); const w = this.stage.w / this.stage.h; const low = document.body.className.match(/port/) && !document.body.className.includes('split') ? 0.75 : 0; this.stage.camera.shot = view ? { x: Math.sin(this.t * 0.16) * 2.4, y: 1.75 - low, dist: 7.4, yaw: Math.sin(this.t * 0.16) * -7, pitch: 1, speed: 0.7 } : solo ? { x: w > 1.2 ? -0.95 : -1.6, y: 1.0 - low, dist: 4.5, yaw: 16 + Math.sin(this.t * 0.2) * 5, pitch: -2, speed: 0.6 } : pick ? { x: 0, y: 0.92 - low, dist: 5.4, yaw: Math.sin(this.t * 0.2) * 3, pitch: 1, speed: 0.5 } : { x: w > 1.2 ? -1.15 : 0, y: 1.2 - low, dist: 5.9, yaw: 13 + Math.sin(this.t * 0.13) * 6, pitch: -1.5, speed: 0.8 }; }
     this.stage.render(m, Math.min(1, this.acc / STEP), dt, this.paused || (this.single && !this.stepOnce));
     if (this.running) {
       this.hud.update(m, dt, this.lastIn, this.stage.showBoxes, this.controls.lastDevice); this.sound.intensity = m.f.some((f) => f.hp < f.def.stats.health * 0.35) ? 1 : 0;
-      if (m.phase === 'end' && !this.endShown && m.phaseT > (m.finisherDone ? 40 : 10)) { this.endShown = true; const w = m.f[m.winner as 0 | 1]; const line = this.mode === 'ki' ? (w.id === 0 ? 'Du hast gewonnen' : 'Die KI hat gewonnen') : `Spieler ${w.id + 1} gewinnt`; this.menu.result(w.def.name, line, w.def.quote); $('#touch').hidden = true; }
+      if (m.phase === 'end' && !this.endShown && m.phaseT > (m.finisherDone ? 40 : 10)) { this.endShown = true; this.over(m.f[m.winner as 0 | 1]); $('#touch').hidden = true; }
     }
     this.adapt(raw);
+  }
+  /** Kampf entschieden */
+  private over(w: Match['f'][0]) {
+    if (this.mode !== 'arcade') { this.menu.result(w.def.name, this.mode === 'ki' ? (w.id === 0 ? 'Du hast gewonnen' : 'Die KI hat gewonnen') : `Spieler ${w.id + 1} gewinnt`, w.def.quote); return; }
+    if (w.id === 1) { this.menu.ladder(this.rungs, this.rung, true); return; }
+    if (++this.rung < this.rungs.length) { this.menu.ladder(this.rungs, this.rung, false); return; }
+    const k = `${settings.p1}:${settings.level}`, first = !settings.done.includes(k); if (first) { settings.done.push(k); save(); } this.menu.ending(settings.p1, first);
   }
   /** Hält 60 Bilder: erst die Auflösung senken, dann die Grafikstufe */
   private adapt(raw: number) {

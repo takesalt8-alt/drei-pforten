@@ -1,0 +1,12 @@
+partdown 2
+part "Augen" {
+  // Augaepfel, sitzen in den Lidern
+  material "Resin" (density: 0.0011 g/mm3)
+  color "#e8dfd0"
+  param fine: length = 0.12 in 0.12..1 "Feinheit der Oberflaeche"
+  figure = sculpt([
+    ball([3.35, -8.9, 192.3], d: 3, pair: true)
+  ], blend: 0.1, detail: fine)
+  // Gemeinsamer Ursprung der Figur: Boden, Mitte
+  frame root = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,26 @@
+partdown 2
+part "Armschelle links" {
+  // Schwere genietete Eisenschelle um den Unterarm
+  material "Iron" (density: 0.0078 g/mm3)
+  color "#4a4a4c"
+  // Konische Schelle mit gerollten Raendern
+  sketch shell_half on xz { half = polygon([[6.4, 0], [10.1, 0], [10.7, 0.6], [10.7, 2.2], [10.1, 2.8], [9.8, 2.9], [9.1, 9.6], [9.6, 9.8], [9.6, 12.2], [8.8, 12.4], [7.65, 18.4], [8.1, 18.6], [8.6, 19.2], [8.6, 20.8], [8, 21.4], [5.2, 21.4]]) }
+  shell_body = revolve(shell_half, axis: y)
+  // Schliessleiste mit Bolzen
+  sketch bar_plan on yz { bar = polygon([[-9.4, 2.4], [-11.9, 3], [-11.9, 9], [-11.2, 9.6], [-11.2, 12.2], [-11.2, 12.8], [-10, 18], [-7.8, 19]]) }
+  bar = extrude(bar_plan, 4.6, both: true)
+  bar_edges = chamfer(edges(bar.end + bar.start), 0.4)
+  sketch bar_bolt_plan on xz(9.4) { bolts = repeat(ngon(6, across: 2.2), at: [[0, 5.2], [0, 7.9], [0, 14.4], [0, 16.8]]) }
+  bar_bolts = extrude(bar_bolt_plan, 2.9)
+  sketch low_plan on yz(10.3) { head = ngon(8, across: 1.9, center: [0, 1.4]) }
+  low_first = extrude(low_plan, 1.1, draft: 24 deg)
+  low_rivets = spin(low_first, count: 18, about: z)
+  sketch mid_plan on yz(9.2) { head = ngon(8, across: 1.9, center: [0, 11]) }
+  mid_first = extrude(mid_plan, 1.1, draft: 24 deg)
+  mid_rivets = spin(mid_first, count: 16, about: z)
+  sketch high_plan on yz(8.2) { head = ngon(8, across: 1.9, center: [0, 20]) }
+  high_first = extrude(high_plan, 1.1, draft: 24 deg)
+  high_rivets = spin(high_first, count: 16, about: z)
+  // Gemeinsamer Ursprung der Figur: Boden, Mitte
+  frame root = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

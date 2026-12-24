@@ -1,0 +1,73 @@
+partdown 2
+part "Kesseleisen" {
+  // Baender, Nieten, Feuertuer und Rohrschellen des Kessels
+  material "Iron" (density: 0.0078 g/mm3)
+  color "#4a4a4c"
+  // Eisenbaender um die Trommel
+  sketch band_a_plan on xy { ring = polygon([[-21.2, 16], [-21.2, 17.85], [-20.85, 18.2], [-17.15, 18.2], [-16.8, 17.85], [-16.8, 16]]) }
+  band_a = revolve(band_a_plan, axis: x)
+  sketch band_b_plan on xy { ring = polygon([[-12.1, 16], [-12.1, 17.85], [-11.75, 18.2], [-9.45, 18.2], [-9.1, 17.85], [-9.1, 16]]) }
+  band_b = revolve(band_b_plan, axis: x)
+  sketch band_c_plan on xy { ring = polygon([[9.1, 16], [9.1, 17.85], [9.45, 18.2], [11.75, 18.2], [12.1, 17.85], [12.1, 16]]) }
+  band_c = revolve(band_c_plan, axis: x)
+  sketch band_d_plan on xy { ring = polygon([[16.8, 16], [16.8, 17.85], [17.15, 18.2], [20.85, 18.2], [21.2, 17.85], [21.2, 16]]) }
+  band_d = revolve(band_d_plan, axis: x)
+  // Nietreihen
+  sketch rivets_a_plan on xy(17.7) { head = ngon(8, across: 2, center: [-19, 0]) }
+  rivets_a_first = extrude(rivets_a_plan, 1.2, draft: 24 deg)
+  rivets_a = spin(rivets_a_first, count: 26, about: x)
+  sketch rivets_b_plan on xy(17.7) { head = ngon(8, across: 2, center: [-10.6, 0]) }
+  rivets_b_first = extrude(rivets_b_plan, 1.2, draft: 24 deg)
+  rivets_b = spin(rivets_b_first, count: 24, about: x)
+  sketch rivets_c_plan on xy(17.7) { head = ngon(8, across: 2, center: [10.6, 0]) }
+  rivets_c_first = extrude(rivets_c_plan, 1.2, draft: 24 deg)
+  rivets_c = spin(rivets_c_first, count: 24, about: x)
+  sketch rivets_d_plan on xy(17.7) { head = ngon(8, across: 2, center: [19, 0]) }
+  rivets_d_first = extrude(rivets_d_plan, 1.2, draft: 24 deg)
+  rivets_d = spin(rivets_d_first, count: 26, about: x)
+  // Feuertuer hinten: Kragen, Blatt, Scharnier und Riegel
+  sketch collar_plan on xz(-10) { collar = circle(d: 21) }
+  collar = extrude(collar_plan, 9.6, down: true)
+  collar_edge = chamfer(edges(collar.end), 0.6)
+  sketch door_plan on xz(-19.2) { door = circle(d: 17.6) }
+  door = extrude(door_plan, 1.8, down: true)
+  door_edge = chamfer(edges(door.end), 0.5)
+  sketch sight_plan on door.end { sight = spin(slot(from: [0, 3.2], to: [0, 5.8], width: 1.7), count: 6) + circle(d: 3.4) }
+  sight = cut(sight_plan, depth: 1.6)
+  sketch hinge_plan on xz(-19) { hinge = rect(6.4, 3, center: [9.4, 4.4], corner: 0.6) + rect(6.4, 3, center: [9.4, -4.4], corner: 0.6) }
+  hinge = extrude(hinge_plan, 2.9, down: true)
+  sketch pin_plan on xy(-7) { pin = circle(d: 2.4, center: [11.6, 21]) }
+  pin = extrude(pin_plan, 14)
+  sketch latch_plan on xz(-20) { latch = slot(from: [-12.4, 0], to: [-5.6, 0], width: 2.2) + circle(d: 3.6, center: [-5.6, 0]) }
+  latch = extrude(latch_plan, 2.6, down: true)
+  sketch collar_bolts on xz(-19.3) { bolts = repeat(ngon(6, across: 1.4), at: ring(center: [0, 0], d: 19.3, count: 14, start: 13 deg)) }
+  bolts = extrude(collar_bolts, 1.1, down: true)
+  // Runde Bodendeckel an beiden Enden, mit Schrauben und Handrad
+  sketch lid_half on xy { ring = polygon([[21, 6], [26.6, 6], [27.3, 6.8], [27.3, 11.4], [26.6, 12], [21, 12]]) + polygon([[20, 0], [31.4, 0], [31.4, 1.2], [30.8, 1.7], [28.6, 1.9], [28, 3], [20, 3]]) }
+  lid = revolve(lid_half, axis: x)
+  sketch lid_bolt_plan on yz(27) { bolts = repeat(ngon(6, across: 1.7), at: ring(center: [0, 0], d: 18.4, count: 10)) }
+  lid_bolts = extrude(lid_bolt_plan, 1.3)
+  sketch wheel_plan on yz(29.4) { wheel = circle(d: 9.4) - circle(d: 7.2) + spin(rect(1.1, 4.2, center: [0, 2.3]), count: 5) }
+  wheel = extrude(wheel_plan, 1.1)
+  other_end = mirror(lid + lid_bolts + wheel, across: yz)
+  // Rohrschellen und Muendungsringe
+  sketch clamp_plan on xy(15.5) { clamp = circle(d: 10.4, center: [13.5, 0]) }
+  clamp = extrude(clamp_plan, 2.6)
+  sketch clamp_top_plan on xy(18) { clamp = circle(d: 8.6, center: [13.5, 0]) }
+  clamp_top = extrude(clamp_top_plan, 2)
+  sketch clamp_bolt_plan on xy(18) { bolts = repeat(ngon(6, across: 1.3), at: ring(center: [13.5, 0], d: 9.4, count: 6)) }
+  clamp_bolts = extrude(clamp_bolt_plan, 0.9)
+  frame mouth = place(origin: [17.7, -7.98, 39.5], z: [0.303, -0.576, 0.758])
+  sketch mouth_plan on mouth { rim = circle(d: 8.8) - circle(d: 5.6) }
+  mouth_rim = extrude(mouth_plan, 2.6)
+  frame mouth_low = place(origin: [16.2, -5.13, 35.75], z: [0.303, -0.576, 0.758])
+  sketch mouth_low_plan on mouth_low { rim = circle(d: 8.2) }
+  mouth_band = extrude(mouth_low_plan, 1.4)
+  other_pipe = mirror(clamp + clamp_top + clamp_bolts + mouth_rim + mouth_band, across: yz)
+  // Sattel: zwei Schienen, die in den Ruecken gewachsen sind
+  sketch saddle_plan on yz(9) { rail = polygon([[-20.5, -15], [-12, -16.5], [-9, -13], [-9, 12], [-12, 14.5], [-20.5, 15]]) }
+  saddle = extrude(saddle_plan, 3.6)
+  saddle_other = mirror(saddle, across: yz)
+  // Gemeinsamer Ursprung der Figur: Boden, Mitte
+  frame root = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

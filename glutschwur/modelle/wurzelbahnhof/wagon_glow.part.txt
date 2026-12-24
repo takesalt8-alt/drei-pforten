@@ -1,0 +1,15 @@
+partdown 2
+part "Innenlampen" {
+  material "Lamp glass" (density: 0.0025 g/mm3)
+  color "#ffcf82"
+  made by cast
+  or made by form
+  // Lampen hinter den Fenstern, dieselben Orte wie die Pendel im Wagen
+  sketch bulb_half on xz(30) { bulb = polygon([[-385, 208], [-377, 205], [-374, 200], [-374, 195], [-377, 190], [-385, 187]]) }
+  bulb = revolve(bulb_half, axis: y, at: -385)
+  bulbs = repeat(bulb, at: [[-385, 0, 0], [-185, 0, 0], [75, 0, 0], [275, 0, 0]])
+  // Notlicht über der Tür
+  sketch strip_plan on xz(80) { strip = rect(60, 5, center: [-55, 219]) }
+  strip = extrude(strip_plan, 5)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

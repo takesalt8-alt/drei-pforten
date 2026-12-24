@@ -1,5 +1,5 @@
 import type { Fighter } from '../sim/fighter';
-import { LEN, sampleClip, type Clip, type Pose } from './pose';
+import { flip, LEN, sampleClip, type Clip, type Pose } from './pose';
 import type { ClipSet } from './build';
 
 const TURNS = [3, 6, 9, 34, 26, 32];
@@ -14,6 +14,7 @@ export class Animator {
   private age = 99;
   private blend = 0;
   private started = false;
+  private face = 0;
 
   constructor(readonly clips: ClipSet) {}
 
@@ -31,7 +32,7 @@ export class Animator {
       }
       case 'hitstun': return [f.crouching ? 'hitCrouch' : f.hitArea === 'head' ? 'hitHigh' : f.hitArea === 'legs' ? 'hitLegs' : 'hitBody', Math.min(1, t / Math.max(1, f.stun)) * 23];
       case 'launched': return [f.vy > 1.5 ? 'launchUp' : 'launchFall', t];
-      case 'ko': return ['down', t + 30];
+      case 'ko': return this.clips.ko ? ['ko', t] : ['down', t + 30];
       case 'held': return [f.victimClip || 'heldBody', f.victimT];
     }
     return [f.state, t];
@@ -41,7 +42,11 @@ export class Animator {
     const [name, time] = this.pick(f, t);
     const c: Clip | undefined = this.clips[name] ?? this.clips.idle;
     sampleClip(c, time, this.target);
-    const changed = name !== this.name || (f.serial !== this.serial && !c.loop && f.state !== 'crouch' && f.state !== 'block');
+    // Seitenwechsel: die alte Haltung in die neue Blickrichtung übersetzen und weich herumdrehen
+    const turned = this.face !== 0 && f.facing !== this.face;
+    if (turned) flip(this.pose, this.pose);
+    this.face = f.facing;
+    const changed = turned || name !== this.name || (f.serial !== this.serial && !c.loop && f.state !== 'crouch' && f.state !== 'block');
     if (changed) {
       if (this.started) {
         for (let j = 0; j < LEN; j++) this.delta[j] = this.pose[j] - this.target[j];
@@ -60,5 +65,5 @@ export class Animator {
     return this.pose;
   }
 
-  reset() { this.started = false; this.name = ''; this.serial = -1; }
+  reset() { this.started = false; this.name = ''; this.serial = -1; this.face = 0; }
 }

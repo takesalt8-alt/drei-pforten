@@ -21,7 +21,7 @@ export class FighterView {
   readonly meshes: THREE.SkinnedMesh[] = [];
   x = 0; y = 0;
 
-  constructor(readonly model: ModelFile, clips: ClipSet, look: Look, lod = false) {
+  constructor(readonly model: ModelFile, clips: ClipSet, look: Look, lod = false, cold = false) {
     this.rig = new Rig(model.joints, model.bones, model.chains, model.height);
     this.anim = new Animator(clips);
     const bones = this.rig.bones.map(() => { const b = new THREE.Bone(); b.matrixAutoUpdate = false; return b; });
@@ -34,7 +34,7 @@ export class FighterView {
     for (const g of groups) {
       const eye = g.material === 'eyes' && model.eyes ? { ...model.eyes, color: look.eye } : undefined;
       let mat = cache.get(g.material);
-      if (!mat) { mat = makeMaterial(g.material, this.u, { eye }); cache.set(g.material, mat); this.mats.push(mat); }
+      if (!mat) { mat = makeMaterial(g.material, this.u, { eye }); if (cold && ['cloth', 'leather', 'hair', 'copper'].includes(g.material)) (mat as THREE.MeshStandardMaterial).color.setRGB(0.42, 0.55, 0.9); cache.set(g.material, mat); this.mats.push(mat); }
       const mesh = new THREE.SkinnedMesh(g.geo, mat);
       mesh.bindMode = THREE.DetachedBindMode;
       mesh.bind(this.skeleton, new THREE.Matrix4());

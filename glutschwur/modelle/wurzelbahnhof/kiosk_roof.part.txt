@@ -1,0 +1,24 @@
+partdown 2
+part "Zwiebeldach" {
+  material "Oxidized copper" (density: 0.0089 g/mm3)
+  color "#5f7f6c"
+  made by form
+  or made by cast
+  // Geschweifte Haube
+  sketch dome_half on xz { half = polygon([[0, 228], [112, 228], [113, 231], [107, 234], [92, 238], [76, 243], [65, 249], [61, 254], [66, 259], [73, 266], [76, 274], [74, 283], [66, 292], [52, 300], [35, 307], [21, 313], [12, 320], [8, 326], [0, 326]]) }
+  dome = revolve(dome_half, axis: y)
+  // Stehfalze
+  sketch seam_plan on xz { seam = polygon([[115.4, 232.4], [109.4, 235.4], [94.4, 239.4], [78.4, 244.4], [67.4, 250.4], [63.4, 255.4], [68.4, 260.4], [75.4, 267.4], [78.4, 275.4], [76.4, 284.4], [68.4, 293.4], [54.4, 301.4], [37.4, 308.4], [23.4, 314.4], [14.4, 321.4], [10.4, 327.4], [4, 325], [8, 319], [17, 312], [31, 306], [48, 299], [62, 291], [70, 282], [72, 273], [69, 265], [62, 258], [57, 253], [61, 248], [72, 242], [88, 237], [103, 233], [109, 230]]) }
+  seam = extrude(seam_plan, 2.6, both: true)
+  seams = spin(seam, count: 16, about: z)
+  // Reif und Knauf
+  sketch crown_half on xz { crown = polygon([[0, 318], [14, 318], [16, 321], [16, 324], [11, 327], [5, 329], [5, 332], [9, 335], [11, 340], [9, 345], [4, 348], [2.4, 355], [0, 366]]) }
+  crown = revolve(crown_half, axis: y)
+  // Traufzacken
+  sketch fringe_plan on xz(-0.5) { fringe = polygon([[104, 229], [113, 229], [113, 222], [110.5, 218], [108, 222], [104, 224]]) }
+  fringe = extrude(fringe_plan, 9, both: true)
+  fringes = spin(fringe, count: 32, about: z)
+  // Beule und Riss im Blech
+  dent = cut(along: [[60, -58, 280], [18, -84, 286]], d: 22)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

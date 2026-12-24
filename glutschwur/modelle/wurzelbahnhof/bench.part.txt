@@ -1,0 +1,34 @@
+partdown 2
+part "Bahnsteigbank, Latten" {
+  material "Oak" (density: 0.0007 g/mm3)
+  color "#5a4129"
+  made by carve
+  or made by cast as "Cast resin"
+  // Sitzlatten, leicht gekehlt angeordnet
+  sketch slat_0_plan on yz(-100.79) { slat = polygon([[-34.76, 41.97], [-25.36, 41.64], [-25.24, 45.03], [-34.64, 45.36]]) }
+  slat_0 = extrude(slat_0_plan, 199.6)
+  slat_0_edge = chamfer(edges(slat_0.sides) + edges(slat_0.start + slat_0.end), 0.8)
+  sketch slat_1_plan on yz(-100.31) { slat = polygon([[-24.2, 43.3], [-14.8, 43.3], [-14.8, 46.7], [-24.2, 46.7]]) }
+  slat_1 = extrude(slat_1_plan, 199.28)
+  slat_1_edge = chamfer(edges(slat_1.sides) + edges(slat_1.start + slat_1.end), 0.8)
+  sketch slat_2_plan on yz(-101.3) { slat = polygon([[-13.7, 43.5], [-4.3, 43.5], [-4.3, 46.9], [-13.7, 46.9]]) }
+  slat_2 = extrude(slat_2_plan, 201.01)
+  slat_2_edge = chamfer(edges(slat_2.sides) + edges(slat_2.start + slat_2.end), 0.8)
+  sketch slat_3_plan on yz(-98.75) { slat = polygon([[-3.1, 42.26], [6.28, 42.75], [6.1, 46.14], [-3.28, 45.65]]) }
+  slat_3 = extrude(slat_3_plan, 199.65)
+  slat_3_edge = chamfer(edges(slat_3.sides) + edges(slat_3.start + slat_3.end), 0.8)
+  // Lehne, die mittlere Latte ist gebrochen
+  sketch slat_4_plan on yz(-99.47) { slat = polygon([[10.47, 51.07], [13.38, 60.01], [10.53, 60.93], [7.62, 51.99]]) }
+  slat_4 = extrude(slat_4_plan, 198.91)
+  slat_4_edge = chamfer(edges(slat_4.sides) + edges(slat_4.start + slat_4.end), 0.8)
+  sketch slat_5_plan on yz(-100) { slat = polygon([[14.65, 64.07], [17.24, 73.1], [14.35, 73.93], [11.76, 64.9]]) }
+  slat_5 = extrude(slat_5_plan, 124)
+  slat_5_edge = chamfer(edges(slat_5.sides) + edges(slat_5.start + slat_5.end), 0.8)
+  sketch slat_6_plan on yz(62) { slat = polygon([[14.65, 64.07], [17.24, 73.1], [14.35, 73.93], [11.76, 64.9]]) }
+  slat_6 = extrude(slat_6_plan, 38.5)
+  slat_6_edge = chamfer(edges(slat_6.sides) + edges(slat_6.start + slat_6.end), 0.8)
+  sketch slat_7_plan on yz(-99.93) { slat = polygon([[18.73, 77.07], [21.17, 86.15], [18.27, 86.93], [15.83, 77.85]]) }
+  slat_7 = extrude(slat_7_plan, 199.48)
+  slat_7_edge = chamfer(edges(slat_7.sides) + edges(slat_7.start + slat_7.end), 0.8)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

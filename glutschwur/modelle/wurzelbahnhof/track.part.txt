@@ -1,0 +1,28 @@
+partdown 2
+part "Gleis" {
+  material "Cast iron" (density: 0.0072 g/mm3)
+  color "#3a4340"
+  made by cast
+  or made by forge then weld
+  param gauge: length = 100 in 80..120 "Abstand der Schienen"
+  // Schienenprofil, läuft bündig bis zu den Enden des Moduls
+  sketch rail_plan on yz(-100) { rail = move(polygon([[-12, 14], [12, 14], [12, 16.5], [3, 19.5], [2.2, 28], [5.5, 30.5], [5.5, 34.5], [4, 36], [-4, 36], [-5.5, 34.5], [-5.5, 30.5], [-2.2, 28], [-3, 19.5], [-12, 16.5]]), by: [-gauge / 2, 0]) }
+  rail = extrude(rail_plan, 200)
+  // Unterlagsplatten auf jeder Schwelle
+  sketch plate_plan on xy(12.5) { plates = repeat(rect(20, 34, corner: 2), at: [[-66.67, -gauge / 2], [0, -gauge / 2], [66.67, -gauge / 2]]) }
+  plates = extrude(plate_plan, 3)
+  // Klemmen und Schrauben
+  sketch clip_plan on xy(15) { clips = repeat(rect(9, 7), at: [[-66.67, -gauge / 2 - 11], [-66.67, -gauge / 2 + 11], [0, -gauge / 2 - 11], [0, -gauge / 2 + 11], [66.67, -gauge / 2 - 11], [66.67, -gauge / 2 + 11]]) }
+  clips = extrude(clip_plan, 4)
+  clip_edge = chamfer(edges(clips.end), 1)
+  sketch bolt_plan on xy(18) { bolts = repeat(ngon(6, across: 5), at: [[-66.67, -gauge / 2 - 12], [-66.67, -gauge / 2 + 12], [0, -gauge / 2 - 12], [0, -gauge / 2 + 12], [66.67, -gauge / 2 - 12], [66.67, -gauge / 2 + 12]]) }
+  bolts = extrude(bolt_plan, 4)
+  other_side = mirror(rail + plates + clips + clip_edge + bolts, across: xz)
+  // Lasche am Schienenstoß
+  sketch joint_plan on xz(gauge / 2 - 4.5) { bar = rect(44, 7, center: [33.3, 24]) }
+  joint_bar = extrude(joint_plan, 9)
+  joint_edge = chamfer(edges(joint_bar.start + joint_bar.end), 1)
+  sketch gap_plan on xz(gauge / 2 + 10) { gap = rect(1.2, 14, center: [33.3, 31]) }
+  gap = cut(gap_plan, depth: 20)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

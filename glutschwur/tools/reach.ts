@@ -7,6 +7,8 @@ import { CLIPS } from '../src/anim';
 import { LEN, sampleClip } from '../src/anim/pose';
 import { Rig } from '../src/anim/rig';
 
+/** Treffer mit einem anderen Körperteil als dem der Taste: Zone von Hand gesetzt. */
+const BY_HAND = ['brockmar lp2', 'brockmar c_hk', 'brockmar j_hk', 'quint hp', 'quint lp'];
 const fit = process.argv.includes('--fit');
 for (const id of Object.keys(CLIPS)) {
   const buf = readFileSync(new URL(`../public/models/${id}.bin`, import.meta.url));
@@ -40,7 +42,7 @@ for (const id of Object.keys(CLIPS)) {
       if (old) src = src.slice(0, at) + src.slice(at, bi).replace(old[0], '') + src.slice(bi);
       const b2 = src.indexOf('"box":', at); src = src.slice(0, b2) + `"lean": ${lean}, ` + src.slice(b2);
     }
-    if (fit && mv.kind === 'normal') {
+    if (fit && mv.kind === 'normal' && !BY_HAND.includes(`${id} ${mv.id}`)) {
       const right = best.x + (/foreArm|shin/.test(best.n) ? 0.16 : 0.1), w = +(right - L).toFixed(2), x = +(L + w / 2).toFixed(2);
       let y = mv.box.y; const h = mv.box.h;
       if (best.y > y + h / 2 - 0.05) y = best.y + 0.05 - h / 2; if (best.y < y - h / 2 + 0.05) y = best.y - 0.05 + h / 2;

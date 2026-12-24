@@ -115,6 +115,8 @@ export interface MoveDef extends HitProps {
   script?: ScriptDef;
   /** Reichweite für Würfe */
   range?: number;
+  /** Befehlswurf: greift wie ein Wurf, ist nicht blockbar und nicht zu lösen */
+  grab?: boolean;
   /** Abweichende Werte bei der schweren Taste */
   strong?: Partial<MoveDef>;
   /** Kurze Beschreibung für die Move-Liste */
@@ -144,12 +146,13 @@ export interface FighterDef {
   title: string;
   style: string;
   story: string;
-  quote: string;
+  quote: string; /** Schlusstext im Arcade-Modus */ ending: string;
   color: string;
   accent: string;
   stats: FighterStats;
   moves: MoveDef[];
-  ai: { range: number; aggression: number; projectile: number; combos: string[][] };
+  /** `keep`: Abstand, den die KI am liebsten hält */
+  ai: { range: number; keep?: number; aggression: number; projectile: number; combos: string[][] };
 }
 
 export type FState =
@@ -161,14 +164,14 @@ export type SimEvent =
   | { type: 'hit'; who: 0 | 1; x: number; y: number; power: number; fx: string; area: HitArea; damage: number; combo: number; counter?: boolean }
   | { type: 'block'; who: 0 | 1; x: number; y: number; power: number; fx: string }
   | { type: 'armor'; who: 0 | 1; x: number; y: number }
-  | { type: 'counter'; who: 0 | 1; x: number; y: number }
+  | { type: 'counter'; who: 0 | 1; x: number; y: number; reflect?: boolean }
   | { type: 'whiff'; who: 0 | 1; move: string; power: number; fx: string }
   | { type: 'special'; who: 0 | 1; move: string }
   | { type: 'super'; who: 0 | 1; move: string }
   | { type: 'finisher'; who: 0 | 1; move: string }
   | { type: 'projectile'; who: 0 | 1; id: number; kind: string }
   | { type: 'projectileEnd'; id: number; x: number; y: number; kind: string; hit: boolean }
-  
+  | { type: 'teleport'; who: 0 | 1; x0: number; x1: number }
   | { type: 'throw'; who: 0 | 1 } | { type: 'throwBreak'; x: number; y: number }
   | { type: 'jump' | 'land' | 'dash' | 'step'; who: 0 | 1 }
   | { type: 'slam'; who: 0 | 1; x: number; power: number }

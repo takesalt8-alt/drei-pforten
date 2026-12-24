@@ -1,0 +1,15 @@
+partdown 2
+part "Halo lenses" {
+  // Seven slim lenses with rounded facets
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#cbb8ff"
+  made by cast
+  shape = sculpt([
+    group([slab(polygon([[3.8, 1.95], [2.35, 5.1], [0, 6.3], [-2.35, 5.1], [-3.8, 1.95], [-3.8, -1.95], [-2.35, -5.1], [0, -6.3], [2.35, -5.1], [3.8, -1.95]], corner: 0.4), 2.1, on: xz, round: 2.6)], at: [0, 18.73, 180.92], turn: [-7 deg, 0 deg, 0]),
+    group([slab(polygon([[3.42, 1.73], [2.12, 4.53], [0, 5.6], [-2.12, 4.53], [-3.42, 1.73], [-3.42, -1.73], [-2.12, -4.53], [0, -5.6], [2.12, -4.53], [3.42, -1.73]], corner: 0.4), 2.1, on: xz, round: 2.6)], at: [16, 18.2, 176.56], turn: [-7 deg, 26 deg, 0], pair: true),
+    group([slab(polygon([[3.04, 1.55], [1.88, 4.05], [0, 5], [-1.88, 4.05], [-3.04, 1.55], [-3.04, -1.55], [-1.88, -4.05], [0, -5], [1.88, -4.05], [3.04, -1.55]], corner: 0.4), 2.1, on: xz, round: 2.6)], at: [28.29, 16.89, 165.94], turn: [-7 deg, 52 deg, 0], pair: true),
+    group([slab(polygon([[2.66, 1.36], [1.65, 3.56], [0, 4.4], [-1.65, 3.56], [-2.66, 1.36], [-2.66, -1.36], [-1.65, -3.56], [0, -4.4], [1.65, -3.56], [2.66, -1.36]], corner: 0.4), 2.1, on: xz, round: 2.6)], at: [34.53, 15.09, 151.28], turn: [-7 deg, 78 deg, 0], pair: true)
+  ], blend: 0, detail: 0.16)
+  // Common origin of the figure: floor, middle
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

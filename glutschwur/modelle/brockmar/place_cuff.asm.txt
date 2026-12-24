@@ -1,0 +1,7 @@
+partdown 2
+assembly "Lage cuff" {
+  // Setzt das Teil aus seinen eigenen Achsen an seinen Platz an der Figur
+  use it = part("cuff.part")
+  frame seat = place(origin: [54.04, 2.6, 131.2], z: [0.6997, -0.0825, -0.7096], x: [-0.7121, -0, -0.7021])
+  joint at_seat = fixed(seat, it.root, same_way: true)
+}

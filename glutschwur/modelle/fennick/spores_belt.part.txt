@@ -1,0 +1,20 @@
+partdown 2
+part "Spores on the pouch" {
+  // Glowing spores that spill out of the left hip pouch
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#c8ff4a"
+  made by cast
+  shape = sculpt([
+    ball([13.11, -6.15, 95.16], d: 1.2),
+    ball([13.48, -5.69, 96.16], d: 1.2),
+    ball([13.86, -5.23, 95.52], d: 0.9),
+    ball([14.23, -4.77, 96.35], d: 1.2),
+    ball([14.6, -4.31, 95.12], d: 1.2),
+    ball([14.76, -3.74, 96.27], d: 1.5),
+    ball([14.92, -3.17, 95.26], d: 0.9),
+    ball([15.08, -2.6, 96.22], d: 0.9),
+    ball([15.24, -2.03, 95.44], d: 0.9)
+  ], blend: 0.05, detail: 0.17)
+  // Common origin of the figure: floor, middle
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

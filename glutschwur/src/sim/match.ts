@@ -346,7 +346,7 @@ export class Match {
   private attack(f: Fighter, o: Fighter) {
     const m = f.move!;
     if (m.invuln && f.t >= m.invuln[0] && f.t <= m.invuln[1]) f.invuln = Math.max(f.invuln, 2);
-    if (f.t === Math.max(1, m.startup - 2) && m.kind !== 'throw') this.events.push({ type: 'whiff', who: f.id, move: m.id, power: m.power, fx: m.fx ?? '' });
+    if (f.t === Math.max(1, m.startup - 2) && m.kind !== 'throw' && !m.counter) this.events.push({ type: 'whiff', who: f.id, move: m.id, power: m.power, fx: m.fx ?? '' });
 
     let moved = false;
     for (const s of m.motion ?? []) {
@@ -357,16 +357,19 @@ export class Match {
     if (!moved && f.grounded) f.vx *= 0.8;
 
     if (m.teleport && f.t === m.teleport.at) {
-      const tp = m.teleport;
+      const tp = m.teleport, x0 = f.x;
       f.x = tp.behind !== undefined ? o.x + (f.x < o.x ? 1 : -1) * tp.behind : f.x + (tp.by ?? 0) * f.facing;
       f.x = clamp(f.x, -common.stageHalfWidth, common.stageHalfWidth);
+      // An der Wand ist hinter dem Gegner kein Platz: dann davor auftauchen
+      if (tp.behind !== undefined && Math.abs(f.x - o.x) < 0.5) f.x = o.x - Math.sign(o.x) * tp.behind;
       f.facing = f.x < o.x ? 1 : -1;
+      this.events.push({ type: 'teleport', who: f.id, x0, x1: f.x });
     }
 
     const p = m.projectile;
     if (p && f.t === p.at) this.spawn(f, m, p);
 
-    if (m.kind === 'throw' && f.t > m.startup && f.t <= m.startup + m.active && this.tryThrow(f, o, m)) return;
+    if ((m.kind === 'throw' || m.grab) && f.t > m.startup && f.t <= m.startup + m.active && this.tryThrow(f, o, m)) return;
 
     // Abbrüche nach Kontakt: Folgeschläge, dann Spezialattacken und Super
     const last = f.windows().reduce((a, w) => Math.max(a, w.to), m.startup + m.active);
@@ -400,7 +403,7 @@ export class Match {
     const ok = o.grounded && o.invuln <= 0 && (o.free || o.state === 'attack' || o.state === 'dashF' || o.state === 'land' || o.state === 'dizzy');
     if (!ok || Math.abs(o.x - f.x) > (m.range ?? 1)) return false;
     this.events.push({ type: 'throw', who: f.id });
-    this.beginScript(f, m);
+    this.beginScript(f, m.onHit ? f.moves.byId.get(m.onHit)!.def : m);
     return true;
   }
 
@@ -450,14 +453,17 @@ export class Match {
       f.stop = o.stop = h.power >= 3 ? 10 : 4;
     }
     if (f.t === s.release) {
-      if (s.swap) f.facing = -f.facing as 1 | -1;
       const dir = s.swap ? -f.facing : f.facing;
-      o.launched(s.launch[0] * dir, s.launch[1]);
+      o.launched(s.launch[0] * f.facing, s.launch[1]);
+      o.facing = -dir as 1 | -1;
       o.hardDown = true;
       o.juggle = common.maxJuggle;
       if (o.hp <= 0) this.depleted(o);
     }
-    if (f.t >= s.len) { f.set('idle'); }
+    if (f.t >= s.len) {
+      if (s.swap) f.facing = -f.facing as 1 | -1;
+      f.set('idle');
+    }
   }
 
   // ---------------------------------------------------------------- Bewegung
@@ -591,8 +597,10 @@ export class Match {
       for (const hb of def.hurtboxes()) {
         const at = overlap(pbox(p), hb);
         if (!at) continue;
-        const r = this.applyHit(this.f[p.owner], def, p.props, at, null, Math.sign(p.vx) as 1 | -1);
-        if (r) { p.hits--; p.cool = 8; if (p.hits <= 0) this.endProjectile(p, true); }
+        const r = this.applyHit(this.f[p.owner], def, p.props, at, null, (Math.sign(p.vx) || (def.x < p.x ? -1 : 1)) as 1 | -1);
+        if (r === 3) { // Konter wirft das Geschoss zurück
+          p.owner = def.id; p.vx = -p.vx * 1.25 || def.facing * 5; p.vy = p.def.gravity ? 3 : 0; p.life = Math.max(p.life, 70); p.cool = 4;
+        } else if (r) { p.hits--; p.cool = 8; if (p.hits <= 0) this.endProjectile(p, true); }
         break;
       }
     }
@@ -621,8 +629,9 @@ export class Match {
 
     const dm = def.state === 'attack' ? def.move : null;
     if (dm?.counter && def.t >= dm.counter.from && def.t <= dm.counter.to && h.guard !== 'none') {
-      this.events.push({ type: 'counter', who: def.id, x: at.x, y: at.y });
-      if (move) { att.stop = 22; }
+      this.events.push({ type: 'counter', who: def.id, x: at.x, y: at.y, reflect: !move });
+      if (!move) { def.stop = 6; return 3; }
+      att.stop = 22;
       const n = def.moves.byId.get(dm.counter.into)!;
       this.start(def, n.def);
       def.invuln = 12;

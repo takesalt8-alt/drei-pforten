@@ -1,0 +1,43 @@
+partdown 2
+part "Buttons, buckles and keys" {
+  // Mismatched buttons, buckles and a ring of old station keys
+  material "Brass" (density: 0.0085 g/mm3)
+  color "#9a6b34"
+  made by cast
+  shape = sculpt([
+    ball([-7.64, -10.18, 91.52], d: [1.1, 1.1, 1.1]),
+    ball([-15.19, -2.84, 91.69], d: [1.1, 1.1, 1.1]),
+    ball([7.58, -9.6, 93.77], d: [1.1, 1.1, 1.1]),
+    ball([14.65, -4.33, 92.85], d: [1.1, 1.1, 1.1]),
+    ball([11.31, 8.11, 93.62], d: [1.1, 1.1, 1.1]),
+    ball([-11.67, 8.44, 91.3], d: [1.1, 1.1, 1.1]),
+    ball([3.78, -10.76, 121.11], d: [1.1, 1.1, 1.1]),
+    ball([-1.08, -11.15, 116.59], d: [1.1, 1.1, 1.1]),
+    ball([-4.87, -10.48, 112.75], d: [1.1, 1.1, 1.1]),
+    ball([-1.13, 12.51, 116.57], d: [1.1, 1.1, 1.1]),
+    group([slab(circle(d: 1.9), 0.7, on: xz, round: 0.35), limb(plot(t, from: 0, to: 1, count: 13, at: [0.76 * cos(t * 360 deg), -0.35, 0.76 * sin(t * 360 deg)]), d: 0.3), cut(ball([[0.28, -0.4, 0.28], [-0.28, -0.4, 0.28], [0.28, -0.4, -0.28], [-0.28, -0.4, -0.28]], d: 0.3), blend: 0.05)], at: [-3.6, -7.65, 125.9], turn: [0, 0, -10.07 deg], blend: 0.1),
+    group([slab(circle(d: 1.5), 0.7, on: xz, round: 0.35), limb(plot(t, from: 0, to: 1, count: 13, at: [0.6 * cos(t * 360 deg), -0.35, 0.6 * sin(t * 360 deg)]), d: 0.3), cut(ball([[0.28, -0.4, 0.28], [-0.28, -0.4, 0.28], [0.28, -0.4, -0.28], [-0.28, -0.4, -0.28]], d: 0.3), blend: 0.05)], at: [-3.3, -8.35, 119.9], turn: [0, 0, -10.51 deg], blend: 0.1),
+    group([slab(circle(d: 2.3), 0.7, on: xz, round: 0.35), limb(plot(t, from: 0, to: 1, count: 13, at: [0.92 * cos(t * 360 deg), -0.35, 0.92 * sin(t * 360 deg)]), d: 0.3), cut(ball([[0.28, -0.4, 0.28], [-0.28, -0.4, 0.28], [0.28, -0.4, -0.28], [-0.28, -0.4, -0.28]], d: 0.3), blend: 0.05)], at: [3.1, -8.84, 113.5], turn: [0, 0, -22.22 deg], blend: 0.1),
+    group([slab(circle(d: 1.9), 0.7, on: xz, round: 0.35), limb(plot(t, from: 0, to: 1, count: 13, at: [0.76 * cos(t * 360 deg), -0.35, 0.76 * sin(t * 360 deg)]), d: 0.3), cut(ball([[0.28, -0.4, 0.28], [-0.28, -0.4, 0.28], [0.28, -0.4, -0.28], [-0.28, -0.4, -0.28]], d: 0.3), blend: 0.05)], at: [-3.6, -8.42, 113.9], turn: [0, 0, 6.89 deg], blend: 0.1),
+    group([slab(circle(d: 1.9), 0.7, on: xz, round: 0.35), limb(plot(t, from: 0, to: 1, count: 13, at: [0.76 * cos(t * 360 deg), -0.35, 0.76 * sin(t * 360 deg)]), d: 0.3), cut(ball([[0.28, -0.4, 0.28], [-0.28, -0.4, 0.28], [0.28, -0.4, -0.28], [-0.28, -0.4, -0.28]], d: 0.3), blend: 0.05)], at: [3.1, -8.65, 107.5], turn: [0, 0, -17.45 deg], blend: 0.1),
+    group([slab(circle(d: 1.9), 0.7, on: xz, round: 0.35), limb(plot(t, from: 0, to: 1, count: 13, at: [0.76 * cos(t * 360 deg), -0.35, 0.76 * sin(t * 360 deg)]), d: 0.3), cut(ball([[0.28, -0.4, 0.28], [-0.28, -0.4, 0.28], [0.28, -0.4, -0.28], [-0.28, -0.4, -0.28]], d: 0.3), blend: 0.05)], at: [3.1, -8.61, 101.5], turn: [0, 0, -8.43 deg], blend: 0.1),
+    group([slab(circle(d: 1.9), 0.7, on: xz, round: 0.35), limb(plot(t, from: 0, to: 1, count: 13, at: [0.76 * cos(t * 360 deg), -0.35, 0.76 * sin(t * 360 deg)]), d: 0.3), cut(ball([[0.28, -0.4, 0.28], [-0.28, -0.4, 0.28], [0.28, -0.4, -0.28], [-0.28, -0.4, -0.28]], d: 0.3), blend: 0.05)], at: [-3.6, -7.77, 101.9], turn: [0, 0, -11.55 deg], blend: 0.1),
+    group([slab(circle(d: 1.9), 0.7, on: xz, round: 0.35), limb(plot(t, from: 0, to: 1, count: 13, at: [0.76 * cos(t * 360 deg), -0.35, 0.76 * sin(t * 360 deg)]), d: 0.3), cut(ball([[0.28, -0.4, 0.28], [-0.28, -0.4, 0.28], [0.28, -0.4, -0.28], [-0.28, -0.4, -0.28]], d: 0.3), blend: 0.05)], at: [3.4, -10.32, 88.4], turn: [0, 0, -17.36 deg], blend: 0.1),
+    group([slab(circle(d: 1.7), 0.7, on: xz, round: 0.35), limb(plot(t, from: 0, to: 1, count: 13, at: [0.68 * cos(t * 360 deg), -0.35, 0.68 * sin(t * 360 deg)]), d: 0.3), cut(ball([[0.28, -0.4, 0.28], [-0.28, -0.4, 0.28], [0.28, -0.4, -0.28], [-0.28, -0.4, -0.28]], d: 0.3), blend: 0.05)], at: [-4.6, -9.51, 88.6], turn: [0, 0, 11.86 deg], blend: 0.1),
+    group([slab(circle(d: 4.4) - circle(d: 2.8), 1.0, on: xz, round: 0.4), limb([[0, -0.2, -1.8], [0, -0.55, 1.9]], d: 0.6)], at: [-0.02, -9.02, 95.67], turn: [0, 0, -1.47 deg], blend: 0.1),
+    ball([-2.36, -8.76, 95.37], d: 0.9),
+    ball([-3.18, -8.67, 95.26], d: 0.9),
+    ball([2.36, -9.05, 95.94], d: 0.9),
+    ball([12.21, 2.64, 96.21], d: 0.9),
+    ball([-12.66, 2.71, 94.03], d: 0.9),
+    ball([4.75, 8.88, 95.35], d: 0.9),
+    ball([-4.83, 9.03, 94.24], d: 0.9),
+    limb(plot(t, from: 0, to: 1, count: 13, at: [-3.24 + 1.5 * sin(t * 360 deg), -9.12, 92.66 + 1.5 * cos(t * 360 deg)]), d: 0.42),
+    group([limb(plot(t, from: 0, to: 1, count: 9, at: [0.6 * sin(t * 360 deg), 0, -0.6 + 0.6 * cos(t * 360 deg)]), d: 0.38), limb([[0, 0, -1.2], [0, 0, -4.6]], d: 0.5), slab(rect(1, 0.7), 0.35, on: xz, at: [0.5, 0, -4.2]), slab(rect(0.7, 0.3), 0.35, on: xz, at: [0.4, 0, -3.4])], at: [-3.74, -9.47, 91.36], turn: [0, 16 deg, 0], blend: 0.08),
+    group([limb(plot(t, from: 0, to: 1, count: 9, at: [0.6 * sin(t * 360 deg), 0, -0.6 + 0.6 * cos(t * 360 deg)]), d: 0.38), limb([[0, 0, -1.2], [0, 0, -5.2]], d: 0.5), slab(rect(1, 0.7), 0.35, on: xz, at: [0.5, 0, -4.8]), slab(rect(0.7, 0.3), 0.35, on: xz, at: [0.4, 0, -4])], at: [-3.24, -9.67, 91.36], turn: [0, -4 deg, 0], blend: 0.08),
+    group([limb(plot(t, from: 0, to: 1, count: 9, at: [0.6 * sin(t * 360 deg), 0, -0.6 + 0.6 * cos(t * 360 deg)]), d: 0.38), limb([[0, 0, -1.2], [0, 0, -4.2]], d: 0.5), slab(rect(1, 0.7), 0.35, on: xz, at: [0.5, 0, -3.8]), slab(rect(0.7, 0.3), 0.35, on: xz, at: [0.4, 0, -3])], at: [-2.74, -9.87, 91.36], turn: [0, -22 deg, 0], blend: 0.08),
+    group([slab(rect(3.4, 2.4, corner: 0.5) - rect(2.2, 1.2, corner: 0.2), 0.8, on: xz, round: 0.3), limb([[0, -0.1, -1], [0, -0.4, 0.9]], d: 0.45)], at: [4.87, -8.53, 125.93], turn: [0, 20 deg, 59.6 deg], blend: 0.1)
+  ], blend: 0.1, detail: 0.17)
+  // Common origin of the figure: floor, middle
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

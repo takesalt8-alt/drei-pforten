@@ -1,0 +1,356 @@
+{
+ "id": "brockmar",
+ "name": "Brockmar",
+ "height": 208,
+ "joints": {
+  "hips": [
+   0,
+   0,
+   107
+  ],
+  "spine": [
+   0,
+   -0.6,
+   118
+  ],
+  "chest": [
+   0,
+   -0.4,
+   134
+  ],
+  "neck": [
+   0,
+   3,
+   169
+  ],
+  "head": [
+   0,
+   1.5,
+   180
+  ],
+  "headTop": [
+   0,
+   0,
+   205
+  ],
+  "clavL": [
+   4,
+   2,
+   163
+  ],
+  "shoulderL": [
+   27,
+   3,
+   158.5
+  ],
+  "elbowL": [
+   49.8,
+   3.3,
+   135.5
+  ],
+  "wristL": [
+   71,
+   0.8,
+   114
+  ],
+  "handEndL": [
+   78.8,
+   0,
+   106.1
+  ],
+  "hipL": [
+   14,
+   0.8,
+   104
+  ],
+  "kneeL": [
+   16.2,
+   -0.5,
+   57
+  ],
+  "ankleL": [
+   17,
+   2.8,
+   11.5
+  ],
+  "toeL": [
+   18.6,
+   -17,
+   3
+  ]
+ },
+ "eyes": {
+  "center": [
+   3.35,
+   -8.9,
+   192.3
+  ],
+  "radius": 1.5
+ },
+ "chains": [
+  {
+   "name": "topknot",
+   "parent": "head",
+   "points": [
+    [
+     0,
+     12.2,
+     202.8
+    ],
+    [
+     0,
+     17,
+     202
+    ],
+    [
+     0,
+     18.4,
+     197
+    ],
+    [
+     0,
+     17.6,
+     187
+    ]
+   ]
+  },
+  {
+   "name": "clothFront",
+   "parent": "hips",
+   "points": [
+    [
+     0,
+     -19.5,
+     105
+    ],
+    [
+     0,
+     -21,
+     88
+    ],
+    [
+     0,
+     -21.5,
+     71
+    ],
+    [
+     0,
+     -22,
+     54
+    ]
+   ]
+  },
+  {
+   "name": "clothBack",
+   "parent": "hips",
+   "points": [
+    [
+     0,
+     17,
+     106
+    ],
+    [
+     0,
+     20.5,
+     88
+    ],
+    [
+     0,
+     21.3,
+     70
+    ],
+    [
+     0,
+     22.1,
+     52
+    ]
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "file": "body",
+   "material": "skin",
+   "color": "#bd8d78",
+   "bind": "auto",
+   "bones": [
+    "spine",
+    "chest",
+    "neck",
+    "head",
+    "clavL",
+    "upperArmL",
+    "foreArmL",
+    "clavR",
+    "upperArmR",
+    "foreArmR"
+   ]
+  },
+  {
+   "file": "hand_fist",
+   "material": "skin",
+   "color": "#bd8d78",
+   "bind": "handL",
+   "pose": "fist",
+   "mirror": true
+  },
+  {
+   "file": "hand_open",
+   "material": "skin",
+   "color": "#bd8d78",
+   "bind": "handL",
+   "pose": "open",
+   "mirror": true
+  },
+  {
+   "file": "eyes",
+   "material": "eyes",
+   "color": "#e8dfd0",
+   "bind": "head"
+  },
+  {
+   "file": "moustache",
+   "material": "hair",
+   "color": "#7a5240",
+   "bind": "head"
+  },
+  {
+   "file": "hair",
+   "material": "hair",
+   "color": "#7a5240",
+   "bind": "head"
+  },
+  {
+   "file": "topknot",
+   "material": "hair",
+   "color": "#7a5240",
+   "bind": "chain:topknot"
+  },
+  {
+   "file": "rings",
+   "material": "metal",
+   "color": "#4a4a4c",
+   "bind": "head"
+  },
+  {
+   "file": "harness",
+   "material": "leather",
+   "color": "#33241b",
+   "bind": "auto",
+   "bones": [
+    "spine",
+    "chest",
+    "clavL",
+    "clavR"
+   ]
+  },
+  {
+   "file": "harness_iron",
+   "material": "metal",
+   "color": "#4a4a4c",
+   "bind": "auto",
+   "bones": [
+    "spine",
+    "chest",
+    "clavL",
+    "clavR"
+   ]
+  },
+  {
+   "file": "gauge",
+   "material": "metal",
+   "color": "#4a4a4c",
+   "bind": "chest"
+  },
+  {
+   "file": "gauge_dial",
+   "material": "glow",
+   "color": "#a8fff0",
+   "bind": "chest"
+  },
+  {
+   "file": "boiler",
+   "material": "copper",
+   "color": "#5f8f7e",
+   "bind": "chest"
+  },
+  {
+   "file": "boiler_iron",
+   "material": "metal",
+   "color": "#4a4a4c",
+   "bind": "chest"
+  },
+  {
+   "file": "boiler_glow",
+   "material": "glow",
+   "color": "#a8fff0",
+   "bind": "chest"
+  },
+  {
+   "file": "cuff",
+   "material": "metal",
+   "color": "#4a4a4c",
+   "bind": "foreArmL",
+   "mirror": true
+  },
+  {
+   "file": "belt",
+   "material": "leather",
+   "color": "#33241b",
+   "bind": "hips"
+  },
+  {
+   "file": "belt_iron",
+   "material": "metal",
+   "color": "#4a4a4c",
+   "bind": "hips"
+  },
+  {
+   "file": "cloth_front",
+   "material": "cloth",
+   "color": "#a3967a",
+   "bind": "chain:clothFront"
+  },
+  {
+   "file": "cloth_back",
+   "material": "cloth",
+   "color": "#a3967a",
+   "bind": "chain:clothBack"
+  },
+  {
+   "file": "trousers",
+   "material": "cloth",
+   "color": "#2d2b2b",
+   "bind": "auto",
+   "bones": [
+    "hips",
+    "thighL",
+    "shinL",
+    "thighR",
+    "shinR"
+   ]
+  },
+  {
+   "file": "boot",
+   "material": "leather",
+   "color": "#2b211b",
+   "bind": "auto",
+   "mirror": true,
+   "bones": [
+    "shinL",
+    "footL"
+   ]
+  },
+  {
+   "file": "boot_iron",
+   "material": "metal",
+   "color": "#4a4a4c",
+   "bind": "auto",
+   "mirror": true,
+   "bones": [
+    "shinL",
+    "footL"
+   ]
+  }
+ ]
+}

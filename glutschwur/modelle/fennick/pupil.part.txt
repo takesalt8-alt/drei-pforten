@@ -1,0 +1,13 @@
+partdown 2
+part "Pupils" {
+  // Pupils on the irises
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#0d0c08"
+  made by cast
+  shape = sculpt([
+    group([ball([2.95, -6.3, 158.45], d: 2.92), keep(limb([[2.83, -5, 158.42], [2.83, -9, 158.42]], d: 0.62))]),
+    group([ball([-2.95, -6.3, 158.45], d: 2.92), keep(limb([[-3.07, -5, 158.42], [-3.07, -9, 158.42]], d: 0.62))])
+  ], blend: 0, detail: 0.06)
+  // Common origin of the figure: floor, middle
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

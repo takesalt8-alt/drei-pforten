@@ -1,0 +1,10 @@
+partdown 2
+part "Kesselglut" {
+  // Fahles Leuchten hinter dem Rost der Feuertuer
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#a8fff0"
+  sketch light_plan on xz(-18.6) { light = circle(d: 14) }
+  light = extrude(light_plan, 1.1, down: true)
+  // Gemeinsamer Ursprung der Figur: Boden, Mitte
+  frame root = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

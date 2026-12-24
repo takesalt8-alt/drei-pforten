@@ -1,0 +1,7 @@
+partdown 2
+assembly "Lage gauge" {
+  // Setzt das Teil aus seinen eigenen Achsen an seinen Platz an der Figur
+  use it = part("gauge.part")
+  frame seat = place(origin: [0, -20.6, 149.2], z: [0, -0.2419, 0.9703], x: [1, 0, 0])
+  joint at_seat = fixed(seat, it.root, same_way: true)
+}

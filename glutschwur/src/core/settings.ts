@@ -10,9 +10,9 @@ export const DEFAULT_KEYS: [Keys, Keys] = [
   { left: 'KeyA', right: 'KeyD', up: 'KeyW', down: 'KeyS', lp: 'KeyU', hp: 'KeyI', lk: 'KeyJ', hk: 'KeyK', block: 'Space', throw: 'KeyL', super: 'KeyO' },
   { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown', lp: 'Numpad4', hp: 'Numpad5', lk: 'Numpad1', hk: 'Numpad2', block: 'Numpad0', throw: 'Numpad3', super: 'Numpad6' },
 ];
-export interface Settings { master: number; music: number; sfx: number; quality: Quality; shake: boolean; level: 'leicht' | 'mittel' | 'schwer'; keys: [Keys, Keys]; p1: string; p2: string }
+export interface Settings { master: number; music: number; sfx: number; quality: Quality; shake: boolean; level: 'leicht' | 'mittel' | 'schwer'; keys: [Keys, Keys]; p1: string; p2: string; /** Arena-ID oder 'zufall' */ arena: string; /** Durchgespielte Arcade-Läufe: Kämpfer-ID und Stufe */ done: string[] }
 const KEY = 'glutschwur.v1';
-const base = (): Settings => ({ master: 0.8, music: 0.55, sfx: 0.9, quality: 'auto', shake: true, level: 'mittel', keys: structuredClone(DEFAULT_KEYS), p1: 'varek', p2: 'ilva' });
+const base = (): Settings => ({ master: 0.8, music: 0.55, sfx: 0.9, quality: 'auto', shake: true, level: 'mittel', keys: structuredClone(DEFAULT_KEYS), p1: 'varek', p2: 'ilva', arena: 'giesskathedrale', done: [] });
 
 export const settings: Settings = load();
 function load(): Settings {

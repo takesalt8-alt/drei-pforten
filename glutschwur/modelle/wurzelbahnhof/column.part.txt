@@ -1,0 +1,52 @@
+partdown 2
+part "Bahnhofssäule" {
+  material "Cast iron" (density: 0.0072 g/mm3)
+  color "#3a4340"
+  made by cast
+  or made by forge then weld
+  param tall: length = 600 in 450..750 "Höhe"
+  // Fußprofil, sitzt auf dem Steinsockel
+  sketch foot_half on xz { half = polygon([[0, 62], [33, 62], [33, 67], [29, 70], [29, 74], [35, 79], [36, 84], [35, 89], [29, 94], [27, 98], [27, 110], [24, 114], [0, 114]]) }
+  foot = revolve(foot_half, axis: y)
+  // Akanthusartige Blätter am Fuß
+  sketch low_leaf_plan on xz { leaf = polygon([[20, 100], [27, 100], [31, 116], [30, 132], [34, 142], [32, 147], [26, 143], [22, 128]], corner: 1.5) }
+  low_leaf = extrude(low_leaf_plan, 11, both: true)
+  low_leaf_edge = chamfer(edges(low_leaf.sides, low_leaf.start + low_leaf.end), 2.5)
+  low_leaves = spin(low_leaf + low_leaf_edge, count: 8, about: z)
+  // Kannelierter Schaft in zwei Stufen
+  sketch lower_plan on xy(112) { outline = circle(r: 23) - spin(polygon([[20.8, -1.8], [20.8, 1.8], [24.5, 4], [24.5, -4]]), count: 14) }
+  lower = extrude(lower_plan, 138)
+  sketch upper_plan on xy(262) { outline = circle(r: 19) - spin(polygon([[17, -1.5], [17, 1.5], [20.2, 3.3], [20.2, -3.3]]), count: 14) }
+  upper = extrude(upper_plan, tall - 262 - 78)
+  // Ringe am Schaft
+  sketch rings_half on xz { rings = polygon([[0, 246], [25, 246], [28, 249], [28, 253], [24, 256], [24, 262], [29, 266], [29, 271], [24, 275], [22, 280], [0, 280]]) + polygon([[0, tall - 108], [21, tall - 108], [24, tall - 105], [24, tall - 101], [21, tall - 98], [0, tall - 98]]) }
+  rings = revolve(rings_half, axis: y)
+  // Kapitell: Kelch und Deckplatte
+  sketch cap_half on xz { half = path([0, tall - 82], line([20, tall - 82]), line([25, tall - 78]), line([25, tall - 74]), line([20, tall - 71]), arc([38, tall - 26], radius: 62, way: cw), line([42, tall - 26]), line([42, tall - 20]), line([0, tall - 20])) }
+  cap = revolve(cap_half, axis: y)
+  sketch plate_plan on xy(tall - 20) { outline = turn(ngon(8, across: 104), 22.5 deg) }
+  plate = extrude(plate_plan, 20)
+  plate_edge = chamfer(edges(plate.start, plate.sides), 8)
+  // Blattkonsole: Rankenbogen mit durchbrochenem Kringel
+  let k = tall - 170
+  sketch bracket_plan on xz {
+    arm = polygon([[17, k], [23, k], [25, k + 26], [31, k + 53], [42, k + 79], [57, k + 101], [76, k + 118], [95, k + 130], [112, k + 138], [112, k + 150], [17, k + 150]])
+    eye = polygon([[28, k + 138], [27, k + 106], [30, k + 94], [38, k + 101], [51, k + 118], [66, k + 131], [72, k + 138]])
+    outline = arm - eye
+  }
+  bracket = extrude(bracket_plan, 9, both: true)
+  bracket_edge = chamfer(edges(bracket.sides, bracket.start + bracket.end), 1.6)
+  // Schnecke im Kringel
+  sketch curl_plan on xz { curl = stroke([[37, k + 146], [34, k + 134], [36, k + 122], [44, k + 118], [51, k + 123], [50, k + 130], [44, k + 130]], width: 4.5) }
+  curl = extrude(curl_plan, 7, both: true)
+  // Blätter, die sich vom Bogen lösen
+  sketch leaf_plan on xz { leaves = polygon([[22, k + 14], [31, k + 22], [42, k + 24], [38, k + 36], [28, k + 46]], corner: 1.2) + polygon([[36, k + 64], [48, k + 66], [60, k + 62], [60, k + 76], [50, k + 92]], corner: 1.2) + polygon([[66, k + 106], [78, k + 102], [90, k + 94], [94, k + 108], [88, k + 126]], corner: 1.2) }
+  leaves = extrude(leaf_plan, 15, both: true)
+  leaf_edge = chamfer(edges(leaves.sides, leaves.start + leaves.end), 3)
+  // Knauf am Ende
+  sketch drop_plan on xz { drop = polygon([[98, k + 150], [118, k + 150], [118, k + 140], [114, k + 134], [114, k + 126], [108, k + 118], [102, k + 126], [102, k + 134], [98, k + 140]]) }
+  drop = extrude(drop_plan, 16, both: true)
+  drop_edge = chamfer(edges(drop.sides, drop.start + drop.end), 3)
+  brackets = spin(bracket + bracket_edge + curl + leaves + leaf_edge + drop + drop_edge, count: 4, about: z)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -82,3 +82,16 @@ export function mix(from: Pose, to: Pose, k: number, out: Pose) {
   }
   return out;
 }
+
+/** Dieselbe Haltung, zur anderen Seite gedreht: vorn wird hinten, links und rechts tauschen */
+export function flip(p: Pose, out: Pose = new Float32Array(LEN)): Pose {
+  const q = p === out ? p.slice() : p;
+  out.set(q);
+  out[0] = -q[0];
+  for (const o of [I.H, I.C, I.N]) { out[o] = 180 - q[o]; out[o + 2] = -q[o + 2]; }
+  for (const [a, b, n] of [[I.L, I.R, 5], [I.l, I.r, 6]]) for (let j = 0; j < n; j++) { out[a + j] = q[b + j]; out[b + j] = q[a + j]; }
+  for (const o of [I.L, I.R, I.l, I.r]) out[o] = -out[o];
+  for (const o of [I.l, I.r]) out[o + 4] = 180 - out[o + 4];
+  out[I.T] = -q[I.T]; out[I.oL] = q[I.oR]; out[I.oR] = q[I.oL];
+  return out;
+}

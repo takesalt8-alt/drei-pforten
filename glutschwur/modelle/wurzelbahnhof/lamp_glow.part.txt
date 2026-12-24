@@ -1,0 +1,17 @@
+partdown 2
+part "Lampenblüten" {
+  material "Lamp glass" (density: 0.0025 g/mm3)
+  color "#ffd890"
+  made by cast
+  or made by form
+  // Glockenblüte aus Glas, unten in sechs Zipfel geöffnet
+  sketch bell_half on xz { bell = polygon([[40, -99], [47, -99], [51, -105], [53.5, -114], [56, -124], [61, -133], [66, -138], [60, -140], [54, -135], [40, -132]]) }
+  bell = revolve(bell_half, axis: y, at: 40)
+  // Leuchtender Stempel in der Mitte
+  sketch core_half on xz { core = polygon([[40, -130], [45, -132], [46, -138], [43, -143], [40, -145]]) }
+  core = revolve(core_half, axis: y, at: 40)
+  others = spin(bell + core, count: 3, about: z)
+  sketch notch_plan on xy(-124) { notches = spin(move(spin(polygon([[17, 0], [32, -9], [32, 9]]), count: 6), by: [40, 0]), count: 3) }
+  notches = cut(notch_plan, depth: 20)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

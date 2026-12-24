@@ -56,11 +56,7 @@ export class AI {
     if (me.state === 'held') { this.q = []; return op.move?.kind === 'throw' && op.t === 4 && this.rand() < L.tech ? B.TH : 0; }
     if (me.stunned || me.state === 'down' || me.state === 'getup') { this.q = []; this.route = []; return me.state === 'getup' && me.t > 16 && this.rand() < L.block ? this.blockMask(s, me) : 0; }
 
-    if (this.q.length) {
-      const k = this.q[0];
-      if (--k.n <= 0) this.q.shift();
-      return k.mask;
-    }
+    if (this.q.length) return this.next();
 
     // Combo fortsetzen, sobald ein Schlag sitzt
     if (me.state === 'attack' && me.contact === 1 && me.serial !== this.lastContact) {
@@ -83,6 +79,9 @@ export class AI {
     const threat = s.state === 'attack' && s.move && s.move.kind !== 'throw' && dist < reach(s.move) + 0.7;
     if (threat && this.judged !== s.serial) {
       this.judged = s.serial;
+      // Konter-Kämpfer halten dagegen, wenn noch Zeit für die Eingabe bleibt
+      const ctr = me.moves.list.find((x) => x.def.counter);
+      if (ctr && s.move!.startup - (s.t + L.react) > 1 && this.rand() < L.block * 0.6) { this.enqueue(ctr.def.input, me, 0); return this.next(); }
       if (this.rand() < L.block) {
         const g = s.move!.windows?.[0]?.guard ?? s.move!.guard;
         const right = this.rand() < 0.35 + L.block * 0.6;
@@ -112,15 +111,28 @@ export class AI {
     return 0;
   }
 
+  /** Nächster Tastendruck aus der Warteschlange */
+  private next() { const k = this.q[0]; if (--k.n <= 0) this.q.shift(); return k.mask; }
+
   private decide(m: Match, me: Fighter, op: Fighter, dist: number, fwd: number, back: number, L: (typeof LEVELS)[Level]) {
     const a = me.def.ai, r = this.rand(), aggr = a.aggression * L.aggr;
     if (op.state === 'down' || op.state === 'getup') {
       if (dist > 1.6) { this.walk = fwd; this.walkFor = 14; } else if (r < 0.4) { this.walk = back; this.walkFor = 10; }
       return;
     }
-    if (dist > a.range + 1.2) {
+    // Fernkämpfer weichen zurück, solange hinter ihnen Platz ist
+    const room = common.stageHalfWidth - Math.abs(me.x) > 0.7 || Math.sign(me.x) === me.facing;
+    if (a.keep && dist < a.keep && room && r < 0.42) {
+      const flee = me.moves.list.find((x) => x.def.kind === 'special' && x.def.invuln && (x.def.motion ?? []).some((q) => (q.vx ?? 0) < 0));
+      if (flee && dist < 1.5 && r < 0.14) this.enqueue(flee.def.input, me);
+      else if (dist < 2 && r < 0.26) this.q.push({ mask: back, n: 2 }, { mask: 0, n: 3 }, { mask: back, n: 2 });
+      else { this.walk = back; this.walkFor = 12 + Math.floor(this.rand() * 14); }
+      return;
+    }
+    const near = a.keep ? 0.4 : 1.2;
+    if (dist > a.range + near) {
       if (r < a.projectile && me.moves.list.some((x) => x.def.projectile)) {
-        const p = me.moves.list.filter((x) => x.def.projectile && x.def.kind === 'special');
+        const p = me.moves.list.filter((x) => x.def.projectile && x.def.kind === 'special' && !(x.def.projectile.vy && x.def.projectile.vy > 5));
         this.enqueue(p[Math.floor(this.rand() * p.length)].def.input, me);
       } else if (r < a.projectile + 0.18 * L.aggr) { this.q.push({ mask: fwd, n: 2 }, { mask: 0, n: 3 }, { mask: fwd, n: 2 }); }
       else if (r < a.projectile + 0.3 * L.aggr) { this.q.push({ mask: fwd | B.U, n: 4 }, { mask: 0, n: 20 }, { mask: this.rand() < 0.5 ? B.HK : B.HP, n: 2 }); this.route = ['LP', 'LP', 'HP']; }
@@ -128,13 +140,15 @@ export class AI {
       return;
     }
     if (dist > a.range) {
-      if (r < L.special) this.special(me);
+      if (r < L.special) this.special(me, dist);
       else if (r < 0.3 + aggr * 0.55) { this.walk = fwd; this.walkFor = 9 + Math.floor(this.rand() * 10); }
       else if (r < 0.95) { this.walk = back; this.walkFor = 6 + Math.floor(this.rand() * 14); }
       return;
     }
     // Schlagdistanz
     if (me.meter >= common.maxMeter && r < 0.12 * L.aggr) return this.enqueue('SU', me);
+    const cmd = me.moves.list.find((x) => x.def.grab && x.def.kind === 'special');
+    if (cmd && dist < cmd.def.range! && this.rand() < 0.2 * L.aggr) return this.enqueue(cmd.def.input, me);
     const blocking = op.state === 'block';
     if (dist < 1.05 && this.rand() < (blocking ? 0.45 : 0.14) * L.aggr) return this.enqueue('TH', me);
     if (r < aggr) {
@@ -143,7 +157,7 @@ export class AI {
       else if (mix < 0.7) this.enqueue('2HK', me);
       else if (mix < 0.8) this.enqueue('6HP', me);
       else if (mix < 0.9) { this.enqueue('2LK', me); this.route = ['2LP']; }
-      else this.special(me);
+      else this.special(me, dist);
     } else if (r < aggr + 0.2) { this.walk = back; this.walkFor = 10; }
     else { this.guard = 14; this.guardLow = this.rand() < 0.5; }
   }
@@ -154,8 +168,8 @@ export class AI {
     this.enqueue(this.route.shift()!, me);
   }
 
-  private special(me: Fighter) {
-    const list = me.moves.list.filter((x) => x.def.kind === 'special' && !x.def.projectile);
+  private special(me: Fighter, dist: number) {
+    const list = me.moves.list.filter((x) => x.def.kind === 'special' && x.pattern && !x.def.projectile && (!x.def.grab || dist < (x.def.range ?? 1) + 0.1));
     if (list.length) this.enqueue(list[Math.floor(this.rand() * list.length)].def.input, me);
   }
 

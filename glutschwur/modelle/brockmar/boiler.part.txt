@@ -1,0 +1,28 @@
+partdown 2
+part "Kessel" {
+  // Schiffskessel aus gruenspanigem Kupfer, traegt er auf dem Ruecken
+  material "Copper" (density: 0.0089 g/mm3)
+  color "#5f8f7e"
+  // Trommel mit gewoelbten Boeden, um die x-Achse gedreht
+  param radius: length = 17 in 14..20 "Radius der Trommel"
+  sketch half_plan on xy { half = path([-27.5, 0], line([-27.5, 4]), spline([[-26.4, 9.5], [-23.6, 14.2], [-20, radius]]), line([20, radius]), spline([[23.6, 14.2], [26.4, 9.5], [27.5, 4]]), line([27.5, 0])) }
+  drum = revolve(half_plan, axis: x)
+  // Aufgenietete Blechstreifen laengs der Trommel
+  sketch lap_plan on yz(-12.2) { lap = rect(5, 1.8, center: [0, radius]) }
+  lap = extrude(lap_plan, 24.4)
+  laps = spin(lap, count: 4, about: x)
+  lap_rivets_seat = chamfer(edges(lap.side(top), straight), 0.3)
+  // Zwei kurze gebogene Abgasrohre
+  pipe_left = tube(along: [[13.5, 0, 12], [13.5, 0, 29], [18.5, -9.5, 41.5]], d: 7, bend: 9)
+  pipe_right = tube(along: [[-13.5, 0, 12], [-13.5, 0, 29], [-18.5, -9.5, 41.5]], d: 7, bend: 9)
+  bore_left = cut(along: [[17, -6.65, 37.75], [19, -10.45, 42.75]], d: 5.4)
+  bore_right = cut(along: [[-17, -6.65, 37.75], [-19, -10.45, 42.75]], d: 5.4)
+  // Fuellstutzen in der Mitte
+  sketch neck_plan on xy(15) { neck = circle(d: 8) }
+  neck = extrude(neck_plan, 4.4)
+  sketch cap_plan on xy(19) { cap = ngon(8, across: 9.6) }
+  cap = extrude(cap_plan, 2.2)
+  cap_edge = chamfer(edges(cap.end), 0.5)
+  // Gemeinsamer Ursprung der Figur: Boden, Mitte
+  frame root = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

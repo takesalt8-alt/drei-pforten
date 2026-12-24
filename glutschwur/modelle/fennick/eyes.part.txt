@@ -1,0 +1,12 @@
+partdown 2
+part "Eyeballs" {
+  // Two eyeballs behind the lids
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ece8da"
+  made by cast
+  shape = sculpt([
+    ball([2.95, -6.3, 158.45], d: 2.8, pair: true)
+  ], blend: 0, detail: 0.06)
+  // Common origin of the figure: floor, middle
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

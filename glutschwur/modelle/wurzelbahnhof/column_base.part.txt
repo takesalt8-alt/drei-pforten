@@ -1,0 +1,26 @@
+partdown 2
+part "Säulensockel" {
+  material "Limestone" (density: 0.0024 g/mm3)
+  color "#6d6a5e"
+  made by carve
+  or made by cast as "Cast stone"
+  // Quadratische Stufe und achteckiger Block
+  sketch foot_plan on xy { outline = rect(110, 110) }
+  foot = extrude(foot_plan, 14)
+  foot_edge = chamfer(edges(foot.top, foot.sides) + edges(foot.sides, vertical), 3)
+  sketch block_plan on xy(14) { outline = turn(ngon(8, across: 92), 22.5 deg) }
+  block = extrude(block_plan, 46)
+  block_edge = chamfer(edges(block.end, block.sides), 5)
+  // Vertiefte Felder
+  sketch panel_plan on xz(46) { panel = rect(24, 28, center: [0, 35]) - rect(16, 20, center: [0, 35]) }
+  panel = cut(panel_plan, depth: 2.5)
+  panels = spin(panel, count: 8, about: z)
+  // Rundes Auflager
+  sketch seat_plan on xy(60) { seat = circle(r: 36) }
+  seat = extrude(seat_plan, 6)
+  seat_edge = chamfer(edges(seat.end), 3)
+  // Abgeschlagene Kanten
+  chip_low = cut(along: [[30, -60, 15], [62, -40, 8]], d: 14)
+  chip_high = cut(along: [[-52, -26, 58], [-30, -52, 64]], d: 13)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

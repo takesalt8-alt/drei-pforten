@@ -1,0 +1,22 @@
+partdown 2
+part "Pflanzenlampe" {
+  material "Cast iron" (density: 0.0072 g/mm3)
+  color "#3a4340"
+  made by cast
+  or made by forge then weld
+  // Deckenrosette und Stiel
+  sketch stem_half on xz { stem = polygon([[0, 0], [16, 0], [16, -3], [10, -7], [4.5, -10], [3, -14], [2.6, -50], [6, -53], [7.5, -57], [6, -61], [3, -64], [3, -78], [8, -82], [10, -88], [7, -95], [3, -99], [4.5, -104], [2, -110], [0, -116]]) }
+  stem = revolve(stem_half, axis: y)
+  // Drei Ranken tragen die Blüten
+  vine = tube(along: spline([[0, 0, -86], [13, 0, -76], [27, 0, -72], [38, 0, -80], [40, 0, -94]]), d: 4.4)
+  tendril = tube(along: spline([[14, 0, -76], [18, 0, -64], [28, 0, -58], [33, 0, -64], [27, 0, -67]]), d: 2.6)
+  // Kelch über jeder Blüte
+  sketch calyx_half on xz { calyx = polygon([[40, -90], [44, -90], [47, -95], [52, -100], [55, -109], [52, -108], [49, -103], [40, -100]]) }
+  calyx = revolve(calyx_half, axis: y, at: 40)
+  // Blätter an der Ranke
+  sketch leaf_plan on xz { leaf = polygon([[18, -74], [24, -84], [22, -97], [15, -106], [10, -97], [11, -84]], corner: 1.5) + polygon([[0, -53], [6, -53], [16, -46], [24, -38], [21, -50], [13, -57], [0, -58]]) }
+  leaf = extrude(leaf_plan, 3, both: true)
+  leaf_edge = chamfer(edges(leaf.start + leaf.end), 0.9)
+  arms = spin(vine + tendril + calyx + leaf + leaf_edge, count: 3, about: z)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

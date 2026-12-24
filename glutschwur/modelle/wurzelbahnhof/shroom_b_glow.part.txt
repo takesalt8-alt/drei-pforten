@@ -1,0 +1,33 @@
+partdown 2
+part "Baumpilze, Ränder" {
+  material "Lamp glass" (density: 0.0025 g/mm3)
+  color "#4fe3b4"
+  made by cast
+  or made by form
+  // Leuchtender Rand 1
+  sketch rim_0_plan on yz(3) { half = move(polygon([[-16, -0.3], [-16, 1.6], [-18, 1.6], [-19.7, 0.5], [-20, -0.6], [-19.4, -1.7], [-17.6, -2.2], [-12, -4], [-10, -4]]), by: [0, 60]) }
+  rim_0 = revolve(rim_0_plan, axis: y)
+  // Leuchtender Rand 2
+  sketch rim_1_plan on yz(-19) { half = move(polygon([[-13.6, -0.3], [-13.6, 1.6], [-15.3, 1.6], [-16.75, 0.5], [-17, -0.6], [-16.49, -1.7], [-14.96, -2.2], [-10.2, -3.4], [-8.5, -3.4]]), by: [0, 46]) }
+  rim_1 = revolve(rim_1_plan, axis: y)
+  // Leuchtender Rand 3
+  sketch rim_2_plan on yz(20) { half = move(polygon([[-17.6, -0.3], [-17.6, 1.6], [-19.8, 1.6], [-21.67, 0.5], [-22, -0.6], [-21.34, -1.7], [-19.36, -2.2], [-13.2, -4.4], [-11, -4.4]]), by: [0, 42]) }
+  rim_2 = revolve(rim_2_plan, axis: y)
+  // Leuchtender Rand 4
+  sketch rim_3_plan on yz(-6) { half = move(polygon([[-21.6, -0.3], [-21.6, 1.6], [-24.3, 1.6], [-26.59, 0.5], [-27, -0.6], [-26.19, -1.7], [-23.76, -2.2], [-16.2, -5.4], [-13.5, -5.4]]), by: [0, 30]) }
+  rim_3 = revolve(rim_3_plan, axis: y)
+  // Leuchtender Rand 5
+  sketch rim_4_plan on yz(-27) { half = move(polygon([[-11.2, -0.3], [-11.2, 1.6], [-12.6, 1.6], [-13.79, 0.5], [-14, -0.6], [-13.58, -1.7], [-12.32, -2.2], [-8.4, -2.8], [-7, -2.8]]), by: [0, 17]) }
+  rim_4 = revolve(rim_4_plan, axis: y)
+  // Leuchtender Rand 6
+  sketch rim_5_plan on yz(22) { half = move(polygon([[-14.4, -0.3], [-14.4, 1.6], [-16.2, 1.6], [-17.73, 0.5], [-18, -0.6], [-17.46, -1.7], [-15.84, -2.2], [-10.8, -3.6], [-9, -3.6]]), by: [0, 19]) }
+  rim_5 = revolve(rim_5_plan, axis: y)
+  // Leuchtender Rand 7
+  sketch rim_6_plan on yz(0) { half = move(polygon([[-12, -0.3], [-12, 1.6], [-13.5, 1.6], [-14.78, 0.5], [-15, -0.6], [-14.55, -1.7], [-13.2, -2.2], [-9, -3], [-7.5, -3]]), by: [0, 8]) }
+  rim_6 = revolve(rim_6_plan, axis: y)
+  // Leuchtender Rand 8
+  sketch rim_7_plan on yz(34) { half = move(polygon([[-6.4, -0.3], [-6.4, 1.6], [-7.2, 1.6], [-7.88, 0.5], [-8, -0.6], [-7.76, -1.7], [-7.04, -2.2], [-4.8, -1.6], [-4, -1.6]]), by: [0, 6]) }
+  rim_7 = revolve(rim_7_plan, axis: y)
+  wall_side = cut(below: xz)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

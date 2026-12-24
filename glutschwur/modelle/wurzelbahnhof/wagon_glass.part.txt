@@ -1,0 +1,16 @@
+partdown 2
+part "Fensterglas" {
+  material "Window glass" (density: 0.0025 g/mm3)
+  color "#3c5a50"
+  made by cut
+  or made by cast as "Slumped glass"
+  let win = formula(g, is: path([-34 - g, 120 - g], line([34 + g, 120 - g]), line([34 + g, 172]), arc([-34 - g, 172], through: [0, 206 + g])))
+
+  // Vorn: drei ganze Scheiben, zwei zersplitterte, eine fehlt
+  sketch front_plan on xz(90) { panes = move(win(1), by: [-385, 0]) + move(win(1), by: [75, 0]) + move(win(1), by: [375, 0]) + (polygon([[-220, 119], [-150, 119], [-150, 150], [-161, 143], [-169, 160], [-179, 138], [-191, 149], [-197, 131], [-209, 152], [-213, 171], [-220, 176]]) & move(win(1), by: [-185, 0])) + (polygon([[240, 119], [310, 119], [310, 150], [299, 143], [291, 160], [281, 138], [269, 149], [263, 131], [251, 152], [247, 171], [240, 176]]) & move(win(1), by: [275, 0])) + (polygon([[240, 171], [255, 176], [261, 190], [277, 183], [289, 196], [297, 186], [310, 172], [310, 208], [240, 208]]) & move(win(1), by: [275, 0])) }
+  front_panes = extrude(front_plan, 1.4)
+  // Hinten
+  sketch back_plan on xz(-91.5) { panes = move(win(1), by: [-385, 0]) + move(win(1), by: [175, 0]) + move(win(1), by: [275, 0]) + (polygon([[40, 119], [110, 119], [110, 150], [99, 143], [91, 160], [81, 138], [69, 149], [63, 131], [51, 152], [47, 171], [40, 176]]) & move(win(1), by: [75, 0])) + (polygon([[-220, 171], [-205, 176], [-199, 190], [-183, 183], [-171, 196], [-163, 186], [-150, 172], [-150, 208], [-220, 208]]) & move(win(1), by: [-185, 0])) }
+  back_panes = extrude(back_plan, 1.4)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

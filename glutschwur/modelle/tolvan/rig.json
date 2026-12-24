@@ -1,0 +1,483 @@
+{
+ "id": "tolvan",
+ "name": "Tolvan Ehrenklang",
+ "height": 182,
+ "joints": {
+  "hips": [
+   0,
+   0.6,
+   96
+  ],
+  "spine": [
+   0,
+   0.3,
+   106
+  ],
+  "chest": [
+   0,
+   0.4,
+   120
+  ],
+  "neck": [
+   0,
+   2.0,
+   150
+  ],
+  "head": [
+   0,
+   1.2,
+   159.5
+  ],
+  "headTop": [
+   0,
+   0.5,
+   182
+  ],
+  "clavL": [
+   3,
+   1.4,
+   146
+  ],
+  "shoulderL": [
+   17.6,
+   2,
+   144
+  ],
+  "elbowL": [
+   37,
+   2.4,
+   125
+  ],
+  "wristL": [
+   55.4,
+   0.6,
+   107.2
+  ],
+  "handEndL": [
+   61.9,
+   0.1,
+   100.4
+  ],
+  "hipL": [
+   9.2,
+   0.6,
+   92
+  ],
+  "kneeL": [
+   10.9,
+   0,
+   50
+  ],
+  "ankleL": [
+   11.4,
+   1.8,
+   9.4
+  ],
+  "toeL": [
+   12.6,
+   -14.6,
+   2.3
+  ]
+ },
+ "eyes": {
+  "center": [
+   3.05,
+   -7.2,
+   169.75
+  ],
+  "radius": 1.65
+ },
+ "chains": [
+  {
+   "name": "beard",
+   "parent": "head",
+   "points": [
+    [
+     0,
+     -9.2,
+     158.5
+    ],
+    [
+     0.2,
+     -11.2,
+     149
+    ],
+    [
+     0.2,
+     -13.2,
+     139
+    ],
+    [
+     -0.2,
+     -14.4,
+     127.5
+    ]
+   ]
+  },
+  {
+   "name": "tail",
+   "parent": "head",
+   "points": [
+    [
+     0,
+     10.4,
+     165
+    ],
+    [
+     0,
+     13.6,
+     152
+    ],
+    [
+     0,
+     14.4,
+     138
+    ],
+    [
+     0,
+     13.8,
+     120
+    ]
+   ]
+  },
+  {
+   "name": "panelFront",
+   "parent": "hips",
+   "points": [
+    [
+     0,
+     -13.4,
+     101
+    ],
+    [
+     0,
+     -17,
+     80
+    ],
+    [
+     0,
+     -17.4,
+     58
+    ],
+    [
+     0,
+     -17.9,
+     34
+    ]
+   ]
+  },
+  {
+   "name": "panelBack",
+   "parent": "hips",
+   "points": [
+    [
+     0,
+     14,
+     101
+    ],
+    [
+     0,
+     17.7,
+     79
+    ],
+    [
+     0,
+     18.8,
+     55
+    ],
+    [
+     0,
+     20.3,
+     28
+    ]
+   ]
+  },
+  {
+   "name": "sash",
+   "parent": "hips",
+   "points": [
+    [
+     3.9,
+     -13.1,
+     102.8
+    ],
+    [
+     4.2,
+     -17.2,
+     88.8
+    ],
+    [
+     4.7,
+     -19,
+     74.8
+    ],
+    [
+     3.6,
+     -20,
+     60.8
+    ]
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "file": "head",
+   "material": "skin",
+   "color": "#96704e",
+   "bind": "auto",
+   "bones": [
+    "chest",
+    "neck",
+    "head"
+   ]
+  },
+  {
+   "file": "hand_fist",
+   "material": "skin",
+   "color": "#96704e",
+   "bind": "handL",
+   "pose": "fist",
+   "mirror": true
+  },
+  {
+   "file": "hand_open",
+   "material": "skin",
+   "color": "#96704e",
+   "bind": "handL",
+   "pose": "open",
+   "mirror": true
+  },
+  {
+   "file": "eyes",
+   "material": "eyes",
+   "color": "#e8dfd0",
+   "bind": "head"
+  },
+  {
+   "file": "hair",
+   "material": "hair",
+   "color": "#a9a49a",
+   "bind": "head"
+  },
+  {
+   "file": "beard_top",
+   "material": "hair",
+   "color": "#a9a49a",
+   "bind": "head"
+  },
+  {
+   "file": "beard",
+   "material": "hair",
+   "color": "#a9a49a",
+   "bind": "chain:beard"
+  },
+  {
+   "file": "tail",
+   "material": "hair",
+   "color": "#a9a49a",
+   "bind": "chain:tail"
+  },
+  {
+   "file": "robe",
+   "material": "cloth",
+   "color": "#5c141a",
+   "bind": "auto",
+   "bones": [
+    "hips",
+    "spine",
+    "chest",
+    "clavL",
+    "upperArmL",
+    "clavR",
+    "upperArmR"
+   ]
+  },
+  {
+   "file": "lapels",
+   "material": "cloth",
+   "color": "#211f24",
+   "bind": "auto",
+   "bones": [
+    "hips",
+    "spine",
+    "chest",
+    "clavL",
+    "clavR"
+   ]
+  },
+  {
+   "file": "piping",
+   "material": "copper",
+   "color": "#96682f",
+   "bind": "auto",
+   "bones": [
+    "hips",
+    "spine",
+    "chest",
+    "clavL",
+    "upperArmL",
+    "clavR",
+    "upperArmR"
+   ]
+  },
+  {
+   "file": "arms",
+   "material": "cloth",
+   "color": "#262329",
+   "bind": "auto",
+   "bones": [
+    "upperArmL",
+    "foreArmL",
+    "upperArmR",
+    "foreArmR"
+   ]
+  },
+  {
+   "file": "sash",
+   "material": "cloth",
+   "color": "#19171b",
+   "bind": "auto",
+   "bones": [
+    "hips",
+    "spine"
+   ]
+  },
+  {
+   "file": "sash_ends",
+   "material": "cloth",
+   "color": "#19171b",
+   "bind": "chain:sash"
+  },
+  {
+   "file": "panel_front",
+   "material": "cloth",
+   "color": "#5c141a",
+   "bind": "chain:panelFront"
+  },
+  {
+   "file": "panel_front_under",
+   "material": "cloth",
+   "color": "#1a181c",
+   "bind": "chain:panelFront"
+  },
+  {
+   "file": "panel_back",
+   "material": "cloth",
+   "color": "#5c141a",
+   "bind": "chain:panelBack"
+  },
+  {
+   "file": "panel_back_under",
+   "material": "cloth",
+   "color": "#1a181c",
+   "bind": "chain:panelBack"
+  },
+  {
+   "file": "trousers",
+   "material": "cloth",
+   "color": "#1f1d24",
+   "bind": "auto",
+   "bones": [
+    "hips",
+    "thighL",
+    "shinL",
+    "thighR",
+    "shinR"
+   ]
+  },
+  {
+   "file": "shin_wraps",
+   "material": "cloth",
+   "color": "#4a4038",
+   "bind": "shinL",
+   "mirror": true
+  },
+  {
+   "file": "shoes",
+   "material": "cloth",
+   "color": "#17161a",
+   "bind": "auto",
+   "bones": [
+    "shinL",
+    "footL"
+   ],
+   "mirror": true
+  },
+  {
+   "file": "ear_discs",
+   "material": "copper",
+   "color": "#96682f",
+   "bind": "head"
+  },
+  {
+   "file": "beard_ring",
+   "material": "copper",
+   "color": "#96682f",
+   "bind": "chain:beard"
+  },
+  {
+   "file": "tail_ring",
+   "material": "copper",
+   "color": "#96682f",
+   "bind": "chain:tail"
+  },
+  {
+   "file": "shoulder_plates",
+   "material": "copper",
+   "color": "#96682f",
+   "bind": "upperArmL",
+   "mirror": true
+  },
+  {
+   "file": "bracers",
+   "material": "copper",
+   "color": "#96682f",
+   "bind": "foreArmL",
+   "mirror": true
+  },
+  {
+   "file": "pendant",
+   "material": "copper",
+   "color": "#96682f",
+   "bind": "chest"
+  },
+  {
+   "file": "sash_bells",
+   "material": "copper",
+   "color": "#96682f",
+   "bind": "hips"
+  },
+  {
+   "file": "end_bells",
+   "material": "copper",
+   "color": "#96682f",
+   "bind": "chain:sash"
+  },
+  {
+   "file": "emblem",
+   "material": "copper",
+   "color": "#96682f",
+   "bind": "chain:panelFront"
+  },
+  {
+   "file": "glow_shoulder",
+   "material": "glow",
+   "color": "#ffc04a",
+   "bind": "upperArmL",
+   "mirror": true
+  },
+  {
+   "file": "glow_bracer",
+   "material": "glow",
+   "color": "#ffc04a",
+   "bind": "foreArmL",
+   "mirror": true
+  },
+  {
+   "file": "glow_pendant",
+   "material": "glow",
+   "color": "#ffc04a",
+   "bind": "chest"
+  }
+ ]
+}

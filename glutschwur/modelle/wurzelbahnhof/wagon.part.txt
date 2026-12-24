@@ -1,0 +1,95 @@
+partdown 2
+part "U-Bahn-Wagen, Wrack" {
+  material "Cast iron" (density: 0.0072 g/mm3)
+  color "#4a5a4c"
+  made by cast
+  or made by forge then weld
+  let win = formula(g, is: path([-34 - g, 120 - g], line([34 + g, 120 - g]), line([34 + g, 172]), arc([-34 - g, 172], through: [0, 206 + g])))
+
+  // Wagenkasten als Hohlprofil mit Oberlichtdach
+  sketch body_plan on yz(-430) { outline = polygon([[-90, 62], [-95, 74], [-95, 216], [-92, 234], [-84, 248], [-68, 260], [-46, 268], [-44, 283], [-32, 292], [0, 296], [32, 292], [44, 283], [46, 268], [68, 260], [84, 248], [92, 234], [95, 216], [95, 74], [90, 62]]) - polygon([[-86, 69], [-88, 78], [-88, 214], [-85, 230], [-78, 242], [-64, 253], [-40, 261], [-38, 278], [-28, 285], [0, 288], [28, 285], [38, 278], [40, 261], [64, 253], [78, 242], [85, 230], [88, 214], [88, 78], [86, 69]]) }
+  body = extrude(body_plan, 860)
+  // Stirnwände mit Durchgang
+  sketch end_plan on yz(-430) { outline = polygon([[-90, 62], [-95, 74], [-95, 216], [-92, 234], [-84, 248], [-68, 260], [-46, 268], [-44, 283], [-32, 292], [0, 296], [32, 292], [44, 283], [46, 268], [68, 260], [84, 248], [92, 234], [95, 216], [95, 74], [90, 62]]) - rect(56, 130, center: [0, 137], corner: 6) }
+  end_left = extrude(end_plan, 8)
+  end_right = mirror(end_left, across: yz)
+  // Bogenfenster in beiden Längswänden
+  sketch window_plan on xz { windows = move(win(0), by: [-385, 0]) + move(win(0), by: [-185, 0]) + move(win(0), by: [75, 0]) + move(win(0), by: [175, 0]) + move(win(0), by: [275, 0]) + move(win(0), by: [375, 0]) }
+  windows = cut(window_plan)
+  // Türöffnung vorn
+  sketch door_plan on xz(100) { door = rect(110, 142, center: [-55, 143], corner: [0, 0, 9, 9]) }
+  door = cut(door_plan, depth: 30)
+  // Fehlendes Blech unten rechts, Spanten liegen frei
+  sketch torn_plan on xz(100) { torn = polygon([[228, 112], [225, 97], [232, 88], [228, 77], [252, 79], [262, 74], [290, 77], [312, 73], [334, 78], [329, 92], [335, 101], [330, 112], [300, 109], [282, 113], [258, 108]]) }
+  torn = cut(torn_plan, depth: 20)
+  sketch rib_plan on xz(82) { ribs = rect(6, 50, center: [246, 92]) + rect(6, 50, center: [281, 92]) + rect(6, 50, center: [315, 92]) + rect(120, 5, center: [280, 94]) }
+  ribs = extrude(rib_plan, 8)
+  // Aufgerissene Dachkante
+  sketch gash_plan on xy(300) { gash = polygon([[176, -110], [184, -78], [180, -62], [206, -50], [230, -56], [262, -47], [288, -52], [316, -49], [324, -66], [340, -80], [336, -110]]) }
+  gash = cut(gash_plan, depth: 63)
+  // Hochgebogene Dachbleche
+  sketch peel_one_plan on yz(184) { peel = stroke([[-42, 266], [-56, 272], [-70, 283], [-80, 297], [-84, 310]], width: 2.6) }
+  peel_one = extrude(peel_one_plan, 52)
+  sketch peel_two_plan on yz(238) { peel = stroke([[-42, 266], [-60, 270], [-80, 276], [-98, 275], [-108, 266], [-107, 256]], width: 2.6) }
+  peel_two = extrude(peel_two_plan, 44)
+  sketch peel_three_plan on yz(284) { peel = stroke([[-42, 266], [-58, 269], [-74, 277], [-88, 288]], width: 2.6) }
+  peel_three = extrude(peel_three_plan, 36)
+  // Deckstreifen zwischen den Fenstern und Dachrinne
+  sketch strip_plan on xz(94) { strips = rect(7, 146, center: [-424, 145]) + rect(7, 146, center: [-340, 145]) + rect(7, 146, center: [-230, 145]) + rect(7, 146, center: [-138, 145]) + rect(7, 146, center: [30, 145]) + rect(7, 146, center: [125, 145]) + rect(7, 146, center: [225, 145]) + rect(7, 146, center: [325, 145]) + rect(7, 146, center: [424, 145]) + rect(300, 5, center: [-279, 229]) + rect(170, 5, center: [95, 229]) + rect(94, 5, center: [383, 229]) + rect(150, 4, center: [-55, 224]) }
+  strips = extrude(strip_plan, 3)
+  // Nietreihen
+  let rivet_spots = [[-420, 80], [-420, 220], [-403, 80], [-403, 220], [-386, 80], [-386, 220], [-369, 80], [-369, 220], [-352, 80], [-352, 220], [-335, 80], [-335, 220], [-318, 80], [-318, 220], [-301, 80], [-301, 220], [-284, 80], [-284, 220], [-267, 80], [-267, 220], [-250, 80], [-250, 220], [-233, 80], [-233, 220], [-216, 80], [-216, 220], [-199, 80], [-199, 220], [-182, 80], [-182, 220], [-165, 80], [-165, 220], [-148, 80], [-148, 220], [-131, 80], [-131, 220], [22, 80], [22, 220], [39, 80], [39, 220], [56, 80], [56, 220], [73, 80], [73, 220], [90, 80], [90, 220], [107, 80], [107, 220], [124, 80], [124, 220], [141, 80], [141, 220], [158, 80], [158, 220], [175, 80], [175, 220], [192, 80], [192, 220], [209, 80], [209, 220], [226, 220], [243, 220], [260, 220], [277, 220], [294, 220], [311, 220], [328, 220], [345, 80], [345, 220], [362, 80], [362, 220], [379, 80], [379, 220], [396, 80], [396, 220], [413, 80], [413, 220], [-120, 84], [12, 84], [-120, 100], [12, 100], [-120, 116], [12, 116], [-120, 132], [12, 132], [-120, 148], [12, 148], [-120, 164], [12, 164], [-120, 180], [12, 180], [-120, 196], [12, 196], [-120, 212], [12, 212]]
+  sketch rivet_plan on xz(94.5) { rivets = repeat(ngon(6, across: 4.6), at: rivet_spots) }
+  rivets = extrude(rivet_plan, 2.2)
+  // Rechter Türflügel hängt schief, linker schaut aus der Tasche
+  sketch leaf_plan on xz(86) {
+    leaf = turn(rect(58, 141, center: [0, 0]) - rect(36, 58, center: [0, 24], corner: 8), 2.6 deg)
+    outline = move(leaf, by: [-27, 140])
+  }
+  leaf = extrude(leaf_plan, 5)
+  sketch leaf_panel_plan on xz(90.5) { outline = move(turn(rect(38, 44, center: [0, -40]) - rect(30, 36, center: [0, -40]), 2.6 deg), by: [-27, 140]) }
+  leaf_panel = extrude(leaf_panel_plan, 2.4)
+  sketch left_leaf_plan on xz(86) { left_leaf = rect(24, 142, center: [-104, 141]) }
+  left_leaf = extrude(left_leaf_plan, 5)
+  // Trittbrett
+  sketch step_plan on xy(52) { step = rect(126, 22, center: [-55, -100]) }
+  step = extrude(step_plan, 4)
+  sketch step_arm_plan on xy(53) { arms = rect(6, 30, center: [-108, -92]) + rect(6, 30, center: [-2, -92]) }
+  step_arms = extrude(step_arm_plan, 12)
+  // Längsträger und Gerätekästen
+  sketch sill_plan on xy(48) { sills = rect(850, 12, center: [0, -76]) + rect(850, 12, center: [0, 76]) + rect(12, 160, center: [-419, 0]) + rect(12, 160, center: [419, 0]) + rect(12, 160, center: [-300, 0]) + rect(12, 160, center: [300, 0]) }
+  sills = extrude(sill_plan, 16)
+  sketch box_plan on xy(18) { boxes = rect(92, 44, center: [40, -58], corner: 3) + rect(54, 40, center: [-150, -56], corner: 3) + rect(60, 40, center: [130, 40], corner: 3) }
+  boxes = extrude(box_plan, 32)
+  box_edge = chamfer(edges(boxes.start), 3)
+  sketch lid_plan on xz(79) { lids = rect(38, 22, center: [18, 33]) + rect(38, 22, center: [62, 33]) + rect(40, 20, center: [-150, 33]) }
+  lids = extrude(lid_plan, 3)
+  // Drehgestelle: Räder, Achslager, Rahmen
+  sketch wheel_plan on xz(45) { wheels = circle(r: 25, center: [-346, 25]) + circle(r: 25, center: [-254, 25]) + circle(r: 25, center: [254, 25]) + circle(r: 25, center: [346, 25]) }
+  wheels = extrude(wheel_plan, 10)
+  wheel_edge = chamfer(edges(wheels.end), 2)
+  sketch hub_plan on xz(53) { hubs = circle(r: 10, center: [-346, 25]) + circle(r: 10, center: [-254, 25]) + circle(r: 10, center: [254, 25]) + circle(r: 10, center: [346, 25]) }
+  hubs = extrude(hub_plan, 25)
+  sketch bogie_plan on xz(70) { bogies = polygon([[-374, 34], [-360, 20], [-334, 20], [-324, 34], [-318, 20], [-282, 20], [-276, 34], [-266, 20], [-240, 20], [-226, 34], [-234, 44], [-278, 50], [-322, 50], [-366, 44]]) + polygon([[226, 34], [240, 20], [266, 20], [276, 34], [282, 20], [318, 20], [324, 34], [334, 20], [360, 20], [374, 34], [366, 44], [322, 50], [278, 50], [234, 44]]) }
+  bogies = extrude(bogie_plan, 8)
+  bogie_edge = chamfer(edges(bogies.end), 1.6)
+  other_bogies = mirror(wheels + wheel_edge + hubs + bogies + bogie_edge, across: xz)
+  sketch axle_plan on xz { axles = circle(r: 4, center: [-346, 25]) + circle(r: 4, center: [-254, 25]) + circle(r: 4, center: [254, 25]) + circle(r: 4, center: [346, 25]) + rect(44, 14, center: [-300, 43]) + rect(44, 14, center: [300, 43]) }
+  axles = extrude(axle_plan, 142, both: true)
+  // Puffer
+  sketch buffer_half on xz { buffers = polygon([[424, 58], [440, 58], [440, 61], [445, 61], [445, 66], [450, 66], [450, 54], [424, 54]]) }
+  buffer_right = revolve(buffer_half, axis: x, at: 54)
+  buffer_left = mirror(buffer_right, across: yz)
+  // Haltestangen und Sitzbank im Innern
+  sketch pole_plan on xy(66) { poles = circle(r: 1.8, center: [-330, -20]) + circle(r: 1.8, center: [-240, 20]) + circle(r: 1.8, center: [-120, -10]) + circle(r: 1.8, center: [40, 10]) + circle(r: 1.8, center: [125, -24]) + circle(r: 1.8, center: [230, 18]) + circle(r: 1.8, center: [330, -16]) }
+  poles = extrude(pole_plan, 216)
+  sketch seat_plan on yz(-420) { seat = polygon([[50, 66], [50, 100], [70, 104], [80, 118], [89, 118], [89, 66]]) }
+  seat = extrude(seat_plan, 840)
+  // Pendel der Lampen
+  sketch pendant_plan on xy(208) { pendants = circle(r: 1.4, center: [-385, -30]) + circle(r: 1.4, center: [-185, -30]) + circle(r: 1.4, center: [75, -30]) + circle(r: 1.4, center: [275, -30]) }
+  pendants = extrude(pendant_plan, 60)
+  sketch hood_half on xz(30) { hood = polygon([[-385, 214], [-382, 214], [-373, 206], [-373, 204], [-385, 207]]) }
+  hood = revolve(hood_half, axis: y, at: -385)
+  hoods = repeat(hood, at: [[-385, 0, 0], [-185, 0, 0], [75, 0, 0], [275, 0, 0]])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

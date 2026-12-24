@@ -1,0 +1,12 @@
+partdown 2
+part "Monocle lens" {
+  // Round ground crystal before her right eye
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#d9ccff"
+  made by cast
+  shape = sculpt([
+    group([ball([0, 0, 0], d: [5.2, 1.5, 5.2])], at: [-3.2, -9.5, 166.9], turn: [0, 0, 9 deg])
+  ], blend: 0, detail: 0.12)
+  // Common origin of the figure: floor, middle
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
