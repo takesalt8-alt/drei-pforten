@@ -64,8 +64,8 @@ function mund([x, y, s], zahn) {
   return `<g transform="translate(${x} ${y}) scale(${s})"><g class="mund froh">${offen(1)}</g><g class="mund jubel">${offen(1.3)}</g><g class="mund doof">${strich('M-20 18q20-22 40 0', 7)}</g></g>`;
 }
 // ohne: Hut, Brauen und anderes Zubehör weglassen (für Verkleidungen)
-function koerper(i, { ohne, augen, mund: eigen } = {}) {
-  const f = FIGUREN[i], [ax, ay] = f.a, [d, e] = f.dick ? [34, 21] : [22, 11];
+function koerper(i, { ohne, augen, mund: eigen, farbe } = {}) {
+  const f = farbe ? { ...FIGUREN[i], f: farbe, hinter: '' } : FIGUREN[i], [ax, ay] = f.a, [d, e] = f.dick ? [34, 21] : [22, 11];
   const arm = p => spiegel(strich(p, d) + strich(p, e, f.f));
   return `<g class="koerper">
     ${f.fuss ?? spiegel(flaeche('M60 198q-22 0-24 16h42v-16z', f.f))}
@@ -116,6 +116,20 @@ const BILDER = {
     + spiegel(`<g class="wackel" style="transform-origin:26px 120px">${flaeche('M8 136q-10-26-6-46 6-6 10 0l3 18 0-32q6-8 11 0l2 30 5-30q7-6 11 1l-3 34 8-14q8-3 9 5l-14 36q-14 14-36-2z', '#fff', 5)}</g>`),
   eher: () => setz(6, 45, 62, .55, 'doof') + `<g transform="translate(46 62) rotate(34) scale(.62)">${hand()}</g><g transform="translate(158 58) rotate(146) scale(.62 -.62)">${hand('#a9683c')}</g><g transform="translate(42 192) rotate(-28) scale(.62)">${hand('#ffb98a')}</g><g transform="translate(162 190) rotate(208) scale(.62 -.62)">${hand('#ffe1c4')}</g>`,
   wahrheit: () => setz(3, 18, 40, .88, 'jubel') + `<ellipse cx="70" cy="42" rx="30" ry="10" fill="none" stroke="${K}" stroke-width="16"/><ellipse cx="70" cy="42" rx="30" ry="10" fill="none" stroke="#ffd023" stroke-width="7"/>` + flaeche('M126 70q-4-30 24-46 14 26 2 58z', '#f5323c') + strich('M176 176q30-6 20-40', 8) + flaeche('M184 136l14-22 12 24z', '#f5323c', 5),
+  tauchen: () => `<g opacity=".9">${[[30, 40, 9], [170, 30, 12], [184, 66, 7], [18, 84, 6]].map(([x, y, q]) => kreis(x, y, q, '#d8f5ff', 4)).join('')}</g>` + setz(4, 30, 42, .72, 'jubel', { ohne: true })
+    + `<circle cx="102" cy="112" r="64" fill="#c9f1ff" opacity=".35"/><circle cx="102" cy="112" r="64" fill="none" stroke="${K}" stroke-width="16"/><circle cx="102" cy="112" r="64" fill="none" stroke="#ffcf1f" stroke-width="7"/>${strich('M62 84q12-20 32-24', 8, '#fff')}`
+    + flaeche('M50 166q52 28 104 0l10 18q-62 32-124 0z', '#ff8a1f') + `<g class="wackel" style="transform-origin:170px 180px"><g transform="translate(142 150) scale(.5)">${TIERE.krill().replace(/<\/?svg[^>]*>/g, '')}</g></g>`,
+  finger: () => [['#f5323c', 22, 188], ['#ffcf1f', 74, 206], ['#24ab5e', 128, 206], ['#2fa4ff', 180, 188], ['#ffcf1f', 16, 70], ['#24ab5e', 184, 66]].map(([f, x, y]) => `<ellipse cx="${x}" cy="${y}" rx="23" ry="14" fill="${f}" stroke="${K}" stroke-width="6"/>`).join('')
+    + ['M70 122Q112 150 128 204', 'M130 122Q88 150 74 204', 'M64 112Q30 140 22 186', 'M136 112Q170 140 180 186', 'M58 96Q20 100 16 68', 'M142 96Q184 104 184 64'].map(d => strich(d, 25) + strich(d, 14, '#9a5cf5')).join('') + setz(3, 38, 4, .62, 'doof', { ohne: true, farbe: '#9a5cf5' }),
   duell: () => setz(0, -8, 74, .56, 'jubel') + setz(5, 96, 74, .56, 'jubel') + `<g class="wackel" style="transform-origin:100px 70px"><g transform="translate(100 74) scale(.95)">${blitz}</g></g>` + flaeche('M58 214q0-20 42-20t42 20z', '#8a94a8') + flaeche('M72 198q0-24 28-24t28 24q-28 8-56 0z', '#f5323c'),
+};
+// Meeresbewohner für den Tauchgang
+const TIERE = {
+  fisch: (f = '#ff8a1f') => `<svg viewBox="0 0 120 80">${flaeche('M84 40l32-26q-8 26 0 52z', f)}${flaeche('M6 42Q34 2 88 38 46 82 6 42z', f)}${strich('M52 22q12 18 0 40', 5, '#fff')}<circle cx="28" cy="36" r="8" fill="#fff" stroke="${K}" stroke-width="4"/><circle cx="26" cy="36" r="3.5" fill="${K}"/></svg>`,
+  schildkroete: () => `<svg viewBox="0 0 140 100">${flaeche('M44 66q-22 6-28 24 22 4 40-16zM92 66q22 6 28 24-22 4-40-16z', '#6fd13c')}${flaeche('M100 50q8-26 26-22 16 6 8 22-10 14-30 12z', '#6fd13c')}${flaeche('M20 62Q26 14 66 14t46 48q-46 18-92 0z', '#1d8a4c')}${strich('M50 22l-6 44M84 22l6 44M30 42h74', 5, '#0b5a2e')}<circle cx="122" cy="40" r="4" fill="${K}"/></svg>`,
+  qualle: () => `<svg viewBox="0 0 100 140">${strich('M24 60q-10 24 2 40t-2 34M42 62q-8 26 2 42t0 32M60 62q8 26-2 42t2 32M78 60q10 24-2 40t4 34', 7, '#ffb3dc')}${flaeche('M10 62Q12 8 50 8t40 54q-10 10-20 0-10 10-20 0-10 10-20 0-10 10-20 0z', '#ff8cc6')}<circle cx="38" cy="42" r="5" fill="${K}"/><circle cx="62" cy="42" r="5" fill="${K}"/>${strich('M42 52q8 6 16 0', 4)}</svg>`,
+  angler: () => `<svg viewBox="0 0 160 120"><circle cx="34" cy="22" r="26" fill="#fff7a8" opacity=".35"/>${strich('M84 38Q74 2 38 20', 5)}<circle cx="34" cy="22" r="9" fill="#fff36b" stroke="${K}" stroke-width="4"/>${flaeche('M126 66l30-24q-6 26 2 50z', '#5b4a8a')}${flaeche('M10 70Q28 26 84 34q48 8 48 38 0 34-56 40Q18 112 10 70z', '#5b4a8a')}${flaeche('M12 74q34-14 62 2-8 26-34 26T12 74z', '#8d1230', 5)}<path d="M18 74l5 13 6-15 7 14 6-15 7 15 6-13 6 13 5-11M26 100l6-12 7 14 7-13 7 9" fill="#fff" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><circle cx="66" cy="54" r="10" fill="#fff" stroke="${K}" stroke-width="4"/><circle cx="63" cy="54" r="4" fill="${K}"/></svg>`,
+  kalmar: () => `<svg viewBox="0 0 100 170">${strich('M32 92q-16 30-4 64M44 96q-8 36 2 66M58 96q8 36-2 66M70 92q16 30 4 64', 9)}${strich('M32 92q-16 30-4 64M44 96q-8 36 2 66M58 96q8 36-2 66M70 92q16 30 4 64', 3.5, '#ff6f61')}${flaeche('M50 6q30 26 32 50l-8 44q-24 10-48 0l-8-44Q20 32 50 6z', '#ff6f61')}<circle cx="38" cy="78" r="9" fill="#fff" stroke="${K}" stroke-width="4"/><circle cx="62" cy="78" r="9" fill="#fff" stroke="${K}" stroke-width="4"/><circle cx="38" cy="79" r="4" fill="${K}"/><circle cx="62" cy="79" r="4" fill="${K}"/></svg>`,
+  krill: () => `<svg viewBox="0 0 120 70">${strich('M24 24Q8 8 0 12M24 26Q8 24 2 30', 4)}${strich('M42 46l-6 18M56 48l-4 18M70 48v18M82 44l4 18', 4)}${flaeche('M18 30q20-24 54-18t38 34l-10 8Q70 56 42 48 22 44 18 30z', '#ff9d8a')}${strich('M52 14l-4 34M70 14l-2 38M88 24l-6 28', 3, '#c9503c')}<circle cx="30" cy="28" r="5" fill="${K}"/></svg>`,
 };
 const bild = id => `<svg class="bild" viewBox="0 0 200 224" aria-hidden="true">${BILDER[id]()}</svg>`;

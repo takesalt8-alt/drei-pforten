@@ -64,12 +64,14 @@ Wortspiel für ein Handy und 2 bis 12 Leute (Ordner `heissekartoffel/`). Eine Ka
 
 **Quellen:** Schriften Lilita One und Nunito (SIL Open Font License). Zeichnungen und Geräusche entstehen per Code.
 
-# Partykiste – acht Partyspiele für ein Handy
+# Partykiste – zehn Partyspiele für ein Handy
 
-Sammlung kurzer Minispiele für 2 bis 12 Leute, bei der ein einziges Handy herumgeht (Ordner `partykiste/`). Dabei sind Kritzeln, Wer ist der Spion?, Stirnraten, Verbotene Wörter, Pantomime, Wer würde eher?, Wahrheit oder Pflicht und Reaktionsduell. Zu zweit gelten angepasste Regeln, nur der Spion braucht drei Leute. Jeder bekommt eine eigene Monsterfigur. Ihr sucht ein Spiel aus oder startet den Partymix mit 5, 10 oder 15 Runden. Punkte zählen über alle Spiele, am Ende kommt die Siegerehrung. Familienfreundlich, ohne Alkohol. Spielen: https://takesalt8-alt.github.io/drei-pforten/partykiste/
+Sammlung kurzer Minispiele für 2 bis 12 Leute, bei der ein einziges Handy herumgeht (Ordner `partykiste/`). Dabei sind Kritzeln, Wer ist der Spion?, Stirnraten, Verbotene Wörter, Pantomime, Wer würde eher?, Wahrheit oder Pflicht, Reaktionsduell, Tieftaucher und Fingersalat. Zu zweit gelten angepasste Regeln, nur der Spion braucht drei Leute. Jeder bekommt eine eigene Monsterfigur. Ihr sucht ein Spiel aus oder startet den Partymix mit 5, 10 oder 15 Runden. Punkte zählen über alle Spiele, am Ende kommt die Siegerehrung. Familienfreundlich, ohne Alkohol. Spielen: https://takesalt8-alt.github.io/drei-pforten/partykiste/
 
 **Inhalte:** Mindestens 100 Begriffe, Fragen oder Aufgaben je Spiel, ohne Wiederholung, bis alles dran war. Eigene Wörter und Fragen lassen sich im Spiel hinzufügen und kommen öfter dran.
 
-**Technik:** Kein Build-Schritt, keine fremden Server, läuft offline und lässt sich zum Startbildschirm hinzufügen. Wörter und Fragen stehen in `js/inhalte.js`, die Minispiele in `js/spiele.js`, Uhr und gemeinsame Bildschirme in `js/buehne.js`, Ablauf und Punkte in `js/main.js`, Figuren in `js/figuren.js`, Geräusche in `js/ton.js`. Namen, Punkte und eigene Wörter liegen lokal im Browser.
+**Tieftaucher:** Angelehnt an Krillion. Zu sieben Kategorien tippt jeder heimlich ein Wort, seltene Wörter bringen bis zu 1.000 Meter Tiefe. Die Antwortlisten in `js/kategorien.js` sind von häufig nach selten sortiert, die Reihenfolge ist geschätzt. Fehlt ein Wort, entscheidet die Runde.
+
+**Technik:** Kein Build-Schritt, keine fremden Server, läuft offline und lässt sich zum Startbildschirm hinzufügen. Wörter und Fragen stehen in `js/inhalte.js`, die Minispiele in `js/spiele.js`, `js/tauchen.js` und `js/finger.js`, Uhr und gemeinsame Bildschirme in `js/buehne.js`, Ablauf und Punkte in `js/main.js`, Figuren in `js/figuren.js`, Geräusche in `js/ton.js`. Namen, Punkte und eigene Wörter liegen lokal im Browser.
 
 **Quellen:** Schriften Titan One und Baloo 2 (SIL Open Font License). Zeichnungen und Geräusche entstehen per Code.

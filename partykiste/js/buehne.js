@@ -124,7 +124,8 @@ function waehle(anzahl) {
   return l;
 }
 // Zieht ohne Wiederholung, bis alles dran war. Eigene Begriffe kommen bevorzugt.
-function zieh(topf) {
+// meiden: Funktion, die Einträge für diesen Zug ausschließt.
+function zieh(topf, meiden) {
   const schluessel = x => x.w ?? x, weg = () => new Set(benutzt[topf] || []);
   const frei = (l, w) => (l || []).filter(x => !w.has(schluessel(x)));
   let w = weg(), e = frei(opt.eigene[topf], w), f = frei(INHALTE[topf], w);
@@ -132,6 +133,8 @@ function zieh(topf) {
     benutzt[topf] = benutzt[topf].slice(-1);
     w = weg(); e = frei(opt.eigene[topf], w); f = frei(INHALTE[topf], w);
   }
+  const ohne = l => meiden ? l.filter(x => !meiden(x)) : l;
+  if (ohne(e).length + ohne(f).length) { e = ohne(e); f = ohne(f); }
   const x = zufall(e.length && (!f.length || Math.random() < .5) ? e : f);
   (benutzt[topf] ||= []).push(schluessel(x));
   sichern('benutzt', benutzt);

@@ -183,6 +183,7 @@ const TOEPFE = {
   eher: ['Wer würde eher?', 'Wer würde eher …', 'im Stehen einschlafen'],
   wahrheit: ['Wahrheit', 'Eine Frage, die man ehrlich beantworten kann', 'Was ist dein Lieblingswitz?'],
   pflicht: ['Pflicht', 'Eine lustige, harmlose Aufgabe', 'Belle wie ein Dackel.'],
+  tauchen: ['Tieftaucher', 'Eine Kategorie, zu der alle ein Wort schreiben', 'Leute aus unserer Familie'],
 };
 let topf = 'kritzeln';
 function eigene() {

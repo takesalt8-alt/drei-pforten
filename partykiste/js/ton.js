@@ -56,6 +56,7 @@ const Ton = {
   gong() { [0, .22, .44].forEach(w => { this.piep(740, 720, .2, .4, 'square', w); this.piep(1110, 1090, .2, .2, 'square', w); }); },
   rumpel() { for (let i = 0; i < 9; i++) { this.rausch(.09, .9, 260 + i % 3 * 160, i * .13); this.piep(130 + i % 2 * 40, 60, .09, .4, 'sine', i * .13); } },
   trommel(sek) { for (let t = 0; t < sek; t += .055) this.rausch(.06, .25 + .5 * t / sek, 320, t); },
+  tauchen(sek) { this.piep(700, 110, sek, .22, 'triangle'); for (let t = .1; t < sek; t += .16) this.piep(260 + Math.random() * 300, 700 + Math.random() * 500, .07, .16, 'sine', t); },
   tusch() { this.rausch(.7, .5, 5200); [523, 659, 784].forEach(f => this.piep(f, f, .5, .2, 'sawtooth')); },
   sieg() { [523, 523, 523, 698, 880, 784, 880, 1047].forEach((f, i) => this.piep(f, f, i === 7 ? .7 : .15, .25, 'square', [0, .13, .26, .39, .6, .78, .9, 1.05][i])); },
 };

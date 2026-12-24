@@ -1,4 +1,4 @@
-// Die acht Minispiele. los() spielt eine Runde und gibt die Punkte je Spieler zurück.
+// Acht Minispiele, zwei weitere stehen in tauchen.js und finger.js. los() spielt eine Runde und gibt die Punkte je Spieler zurück.
 // regel2 und punkte2 gelten zu zweit, ab ist die Mindestzahl an Spielern (sonst 2).
 const zuZweit = () => opt.spieler.length === 2;
 const spielbar = id => opt.spieler.length >= (SPIELE[id].ab || 2);
