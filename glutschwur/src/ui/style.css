@@ -31,7 +31,7 @@ html, body { height: 100%; background: var(--ink); color: var(--bone); font: 500
 
 /* ---------- Menüs ---------- */
 .screen { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 2.4vh; padding: 4vh max(6vw, env(safe-area-inset-left)); background: linear-gradient(90deg, #0d0a10ee 0, #0d0a10a8 36%, #0d0a1000 66%); overflow: auto; touch-action: pan-y; }
-.screen.full { background: #0d0a10d9; }
+.screen.full { background: #0d0a10eb; } body:has(.screen.full) #hud { opacity: 0; }
 h1 { font: 700 clamp(56px, 13.5vmin, 150px)/.8 var(--disp); color: #ffe9cc; text-shadow: 0 0 .32em #ff5a12b0, 0 .03em 0 #5e1606; letter-spacing: -.01em; } h1 + p { color: var(--ash); font-size: clamp(16px, 2.6vmin, 24px); }
 h2 { font: 700 clamp(34px, 7.4vmin, 72px)/.9 var(--disp); color: #ffe9cc; }
 .list { display: flex; flex-direction: column; align-items: flex-start; gap: .3vh; }
@@ -49,7 +49,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* ---------- Touch ---------- */
 #touch .stick { position: absolute; left: max(3vw, env(safe-area-inset-left)); bottom: 9vh; width: min(36vh, 25vw); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(#fff1, #fff0 60%), #0d0a1066; box-shadow: inset 0 0 0 2px #ffffff30; pointer-events: auto; } #touch .stick i { position: absolute; inset: 31%; border-radius: 50%; background: #efe4d2aa; }
-#touch .pads { position: absolute; right: max(2vw, env(safe-area-inset-right)); bottom: 7vh; width: min(66vh, 42vw); aspect-ratio: 1.42; pointer-events: auto; } #touch b { position: absolute; width: 23.5%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font: 600 clamp(11px, 2.9vh, 16px) var(--ui); background: #0d0a1080; box-shadow: inset 0 0 0 2px #ffffff40; } #touch b.on { background: #ff6a1acc; } #touch b span { pointer-events: none; }
+#touch .pads { position: absolute; right: max(2vw, env(safe-area-inset-right)); bottom: 7vh; width: min(66vh, 42vw); aspect-ratio: 1.42; pointer-events: auto; } #touch b { position: absolute; width: 23.5%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font: 600 clamp(11px, 2.9vh, 16px) var(--ui); background: #0d0a1080; box-shadow: inset 0 0 0 2px #ffffff40; } #touch b.on { background: #ff6a1acc; } #touch b span { pointer-events: none; text-align: center; line-height: 1.05; }
 #touch .lp { left: 26%; bottom: 36%; } #touch .hp { left: 51%; bottom: 44%; width: 27%; box-shadow: inset 0 0 0 3px #ffc07a; } #touch .lk { left: 30%; bottom: 0; } #touch .hk { left: 55%; bottom: 2%; width: 27%; box-shadow: inset 0 0 0 3px #ffc07a; } #touch .bl { left: 0; bottom: 15%; box-shadow: inset 0 0 0 3px #7fb2ff; } #touch .th { right: 0; bottom: 30%; width: 18%; } #touch .sup { right: 3%; bottom: 74%; width: 20%; box-shadow: inset 0 0 0 3px var(--glut); }
 .touch .meter { bottom: auto; top: calc(var(--u) * 9.4); width: 20%; } .touch .combo { top: 32%; }
 #turn { display: none; position: fixed; inset: 0; background: #0d0a10f0; place-content: center; font: 700 34px var(--disp); } @media (orientation: portrait) and (max-width: 700px) { #turn { display: grid; } }

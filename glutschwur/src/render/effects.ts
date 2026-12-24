@@ -233,10 +233,11 @@ export class Effects {
   setPillar(x: number, h: number, w: number, t: number, fade = 1) { this.pillar.visible = h > 0.02 && fade > 0.01; this.pillar.position.set(x, h / 2, 0); this.pillar.scale.set(w, Math.max(0.01, h), w); this.pillar.rotation.y = t * 1.3; this.pillarMat.uniforms.uTime.value = t; this.pillarMat.uniforms.uFade.value = fade; }
   setCrack(x0: number, x1: number, p: number, a: number, t: number) { this.crack.visible = a > 0.01 && p > 0; const d = x1 - x0; this.crack.position.set((x0 + x1) / 2, 0.022, 0); this.crack.scale.set(Math.abs(d), 1.1, 1); this.crack.rotation.z = d < 0 ? Math.PI : 0; this.crackMat.uniforms.uP.value = p * 1.06; this.crackMat.uniforms.uA.value = a; this.crackMat.uniforms.uTime.value = t; }
 
-  update(dt: number, cam: THREE.Camera, t: number) {
+  /** `fast`: Lichtblitze verglühen auch in Zeitlupe zügig */
+  update(dt: number, cam: THREE.Camera, t: number, fast = dt) {
     this.sparks.update(dt, 0); this.smoke.update(dt, 1.8); this.shards.update(dt);
-    for (const b of this.bolts) b.update(dt, cam, t); for (const s of this.stars) s.update(dt); for (const r of this.rings) r.update(dt);
-    if (this.lightLife > 0) { this.lightLife -= dt; const f = Math.max(0, this.lightLife / this.lightMax); this.light.intensity = this.lightPow * f * f; } else this.light.intensity = 0;
+    for (const b of this.bolts) b.update(dt, cam, t); for (const s of this.stars) s.update(fast); for (const r of this.rings) r.update(fast);
+    if (this.lightLife > 0) { this.lightLife -= fast; const f = Math.max(0, this.lightLife / this.lightMax); this.light.intensity = this.lightPow * f * f; } else this.light.intensity = 0;
   }
   clear() { this.sparks.clear(); this.smoke.clear(); this.shards.clear(); this.pillar.visible = false; this.crack.visible = false; for (const b of this.bolts) { b.life = 0; b.mesh.visible = false; } }
 }

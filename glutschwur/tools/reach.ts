@@ -30,7 +30,16 @@ for (const id of Object.keys(CLIPS)) {
       }
     }
     const L = mv.box.x - mv.box.w / 2, R = mv.box.x + mv.box.w / 2;
-    console.log(id, mv.id.padEnd(14), best.n, `Spitze ${best.x.toFixed(2)}/${best.y.toFixed(2)}`, `Zone x ${L.toFixed(2)}..${R.toFixed(2)} y ${(mv.box.y - mv.box.h / 2).toFixed(2)}..${(mv.box.y + mv.box.h / 2).toFixed(2)}`, `über ${(R - best.x).toFixed(2)}`);
+    console.log(id, mv.id.padEnd(14), best.n, `Spitze ${best.x.toFixed(2)}/${best.y.toFixed(2)}`, `Zone x ${L.toFixed(2)}..${R.toFixed(2)} y ${(mv.box.y - mv.box.h / 2).toFixed(2)}..${(mv.box.y + mv.box.h / 2).toFixed(2)}`, `über ${(R - best.x).toFixed(2)}`, `Vorlage ${mv.lean ?? 0}`);
+    // Vorlage: wie weit Kopf und Brust beim Treffer vor dem Stand liegen
+    sampleClip(c, 1.2, pose); rig.reset(); rig.solve(pose, 0, 0, 1, 0);
+    const mid = (rig.bones[rig.index.get('chest')!].pos.x + rig.bones[rig.index.get('head')!].pos.x) / 2;
+    const lean = Math.max(0, Math.min(0.5, +(mid - 0.04).toFixed(2)));
+    if (fit) {
+      const at = src.indexOf(`"id": "${mv.id}"`), bi = src.indexOf('"box":', at), old = /"lean": [\d.]+, /.exec(src.slice(at, bi));
+      if (old) src = src.slice(0, at) + src.slice(at, bi).replace(old[0], '') + src.slice(bi);
+      const b2 = src.indexOf('"box":', at); src = src.slice(0, b2) + `"lean": ${lean}, ` + src.slice(b2);
+    }
     if (fit && mv.kind === 'normal') {
       const right = best.x + (/foreArm|shin/.test(best.n) ? 0.16 : 0.1), w = +(right - L).toFixed(2), x = +(L + w / 2).toFixed(2);
       let y = mv.box.y; const h = mv.box.h;

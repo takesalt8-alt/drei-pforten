@@ -46,6 +46,7 @@ export class Stage {
     this.blobs = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uA: { value: 0.6 } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }', fragmentShader: 'varying vec2 vUv; uniform float uA; void main(){ float d = length(vUv - 0.5) * 2.0; gl_FragColor = vec4(0.0,0.0,0.0, uA * smoothstep(1.0, 0.0, d)); }' })); m.rotation.x = -Math.PI / 2; m.position.y = 0.012; m.renderOrder = 1; s.add(m); return m; });
     this.post?.dispose(); this.post = new Post(this.renderer, s, this.camera.cam, [0, 2, 4][level], [0.35, 0.5, 0.5][level]);
     this.renderer.shadowMap.needsUpdate = true;
+    this.arena.update(0, 0.001);
     const ids = this.ids; this.ids = ['', '']; if (ids[0]) await this.setFighters(ids[0], ids[1]);
   }
 
@@ -109,8 +110,8 @@ export class Stage {
       case 'land': s.step(this.pan(m.f[e.who].x), 0.28); fx.dust(m.f[e.who].x, 1); break;
       case 'dash': s.jump(this.pan(m.f[e.who].x)); fx.dust(m.f[e.who].x, 1, -m.f[e.who].vx * 0.2); break;
       case 'slam': fx.slam(e.x, e.power); s.slam(e.power, this.pan(e.x)); c.shake(0.16 + e.power * 0.12, 0, -e.power); break;
-      case 'ko': s.boom(); this.aberr = 1.6; this.white = 0.5; c.shake(0.8); break;
-      case 'finishHim': s.boom(0.8); this.aberr = 1.6; this.white = 0.4; break;
+      case 'ko': s.boom(); this.aberr = 1.6; this.white = 0.12; c.shake(0.8); break;
+      case 'finishHim': s.boom(0.8); this.aberr = 1.6; this.white = 0.15; break;
       case 'round': case 'fight': s.gong(); break;
     }
   }
@@ -120,14 +121,15 @@ export class Stage {
     if (!this.views[0] || !this.views[1]) return;
     const gdt = paused ? 0 : dt * m.timeScale; this.time += gdt; const t = this.time;
     if (!this.cur.length) { this.prev = this.cur = m.f.map(snap); }
-    const xs: number[] = [], ys: number[] = [];
+    const xs: number[] = [], ys: number[] = []; this.spread(m, dt);
     m.f.forEach((f, i) => {
       const p = this.prev[i], q = this.cur[i], jump = Math.abs(q.x - p.x) > 0.8;
       let x = jump ? q.x : p.x + (q.x - p.x) * a; const y = jump ? q.y : p.y + (q.y - p.y) * a;
       let at = q.serial === p.serial ? p.t + (q.t - p.t) * a : Math.max(0, q.t - 1 + a);
       if (f.state === 'attack' && f.move?.kind === 'super') { const lead = f.move.startup * 0.72; at = m.freeze > 0 && m.freezeOwner === i ? lead * (1 - m.freeze / 34) : Math.max(at, lead); }
       if (f.stop > 0 && (f.stunned || f.state === 'held' || f.state === 'blockstun') && !paused) x += Math.sin(t * 95 + i) * 0.022 * Math.min(1, f.stop / 6);
-      const v = this.views[i]!; v.update(f, x, y, at, gdt); xs.push(x); ys.push(y);
+      x -= f.facing * this.apart[i];
+      const v = this.views[i]!; v.update(f, x, y, at, gdt, this.stopAt[i]); xs.push(x); ys.push(y);
       this.body(m, f, v, i, gdt, t);
     });
     if (!paused) this.scenes(m, gdt, t);
@@ -137,7 +139,7 @@ export class Stage {
       this.arena.emitters.forEach((e, i) => { this.emit[i] = (this.emit[i] ?? 0) + gdt * e.rate * (this.level + 1) / 3; while (this.emit[i] > 1) { this.emit[i]--; if (e.kind === 'splash') this.fx.splash(e.pos.x, e.pos.y, e.pos.z); else this.fx.ember(e.pos.x, e.pos.y, e.pos.z, 1, 'ember', 0.22, 1.6); } });
       this.fx.balls3(m.projectiles.filter((p) => !p.dead).map((p) => ({ x: p.x + p.vx * (a - 1) / 60, y: p.y, vx: p.vx, w: p.def.w })), t);
     }
-    this.fx.update(gdt, this.camera.cam, t);
+    this.fx.update(gdt, this.camera.cam, t, paused ? 0 : dt * Math.max(0.6, m.timeScale));
     this.camera.update(paused ? 0 : m.timeScale < 1 ? dt * 0.6 : dt, xs[0], ys[0], xs[1], ys[1], this.w / this.h, performance.now() / 1000);
     this.boxes(m);
     // Blende, Farbsaum, Balken
@@ -146,6 +148,16 @@ export class Stage {
     const dk = m.phase === 'finisher' ? 0.55 : sup ? 0.7 : m.phase === 'finish' ? 0.35 : 0; this.dark += (dk - this.dark) * Math.min(1, dt * 9);
     u.uTime.value = t; u.uAberration.value = this.aberr; u.uBars.value += (cine - u.uBars.value) * Math.min(1, dt * 5); u.uDesat.value = this.dark * 0.3; u.uExposure.value = 1.12 - this.dark * 0.16; u.uVignette.value = 1 + this.dark * 0.5; u.uFlash.value.setScalar(this.white);
     this.renderer.info.reset(); this.post.render(dt);
+  }
+
+  /** Nah am Gegner den Ausfallschritt kürzen, damit die Körper nicht ineinander stecken. Nur Optik, der Kampfkern bleibt unberührt. */
+  private readonly apart = [0, 0]; private readonly stopAt = [Infinity, Infinity];
+  private spread(m: Match, dt: number) {
+    const [A, B2] = m.f, ok = Math.abs(A.y - B2.y) < 0.5 && m.f.every((f) => !['held', 'script', 'down', 'ko', 'getup'].includes(f.state) && f.move?.kind !== 'throw') && this.tips[0].length > 0;
+    const gap = Math.abs(A.x - B2.x), fw = m.f.map((f, i) => { const v = this.views[i]!; v.rig.at('hips', _a); v.rig.at('chest', _b); return ((_a.x + _b.x) / 2 - v.x) * f.facing; });
+    const over = ok ? Math.max(0, 0.56 - (gap - fw[0] - fw[1])) : 0, lead = [Math.max(0, fw[0]) + 0.02, Math.max(0, fw[1]) + 0.02], sum = lead[0] + lead[1];
+    for (let i = 0; i < 2; i++) this.apart[i] += (Math.min(0.5, over * lead[i] / sum) - this.apart[i]) * Math.min(1, dt * 30);
+    for (let i = 0; i < 2; i++) this.stopAt[i] = ok ? Math.max(0.42, gap + this.apart[0] + this.apart[1] - Math.max(0, fw[1 - i]) + 0.07) : Infinity;
   }
 
   /** Leuchten, Spuren und Funken an einem Kämpfer */
@@ -243,7 +255,7 @@ export class Stage {
   // ------------------------------------------------------------------ Hitboxen anzeigen
   private boxes(m: Match) {
     this.debug.visible = this.showBoxes; if (!this.showBoxes) return; let n = 0;
-    const put = (b: { x: number; y: number; w: number; h: number }, c: number, o: number) => { let q = this.pool[n]; if (!q) { q = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false })); q.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(1, 1)), new THREE.LineBasicMaterial({ depthTest: false, transparent: true }))); q.renderOrder = 20; q.children[0].renderOrder = 21; this.pool.push(q); this.debug.add(q); } n++; q.visible = true; q.position.set(b.x, b.y, 0.36); q.scale.set(b.w, b.h, 1); const mt = q.material as THREE.MeshBasicMaterial; mt.color.set(c); mt.opacity = o; ((q.children[0] as THREE.LineSegments).material as THREE.LineBasicMaterial).color.set(c); };
+    const put = (b: { x: number; y: number; w: number; h: number }, c: number, o: number) => { let q = this.pool[n]; if (!q) { q = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false })); q.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(1, 1)), new THREE.LineBasicMaterial({ depthTest: false, transparent: true }))); q.renderOrder = 20; q.children[0].renderOrder = 21; this.pool.push(q); this.debug.add(q); } n++; q.visible = true; q.position.set(b.x, b.y, 0); q.scale.set(b.w, b.h, 1); const mt = q.material as THREE.MeshBasicMaterial; mt.color.set(c); mt.opacity = o; ((q.children[0] as THREE.LineSegments).material as THREE.LineBasicMaterial).color.set(c); };
     for (const f of m.f) { put(f.pushbox(), 0xe8d24a, 0.05); for (const h of f.hurtboxes()) put(h, f.invuln > 0 ? 0x9a9a9a : 0x35d07a, 0.2); for (const h of f.activeHits()) put(h.box, 0xff2a1a, 0.45); }
     for (const p of m.projectiles) put({ x: p.x, y: p.y, w: p.def.w, h: p.def.h }, 0xff2a1a, 0.4);
     for (let i = n; i < this.pool.length; i++) this.pool[i].visible = false;

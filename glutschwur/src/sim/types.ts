@@ -93,6 +93,8 @@ export interface MoveDef extends HitProps {
   windows?: HitWindow[];
   /** Getroffene Gliedmaße während des Moves (zusätzliche Hurtbox) */
   limb?: Box;
+  /** So weit lehnt sich der Körper beim Angriff vor (Meter). Schreibt tools/reach.ts aus der Animation. */
+  lean?: number;
   motion?: MotionStep[];
   /** Folgeschläge bei Kontakt: Taste -> Move */
   next?: Record<string, string>;

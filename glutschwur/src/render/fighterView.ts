@@ -51,11 +51,15 @@ export class FighterView {
   }
 
   /** Aus dem Kampfkern übernehmen. `t` = Animationszeit in Ticks, dt in Sekunden. */
-  update(f: Fighter, x: number, y: number, t: number, dt: number) {
+  update(f: Fighter, x: number, y: number, t: number, dt: number, limit = Infinity) {
     const p = this.anim.update(f, t, dt * 60);
     const tilt = f.state === 'held' ? f.tilt : 0;
     if (tilt) p[I.T] += tilt;
+    // Faust und Fuß stoppen am Körper des Gegners, statt hindurchzugehen
+    const keep = LIMBS.map((k) => p[k]), max = limit / this.rig.scale;
+    if (f.state === 'attack') for (const k of LIMBS) p[k] = Math.min(p[k], max);
     this.apply(p, x, y, f.facing, dt);
+    LIMBS.forEach((k, i) => (p[k] = keep[i]));
     if (tilt) p[I.T] -= tilt;
   }
 
@@ -74,4 +78,6 @@ export class FighterView {
 
   dispose() { this.meshes.forEach((m) => m.geometry.dispose()); this.mats.forEach((m) => m.dispose()); this.skeleton.dispose(); }
 }
+/** Kanäle für die Vorwärtslage von Händen und Füßen */
+const LIMBS = [I.L, I.R, I.l, I.r];
 const _one = new THREE.Vector3(1, 1, 1);

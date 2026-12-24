@@ -18,7 +18,7 @@ export class Controls {
   onAny: () => void = () => {};
   private padPrev: number[] = [];
   private padRepeat = 0;
-  lastDevice: 'keys' | 'pad' | 'touch' = 'keys';
+  lastDevice: 'keys' | 'pad' | 'touch' = matchMedia('(pointer: coarse)').matches ? 'touch' : 'keys';
 
   constructor(private readonly inFight: () => boolean) {
     addEventListener('keydown', (e) => {
@@ -81,7 +81,7 @@ export class Controls {
 
   /** Stick und Knöpfe für das Handy */
   buildTouch(root: HTMLElement) {
-    root.innerHTML = `<div class="stick"><i></i></div><div class="pads">${[['sup', 'Super', B.SU], ['th', 'Wurf', B.TH], ['bl', 'Block', B.BL], ['lp', 'Schlag', B.LP], ['hp', 'Schlag', B.HP], ['lk', 'Tritt', B.LK], ['hk', 'Tritt', B.HK]].map(([c, l, b]) => `<b class="${c}" data-b="${b}"><span>${l}</span></b>`).join('')}</div>`;
+    root.innerHTML = `<div class="stick"><i></i></div><div class="pads">${[['sup', 'Super', B.SU], ['th', 'Wurf', B.TH], ['bl', 'Block', B.BL], ['lp', 'Schlag', B.LP], ['hp', 'Schlag<br>schwer', B.HP], ['lk', 'Tritt', B.LK], ['hk', 'Tritt<br>schwer', B.HK]].map(([c, l, b]) => `<b class="${c}" data-b="${b}"><span>${l}</span></b>`).join('')}</div>`;
     const stick = root.querySelector<HTMLElement>('.stick')!, nub = stick.querySelector('i')!, pads = root.querySelector<HTMLElement>('.pads')!;
     const held = new Map<number, number>(); let sid = -1, dir = 0;
     const upd = () => { let m = dir; for (const b of held.values()) m |= b; this.touchMask = m; };

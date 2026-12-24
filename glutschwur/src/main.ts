@@ -79,7 +79,7 @@ class Game implements MenuHost {
     if (!this.running) { const pick = !!document.querySelector('.pick'); const w = innerWidth / innerHeight; this.stage.camera.shot = pick ? { x: 0, y: 0.92, dist: 5.4, yaw: Math.sin(this.t * 0.2) * 3, pitch: 1, speed: 0.5 } : { x: w > 1.2 ? -1.15 : 0, y: 1.2, dist: 5.9, yaw: 13 + Math.sin(this.t * 0.13) * 6, pitch: -1.5, speed: 0.8 }; }
     this.stage.render(m, Math.min(1, this.acc / STEP), dt, this.paused || (this.single && !this.stepOnce));
     if (this.running) {
-      this.hud.update(m, dt, this.lastIn, this.stage.showBoxes); this.sound.intensity = m.f.some((f) => f.hp < f.def.stats.health * 0.35) ? 1 : 0;
+      this.hud.update(m, dt, this.lastIn, this.stage.showBoxes, this.controls.lastDevice); this.sound.intensity = m.f.some((f) => f.hp < f.def.stats.health * 0.35) ? 1 : 0;
       if (m.phase === 'end' && !this.endShown && m.phaseT > (m.finisherDone ? 40 : 10)) { this.endShown = true; const w = m.f[m.winner as 0 | 1]; const line = this.mode === 'ki' ? (w.id === 0 ? 'Du hast gewonnen' : 'Die KI hat gewonnen') : `Spieler ${w.id + 1} gewinnt`; this.menu.result(w.def.name, line, w.def.quote); $('#touch').hidden = true; }
     }
     this.adapt(raw);

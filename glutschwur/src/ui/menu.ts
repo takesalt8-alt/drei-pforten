@@ -2,7 +2,8 @@ import type { Sound } from '../core/audio';
 import type { Controls, UiKey } from '../core/controls';
 import { ACTIONS, DEFAULT_KEYS, keyName, save, settings, type Action, type Quality } from '../core/settings';
 import { fighterById, ROSTER } from '../data/roster';
-import type { FighterDef, MoveDef } from '../sim/types';
+import type { MoveDef } from '../sim/types';
+import { button, pretty } from './keys';
 
 export type Mode = 'ki' | 'zwei' | 'training';
 export interface MenuHost { start(mode: Mode): void; resume(): void; quit(): void; rematch(): void; preview(): void; quality(): void; mode: Mode }
@@ -61,10 +62,11 @@ export class Menu {
 
   moves(id: string) {
     const f = fighterById(id), g = (k: string) => f.moves.filter((m) => (k === 'normal' ? ['normal', 'throw'].includes(m.kind) : m.kind === k) && m.input !== '-');
-    const row = (m: MoveDef) => `<div><b>${m.name}</b><em>${pretty(m, f)}</em><small>${[m.hint, m.damage ? `Schaden ${m.damage}, Start ${m.startup} Bilder` : ''].filter(Boolean).join('. ')}</small></div>`;
-    const routes = f.ai.combos.map((c) => `<div><b>Combo</b><em>${c.map((s) => pretty({ input: s } as MoveDef, f)).join(', ')}</em></div>`).join('');
+    const dev = this.controls.lastDevice, sum = (m?: MoveDef) => (m?.script?.hits ?? []).reduce((a, h) => a + h.damage, 0), dmg = (m: MoveDef) => (m.kind === 'finisher' ? 0 : m.damage + sum(m) + sum(f.moves.find((x) => x.id === m.onHit)));
+    const row = (m: MoveDef) => `<div><b>${m.name}</b><em>${pretty(m.input, dev)}</em><small>${[m.hint, dmg(m) ? `Schaden ${dmg(m)}, Start ${m.startup} Bilder` : ''].filter(Boolean).join('. ')}</small></div>`;
+    const routes = f.ai.combos.map((c) => `<div><b>Combo</b><em>${c.map((s) => pretty(s, dev)).join(', ')}</em></div>`).join('');
     const acts: Record<string, () => void> = { back: () => this.pause() }; for (const r of ROSTER) acts['m' + r.id] = () => this.moves(r.id);
-    this.show(`<div class="screen full"><h2>${f.name}</h2><div class="row"><button class="chip" data-a="back">Zurück</button>${ROSTER.map((r) => `<button class="chip ${r.id === id ? 'on' : ''}" data-a="m${r.id}">${r.name}</button>`).join('')}</div><div class="moves">${[...g('special'), ...g('super'), ...g('finisher')].map(row).join('')}${routes}${g('normal').map(row).join('')}</div><p class="hint">S = Schlag, T = Tritt, l = leicht, s = schwer. Pfeile gelten beim Blick nach rechts.</p></div>`, acts, () => this.pause());
+    this.show(`<div class="screen full"><h2>${f.name}</h2><div class="row"><button class="chip" data-a="back">Zurück</button>${ROSTER.map((r) => `<button class="chip ${r.id === id ? 'on' : ''}" data-a="m${r.id}">${r.name}</button>`).join('')}</div><div class="moves">${[...g('special'), ...g('super'), ...g('finisher')].map(row).join('')}${routes}${g('normal').map(row).join('')}</div><p class="hint">${dev === 'touch' ? 'Die großen Knöpfe sind die schweren Angriffe.' : `${button('LP', dev)} leichter Schlag, ${button('HP', dev)} schwerer Schlag, ${button('LK', dev)} leichter Tritt, ${button('HK', dev)} schwerer Tritt.`} Pfeile gelten beim Blick nach rechts.</p></div>`, acts, () => this.pause());
   }
 
   settings(back: () => void) {
@@ -85,10 +87,4 @@ export class Menu {
       done();
     };
   }
-}
-
-/** "236P" lesbar machen: ↓ ↘ → + S */
-export function pretty(m: Pick<MoveDef, 'input'>, f: FighterDef) {
-  void f; const A: Record<string, string> = { 1: '↙', 2: '↓', 3: '↘', 4: '←', 6: '→', 7: '↖', 8: '↑', 9: '↗' };
-  return m.input.split('>').map((s) => s.trim()).map((s) => { const [, d, b] = /^(\d*)(.*)$/.exec(s)!; const n: Record<string, string> = { P: 'S', K: 'T', LP: 'lS', HP: 'sS', LK: 'lT', HK: 'sT', TH: 'Wurf', SU: 'Super' }; return [...d].map((c) => A[c]).join('') + (d ? ' + ' : '') + (n[b] ?? b); }).join(', ');
 }

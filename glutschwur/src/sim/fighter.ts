@@ -114,6 +114,15 @@ export class Fighter {
 
   world(b: Box): Box { return { x: this.x + b.x * this.facing, y: this.y + b.y, w: b.w, h: b.h }; }
 
+  /** Vorlage des Oberkörpers in diesem Tick: wächst bis zum Treffer, geht danach zurück */
+  get leanNow() {
+    const m = this.move;
+    if (this.state !== 'attack' || !m?.lean) return 0;
+    const from = m.startup * 0.35, end = m.startup + m.active, back = end + m.recovery * 0.75;
+    const k = this.t < m.startup ? (this.t - from) / (m.startup - from) : this.t <= end ? 1 : 1 - (this.t - end) / (back - end);
+    return m.lean * Math.max(0, Math.min(1, k));
+  }
+
   /** Verwundbare Flächen in Weltkoordinaten */
   hurtboxes(): Box[] {
     const { height: H, crouch: C } = this.def.stats;
@@ -123,14 +132,14 @@ export class Fighter {
       case 'air': case 'prejump':
         return [this.world({ x: 0, y: H * 0.62, w: 0.5, h: H * 0.72 })];
     }
-    const out: Box[] = [];
+    const out: Box[] = [], L = this.leanNow;
     const low = this.crouching || this.move?.stance === 'crouch';
-    if (!this.grounded) out.push(this.world({ x: 0, y: H * 0.62, w: 0.52, h: H * 0.72 }));
-    else if (low) out.push(this.world({ x: 0.04, y: C / 2, w: 0.62, h: C }));
+    if (!this.grounded) out.push(this.world({ x: L, y: H * 0.62, w: 0.52, h: H * 0.72 }));
+    else if (low) out.push(this.world({ x: 0.04 + L * 0.7, y: C / 2, w: 0.62, h: C }));
     else {
-      out.push(this.world({ x: 0.05, y: H * 0.9, w: 0.3, h: H * 0.2 }));
-      out.push(this.world({ x: 0, y: H * 0.62, w: 0.5, h: H * 0.36 }));
-      out.push(this.world({ x: 0, y: H * 0.22, w: 0.52, h: H * 0.44 }));
+      out.push(this.world({ x: 0.05 + L, y: H * 0.9, w: 0.3, h: H * 0.2 }));
+      out.push(this.world({ x: L, y: H * 0.62, w: 0.5, h: H * 0.36 }));
+      out.push(this.world({ x: L * 0.45, y: H * 0.22, w: 0.52, h: H * 0.44 }));
     }
     // Ausgestreckte Gliedmaßen sind ebenfalls verwundbar, aber etwas kürzer als der Treffer reicht
     const m = this.move;
