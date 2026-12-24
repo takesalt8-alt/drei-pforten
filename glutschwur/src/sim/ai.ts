@@ -29,6 +29,8 @@ export class AI {
   private guard = 0;
   private guardLow = false;
   private wait = 20;
+  /** Wartet mit erhobener Deckung */
+  private turtle = false;
   private walk = 0;
   private walkFor = 0;
   private finishRoll = -1;
@@ -102,8 +104,10 @@ export class AI {
     if (open && dist < me.def.ai.range + 0.25 && this.rand() < L.combo * 0.5) { this.startRoute(me); return 0; }
 
     if (this.walkFor > 0) { this.walkFor--; if (!(this.walk === fwd && dist < 1.05)) return this.walk; }
-    if (this.wait-- > 0) return 0;
+    if (this.wait-- > 0) return this.turtle && dist < 2.1 && op.state !== 'down' ? B.BL | (this.guardLow ? B.D : 0) : 0;
     this.wait = Math.round(L.pause * (0.4 + this.rand()));
+    this.turtle = this.rand() < L.block * 0.75;
+    if (this.turtle) this.guardLow = this.rand() < 0.6;
     this.decide(m, me, op, dist, fwd, back, L);
     return 0;
   }

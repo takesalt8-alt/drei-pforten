@@ -138,7 +138,7 @@ export class Arena {
     const pivot = new THREE.Group(); pivot.position.set(lx, ly - 3, lz); this.group.add(pivot);
     for (const n of ['ladle_body', 'ladle_melt']) { const m = this.put(n, [[0, 3, 0]]); this.group.remove(m); pivot.add(m); }
     this.put('ladle_yoke', [[lx, ly, lz]]);
-    const stream = lavaMaterial(3, [0, 2.6], 1.5, 0.22);
+    const stream = lavaMaterial(3, [0, 2.6], 0.42, 0.36);
     const sg = new THREE.CylinderGeometry(0.075, 0.05, 1, 10, 1, true); const sm = new THREE.Mesh(sg, stream); this.group.add(sm);
     const spout = new THREE.Vector3();
     this.tick.push((t) => {

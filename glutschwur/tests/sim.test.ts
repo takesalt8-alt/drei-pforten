@@ -6,6 +6,9 @@ import { ROSTER, fighterById } from '../src/data/roster';
 import common from '../src/data/common.json';
 
 const varek = fighterById('varek'), ilva = fighterById('ilva');
+/** Werte kommen aus den Datendateien, damit Balancing die Tests nicht bricht */
+const HP = ilva.stats.health;
+const dmg = (id: string) => { const m = varek.moves.find((x) => x.id === id)!; return m.script ? (m.script.hits ?? []).reduce((a, h) => a + h.damage, 0) : m.damage; };
 const near = (d = 0.95, opt = {}) => {
   const m = new Match(varek, ilva, { skipIntro: true, ...opt });
   m.f[0].x = -d / 2; m.f[1].x = d / 2;
@@ -46,13 +49,13 @@ describe('Kampfregeln', () => {
   });
   it('Blocken verhindert Schaden, tief und hoch zählen', () => {
     let m = near(); run(m, 3, 0, B.BL); m.step(B.HP, B.BL); run(m, 20, 0, B.BL);
-    expect(m.f[1].hp).toBe(900);
+    expect(m.f[1].hp).toBe(HP);
     m = near(); run(m, 3, 0, B.BL); m.step(B.D | B.LK, B.BL); run(m, 20, B.D, B.BL);
-    expect(m.f[1].hp).toBeLessThan(900); // tiefer Tritt gegen hohen Block
+    expect(m.f[1].hp).toBeLessThan(HP); // tiefer Tritt gegen hohen Block
     m = near(); run(m, 3, 0, B.BL | B.D); m.step(B.D | B.LK, B.BL | B.D); run(m, 20, B.D, B.BL | B.D);
-    expect(m.f[1].hp).toBe(900);
+    expect(m.f[1].hp).toBe(HP);
     m = near(); run(m, 3, 0, B.BL | B.D); m.step(B.R | B.HP, B.BL | B.D); run(m, 40, 0, B.BL | B.D);
-    expect(m.f[1].hp).toBeLessThan(900); // Überkopf gegen tiefen Block
+    expect(m.f[1].hp).toBeLessThan(HP); // Überkopf gegen tiefen Block
   });
   it('Dreierkombo läuft durch', () => {
     const m = near(0.9);
@@ -60,14 +63,14 @@ describe('Kampfregeln', () => {
     tap(m, B.LP);
     for (let i = 0; i < 70; i++) { m.step(i % 6 < 2 ? (m.f[0].move?.id === 'lp2' ? B.HP : B.LP) : 0, 0); best = Math.max(best, m.f[1].combo); }
     expect(best).toBe(3);
-    expect(m.f[1].hp).toBeLessThan(900 - 100);
+    expect(m.f[1].hp).toBeLessThan(HP - dmg('lp') - dmg('lp2') - 1);
   });
   it('Spezialattacke per Tastenfolge, Geschoss trifft', () => {
     const m = near(3);
     seq(m, [[B.D, 3], [B.D | B.R, 2], [B.R | B.LP, 2]]);
     expect(m.f[0].move?.id).toBe('glutstoss');
     run(m, 60);
-    expect(m.f[1].hp).toBe(900 - 70);
+    expect(m.f[1].hp).toBe(HP - dmg('glutstoss'));
     expect(m.projectiles.length).toBe(0);
   });
   it('Tastenfolgen spiegeln sich mit der Blickrichtung', () => {
@@ -95,9 +98,9 @@ describe('Kampfregeln', () => {
   });
   it('Wurf schlägt Block und lässt sich lösen', () => {
     let m = near(0.8); run(m, 2, 0, B.BL); m.step(B.TH, B.BL); run(m, 100, 0, B.BL);
-    expect(m.f[1].hp).toBe(900 - 120);
+    expect(m.f[1].hp).toBe(HP - dmg('throw'));
     m = near(0.8); m.step(B.TH, 0); run(m, 8); m.step(0, B.TH); run(m, 60);
-    expect(m.f[1].hp).toBe(900);
+    expect(m.f[1].hp).toBe(HP);
   });
   it('Super kostet die Leiste und spielt die Trefferfolge ab', () => {
     const m = near(1.4); m.f[0].meter = 100;
@@ -105,7 +108,7 @@ describe('Kampfregeln', () => {
     expect(m.f[0].move?.id).toBe('super');
     expect(m.f[0].meter).toBe(0);
     run(m, 240);
-    expect(m.f[1].hp).toBeLessThan(900 - 200);
+    expect(m.f[1].hp).toBeLessThan(HP - dmg('super') - 100);
   });
   it('Dash legt die eingestellte Strecke zurück', () => {
     const m = near(5); const x = m.f[0].x;
