@@ -57,7 +57,7 @@ schaltet zwischen beiden um. Der Ärmel oder Handschuh muss den Ansatz verdecken
 
 - Die Gelenke oben sind die Vorgabe für 1,82 m. Je Kämpfer anpassen, aber sie müssen genau in der
   Mitte der modellierten Gliedmaßen liegen. Rechte Gelenke entstehen durch Spiegeln (x -> -x).
-- `material`: `skin cloth leather metal copper bone stone glass hair glow eyes`.
+- `material`: `skin cloth leather metal copper bone stone wood glass hair glow eyes`.
 - `bind`: `auto` (weiche Gewichte nach Abstand zu den Knochen), ein Knochen (starr) oder
   `chain:<name>` (hängt am Elternknochen und schwingt nach).
 - Knochen: `hips spine chest neck head`, je Seite `clav upperArm foreArm hand thigh shin foot` mit `L`/`R`.

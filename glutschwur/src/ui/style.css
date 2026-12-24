@@ -78,3 +78,4 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .card .story { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; line-height: 1.25; }
   .card .row { gap: .3em; flex-wrap: nowrap; } .card .chip { font-size: 14px; padding: .4em .5em; }
 }
+.pick { column-gap: 3vw; } .port .pick.solo .card { grid-column: 1 / -1; max-width: none; }
