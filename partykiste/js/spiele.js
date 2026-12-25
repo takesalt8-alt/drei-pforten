@@ -1,7 +1,7 @@
 // Acht Minispiele, zwei weitere stehen in tauchen.js und finger.js. los() spielt eine Runde und gibt die Punkte je Spieler zurück.
 // regel2 und punkte2 gelten zu zweit, ab ist die Mindestzahl an Spielern (sonst 2).
 const zuZweit = () => opt.spieler.length === 2;
-const spielbar = id => opt.spieler.length >= (SPIELE[id].ab || 2);
+const spielbar = id => (Online.an ? Online.anwesend().length : opt.spieler.length) >= (SPIELE[id].ab || 2);
 const punkteliste = () => opt.spieler.map(() => 0);
 const karte = (oben, wort, klasse = '') => `<div class="karte ${klasse}"><p>${oben}</p><h1 data-passt>${esc(wort)}</h1></div>`;
 
@@ -60,6 +60,72 @@ async function nachlese(l, titel) {
   return l.filter(a => a.e === 'ja').length;
 }
 
+/* Malfläche mit Stiften, auch für online */
+const MAL = {
+  farben: [K, '#f5323c', '#ff8a1f', '#ffcf1f', '#24ab5e', '#2fa4ff', '#9a5cf5', '#9a5a2b', '#fff'], // Weiß ist der Radierer
+  namen: ['Schwarz', 'Rot', 'Orange', 'Gelb', 'Grün', 'Blau', 'Lila', 'Braun'],
+  dicken: [5, 11, 24, 34],
+  // Punkte als Anteil der Blattbreite, damit Drehen nichts kaputt macht
+  linie(stift, s) {
+    const b = stift.canvas.width, [x0, y0] = s.p[0];
+    stift.strokeStyle = MAL.farben[s.f]; stift.lineWidth = MAL.dicken[s.d] * b / 360; stift.lineCap = stift.lineJoin = 'round';
+    stift.beginPath(); stift.moveTo(x0 * b, y0 * b);
+    for (const [x, y] of s.p) stift.lineTo(x * b, y * b);
+    stift.stroke();
+  },
+  alles(stift, striche) { stift.fillStyle = '#fff'; stift.fillRect(0, 0, stift.canvas.width, stift.canvas.height); for (const s of striche) MAL.linie(stift, s); },
+  // Passt die Auflösung an und ruft neu auf, sobald sich die Größe ändert
+  spanne(blatt, neu) {
+    const groesse = () => { const d = Math.min(3, devicePixelRatio || 1); blatt.width = blatt.clientWidth * d; blatt.height = blatt.clientHeight * d; neu(); };
+    groesse(); new ResizeObserver(groesse).observe(blatt);
+  },
+  werkzeug() {
+    const waag = w => `<button data-w="${w[0]}" aria-label="${w[1]}">${w[2]}</button>`;
+    return `<div class="farben">${this.namen.map((n, i) => `<button data-w="f${i}" style="background:${this.farben[i]}" aria-label="${n}"></button>`).join('')}</div>
+      <div class="stifte">${['Dünn', 'Mittel', 'Dick'].map((n, i) => waag(['d' + i, n, `<i style="width:${this.dicken[i] + 2}px;height:${this.dicken[i] + 2}px"></i>`])).join('')}
+      ${[['radier', 'Radiergummi', '<svg viewBox="0 0 24 24"><path d="M9 20l-6-6L14 3l7 7-10 10zM8 9l7 7M9 20h12"/></svg>'], ['zurueck', 'Letzten Strich zurück', '<svg viewBox="0 0 24 24"><path d="M8 4L3 9l5 5M3 9h11a6 6 0 010 12H8"/></svg>'], ['leer', 'Alles löschen', '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V3h6v4M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg>']].map(waag).join('')}</div>`;
+  },
+  // melde bekommt jeden Schritt: ('strich', s), ('punkt', [x, y]), ('zurueck'), ('leer')
+  flaeche(melde = () => {}) {
+    const striche = [];
+    let farbe = 0, dicke = 1, radier = false, blatt, stift;
+    const zeigeWahl = () => {
+      const an = (w, ja) => $('brett').querySelector(`[data-w="${w}"]`).setAttribute('aria-pressed', ja);
+      for (let i = 0; i < 8; i++) an('f' + i, !radier && i === farbe);
+      for (let i = 0; i < 3; i++) an('d' + i, i === dicke);
+      an('radier', radier);
+    };
+    return {
+      bereit() {
+        blatt = $('blatt'); stift = blatt.getContext('2d');
+        MAL.spanne(blatt, () => MAL.alles(stift, striche));
+        let finger = null;
+        const ort = e => { const r = blatt.getBoundingClientRect(); return [(e.clientX - r.left - blatt.clientLeft) / blatt.clientWidth, (e.clientY - r.top - blatt.clientTop) / blatt.clientWidth]; };
+        blatt.onpointerdown = e => {
+          if (finger !== null || steht) return;
+          finger = e.pointerId; try { blatt.setPointerCapture(finger); } catch (x) {}
+          const s = { f: radier ? 8 : farbe, d: radier ? 3 : dicke, p: [ort(e)] };
+          striche.push(s); MAL.linie(stift, s); melde('strich', s);
+        };
+        blatt.onpointermove = e => {
+          if (e.pointerId !== finger || !striche.length) return;
+          const s = striche.at(-1), ab = s.p.length - 1;
+          for (const x of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) { const p = ort(x); s.p.push(p); melde('punkt', p); }
+          MAL.linie(stift, { ...s, p: s.p.slice(ab) });
+        };
+        blatt.onpointerup = blatt.onpointercancel = e => { if (e.pointerId === finger) finger = null; };
+        zeigeWahl();
+      },
+      klick(w) {
+        if (w === 'radier') radier = !radier;
+        else if (w === 'zurueck' || w === 'leer') { if (w === 'leer') striche.length = 0; else striche.pop(); MAL.alles(stift, striche); melde(w); }
+        else if (w[0] === 'f') { farbe = +w[1]; radier = false; } else dicke = +w[1];
+        zeigeWahl();
+      },
+    };
+  },
+};
+
 const SPIELE = {
   /* ================= Kritzeln ================= */
   kritzeln: {
@@ -70,60 +136,12 @@ const SPIELE = {
     async los() {
       const [m] = waehle(1);
       const wort = await geheimwort('kritzeln', m, 'Los, malen!', 'Merk es dir gut. Beim Malen steht es nicht mehr da.');
-      return aufloesung(await this.malen(m), wort, m);
+      return aufloesung(await this.malen(), wort, m);
     },
-    malen(m) {
-      const farben = [K, '#f5323c', '#ff8a1f', '#ffcf1f', '#24ab5e', '#2fa4ff', '#9a5cf5', '#9a5a2b'];
-      const namen = ['Schwarz', 'Rot', 'Orange', 'Gelb', 'Grün', 'Blau', 'Lila', 'Braun'];
-      const dicken = [5, 11, 24], striche = []; // Punkte als Anteil der Blattbreite, damit Drehen nichts kaputt macht
-      let farbe = K, dicke = 11, radier = false, blatt, stift;
-      const waag = w => `<button data-w="${w[0]}" aria-label="${w[1]}">${w[2]}</button>`;
-      const linie = s => {
-        const b = blatt.width, [x0, y0] = s.p[0];
-        stift.strokeStyle = s.f; stift.lineWidth = s.d * b / 360; stift.lineCap = stift.lineJoin = 'round';
-        stift.beginPath(); stift.moveTo(x0 * b, y0 * b);
-        for (const [x, y] of s.p) stift.lineTo(x * b, y * b);
-        stift.stroke();
-      };
-      const alles = () => { stift.fillStyle = '#fff'; stift.fillRect(0, 0, blatt.width, blatt.height); striche.forEach(linie); };
-      const zeigeWahl = () => {
-        for (const k of $('brett').querySelectorAll('.farben button')) k.setAttribute('aria-pressed', !radier && k.dataset.w === farbe);
-        for (const k of $('brett').querySelectorAll('.stifte [data-w^=d]')) k.setAttribute('aria-pressed', +k.dataset.w.slice(1) === dicke);
-        $('brett').querySelector('[data-w=radier]').setAttribute('aria-pressed', radier);
-      };
-      return schirm(`${uhr(opt.zeit)}<canvas id="blatt" aria-label="Malfläche"></canvas>
-        <div class="farben">${farben.map((f, i) => `<button data-w="${f}" style="background:${f}" aria-label="${namen[i]}"></button>`).join('')}</div>
-        <div class="stifte">${dicken.map((d, i) => waag(['d' + d, ['Dünn', 'Mittel', 'Dick'][i], `<i style="width:${d + 2}px;height:${d + 2}px"></i>`])).join('')}
-        ${[['radier', 'Radiergummi', '<svg viewBox="0 0 24 24"><path d="M9 20l-6-6L14 3l7 7-10 10zM8 9l7 7M9 20h12"/></svg>'], ['zurueck', 'Letzten Strich zurück', '<svg viewBox="0 0 24 24"><path d="M8 4L3 9l5 5M3 9h11a6 6 0 010 12H8"/></svg>'], ['leer', 'Alles löschen', '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V3h6v4M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg>']].map(waag).join('')}</div>
-        <div class="unten">${knopf('erraten', 'Erraten!', 'gruen')}</div>`, {
-        sek: opt.zeit,
-        bereit() {
-          blatt = $('blatt'); stift = blatt.getContext('2d');
-          const groesse = () => { const d = Math.min(3, devicePixelRatio || 1); blatt.width = blatt.clientWidth * d; blatt.height = blatt.clientHeight * d; alles(); };
-          groesse(); new ResizeObserver(groesse).observe(blatt);
-          let finger = null;
-          const ort = e => { const r = blatt.getBoundingClientRect(); return [(e.clientX - r.left - blatt.clientLeft) / blatt.clientWidth, (e.clientY - r.top - blatt.clientTop) / blatt.clientWidth]; };
-          blatt.onpointerdown = e => {
-            if (finger !== null || steht) return;
-            finger = e.pointerId; try { blatt.setPointerCapture(finger); } catch (x) {}
-            const s = { f: radier ? '#fff' : farbe, d: radier ? 34 : dicke, p: [ort(e)] };
-            striche.push(s); linie(s);
-          };
-          blatt.onpointermove = e => {
-            if (e.pointerId !== finger) return;
-            const s = striche.at(-1), ab = s.p.length - 1;
-            for (const p of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) s.p.push(ort(p));
-            linie({ ...s, p: s.p.slice(ab) });
-          };
-          blatt.onpointerup = blatt.onpointercancel = e => { if (e.pointerId === finger) finger = null; };
-          zeigeWahl();
-        },
-        klick(w, ende) {
-          if (w === 'erraten') return ende(w);
-          if (w[0] === '#') { farbe = w; radier = false; } else if (w === 'radier') radier = !radier;
-          else if (w === 'zurueck') { striche.pop(); alles(); } else if (w === 'leer') { striche.length = 0; alles(); } else dicke = +w.slice(1);
-          zeigeWahl();
-        },
+    malen() {
+      const f = MAL.flaeche();
+      return schirm(`${uhr(opt.zeit)}<canvas id="blatt" aria-label="Malfläche"></canvas>${MAL.werkzeug()}<div class="unten">${knopf('erraten', 'Erraten!', 'gruen')}</div>`, {
+        sek: opt.zeit, bereit: () => f.bereit(), klick(w, ende) { if (w === 'erraten') ende(w); else f.klick(w); },
       });
     },
   },

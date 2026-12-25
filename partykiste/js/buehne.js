@@ -12,7 +12,8 @@ const sichern = (k, v) => { try { localStorage.setItem('partykiste.' + k, JSON.s
 const opt = Object.assign({
   spieler: [0, 1, 2].map(f => ({ n: '', f, p: 0, z: 0 })), ton: true, zeit: 60, runden: 10, mix: null, eigene: {},
 }, laden('opt', {}));
-const optSichern = () => sichern('opt', opt);
+let daheim = null; // während einer Online-Party: die Mitspieler und der Mix von diesem Handy
+const optSichern = () => { sichern('opt', { ...opt, ...daheim }); if (daheim) Online.merken(); };
 const benutzt = laden('benutzt', {}); // je Topf die schon gezeigten Begriffe
 const nameVon = i => opt.spieler[i].n.trim() || FIGUREN[opt.spieler[i].f].n;
 
@@ -140,3 +141,5 @@ function zieh(topf, meiden) {
   sichern('benutzt', benutzt);
   return x;
 }
+// Gezogen, aber nicht gespielt: kommt zurück in die Kiste
+function zurueck(topf, x) { benutzt[topf] = benutzt[topf].filter(y => y !== (x.w ?? x)); sichern('benutzt', benutzt); }

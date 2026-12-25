@@ -1,4 +1,5 @@
 // Tieftaucher: Alle schreiben heimlich ein Wort zur Kategorie. Je seltener, desto tiefer taucht die Figur.
+const WORT = {}; // Wortvergleich, den auch die Online-Spiele nutzen
 {
 const RUNDEN = 7, SEKUNDEN = 30, GRUND = 1000; // Meter, die ein Wort höchstens bringt
 const glatt = s => s.toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ø/g, 'o').replace(/([aou])e/g, '$1')
@@ -41,6 +42,18 @@ function werte(kat, text) {
   if (kat.buchstabe && glatt(text.replace(/^(der|die|das)\s+/i, ''))[0] !== kat.buchstabe.toLowerCase()) return { m: 0, name: text, grund: `Kein ${kat.buchstabe} am Anfang!` };
   return { m: null, name: text };
 }
+// Geratenes Wort prüfen: 2 richtig, 1 nah dran, 0 daneben. nachname: bei "Albert Einstein" genügt "Einstein"
+function rate(text, wort, nachname) {
+  const g = glatt(text), z = glatt(wort);
+  if (!g) return 0;
+  const lang = Math.min(g.length, z.length), d = abstand(g, z);
+  if (g === z || (lang > 2 && mehrzahl(g, z)) || (lang > 4 && d <= (lang > 8 ? 2 : 1))) return 2;
+  const teile = t => t.split(/[^\p{L}\p{N}]+/u).filter(x => !/^(der|die|das|dem|den|ein|eine|einen|einem|einer|mit|im|in|am|an|auf|aus|und|vom|von|zum|zur|ohne|über|unter|durch|sich)$/i.test(x)).map(glatt).filter(Boolean);
+  const a = teile(text), b = teile(wort);
+  const trifft = b.filter(x => a.some(y => x === y || mehrzahl(x, y) || (Math.min(x.length, y.length) > 4 && abstand(x, y) < 2)));
+  if (b.length > 1 && (trifft.length === b.length || (nachname && trifft.includes(b.at(-1)) && a.length === 1))) return 2;
+  return trifft.length || (lang > 4 && d <= 2) ? 1 : 0;
+}
 const zone = m => m >= 850 ? 'Marianengraben!' : m >= 600 ? 'Tiefsee!' : m >= 350 ? 'Dämmerzone' : m >= 150 ? 'Korallenriff' : m ? 'Planschbecken' : 'Auf dem Trockenen';
 const meter = m => m.toLocaleString('de-DE') + ' m';
 
@@ -55,6 +68,8 @@ function schwarm(von, um) {
   const farben = ['#ff8a1f', '#ffcf1f', '#ff4f8b', '#8ff0c3'];
   return Array.from({ length: 3 + Math.round(um / 130) }, (_, i) => `<i style="top:${60 + i * 190 + Math.random() * 90}px;${i % 2 ? 'right' : 'left'}:${Math.round(Math.random() * 26 - 24)}px;--b:${62 + Math.round(Math.random() * 34)}px">${TIERE[arten[i % 3]](farben[i % 4])}</i>`).join('');
 }
+
+Object.assign(WORT, { glatt, rate, werte, wasser, meter, RUNDEN, SEKUNDEN, GRUND });
 
 SPIELE.tauchen = {
   n: 'Tieftaucher', f: '#1878cd', t: '#fff',
@@ -133,13 +148,18 @@ SPIELE.tauchen = {
       klick() {},
     });
   },
-  stand(kat, k, runde, tiefe) {
+  // Ein paar tiefe Wörter verraten, die niemand hatte
+  tipps(kat, runde) {
+    const gesagt = new Set(runde.map(e => glatt(e?.name || '')));
+    return kat.l ? mische(kat.l.slice(Math.floor(kat.l.length * .7)).filter(x => !x.some(y => gesagt.has(glatt(y))))).slice(0, 3).map(x => x[0]) : [];
+  },
+  tabelle(k, runde, tiefe, tief) {
     zeige('buehne', wasser(Math.max(...tiefe)), '#fff');
-    const l = [...tiefe.keys()].sort((a, b) => tiefe[b] - tiefe[a]);
-    // Ein paar tiefe Wörter verraten, die niemand hatte
-    const gesagt = new Set(runde.map(e => glatt(e.name))), tief = kat.l ? mische(kat.l.slice(Math.floor(kat.l.length * .7)).filter(x => !x.some(y => gesagt.has(glatt(y))))).slice(0, 3).map(x => x[0]) : [];
-    return schirm(`<div class="mitte oben-an"><h1 class="wortmarke" data-passt>${k === RUNDEN ? 'Endstand' : 'So tief seid ihr'}</h1><ol class="tabelle tiefen">${l.map((i, p) => `<li style="--i:${p};--c:${FIGUREN[opt.spieler[i].f].f}">${kopf(i, p ? 'froh' : 'jubel')}<span data-passt>${esc(nameVon(i))}<small>${esc(runde[i].name || 'kein Wort')}: ${meter(runde[i].m)}</small></span><b class="stand">${meter(tiefe[i])}</b></li>`).join('')}</ol>${tief.length ? `<p class="tipp">Tief getaucht wärt ihr auch mit: ${tief.map(esc).join(', ')}</p>` : ''}</div>
-      <div class="unten">${k === RUNDEN ? knopf('ok', 'Punkte zählen') : knopf('ok', 'Nächste Kategorie') + leise('auf', 'Jetzt auftauchen und werten')}</div>`);
+    const l = [...tiefe.keys()].filter(i => runde[i]).sort((a, b) => tiefe[b] - tiefe[a]);
+    return `<div class="mitte oben-an"><h1 class="wortmarke" data-passt>${k === RUNDEN ? 'Endstand' : 'So tief seid ihr'}</h1><ol class="tabelle tiefen">${l.map((i, p) => `<li style="--i:${p};--c:${FIGUREN[opt.spieler[i].f].f}">${kopf(i, p ? 'froh' : 'jubel')}<span data-passt>${esc(nameVon(i))}<small>${esc(runde[i].name || 'kein Wort')}: ${meter(runde[i].m)}</small></span><b class="stand">${meter(tiefe[i])}</b></li>`).join('')}</ol>${tief.length ? `<p class="tipp">Tief getaucht wärt ihr auch mit: ${tief.map(esc).join(', ')}</p>` : ''}</div>`;
+  },
+  stand(kat, k, runde, tiefe) {
+    return schirm(`${this.tabelle(k, runde, tiefe, this.tipps(kat, runde))}<div class="unten">${k === RUNDEN ? knopf('ok', 'Punkte zählen') : knopf('ok', 'Nächste Kategorie') + leise('auf', 'Jetzt auftauchen und werten')}</div>`);
   },
 };
 }

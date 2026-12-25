@@ -1,6 +1,6 @@
 // Erst Netz, sonst Speicher: Updates kommen sofort an. Ohne Netz oder bei lahmem Netz läuft die gespeicherte Fassung.
 const CACHE = 'partykiste';
-const DATEIEN = ['./', 'style.css', 'js/inhalte.js', 'js/kategorien.js', 'js/figuren.js', 'js/ton.js', 'js/buehne.js', 'js/spiele.js', 'js/tauchen.js', 'js/finger.js', 'js/main.js', 'fonts/titan-one.woff2', 'fonts/baloo-2.woff2', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const DATEIEN = ['./', 'style.css', 'js/inhalte.js', 'js/kategorien.js', 'js/figuren.js', 'js/ton.js', 'js/buehne.js', 'js/spiele.js', 'js/tauchen.js', 'js/finger.js', 'js/netz.js', 'js/online.js', 'js/main.js', 'fonts/titan-one.woff2', 'fonts/baloo-2.woff2', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(DATEIEN.map(d => new Request(d, { cache: 'reload' }))))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Partykiste</title>
-<meta name="claude:search" content="Partykiste ist eine deutsche Sammlung aus zehn kurzen Partyspielen für ein einziges Handy und zwei bis zwölf Leute: Kritzeln, Wer ist der Spion, Stirnraten, Verbotene Wörter, Pantomime, Wer würde eher, Wahrheit oder Pflicht, Reaktionsduell, Tieftaucher und Fingersalat. Alle geben Namen ein, bekommen gezeichnete Monsterfiguren und sammeln Punkte bis zur Siegerehrung. Der Partymix wählt Spiele zufällig aus. Bunter Comic-Stil, familienfreundlich, ähnlich wie Tabu, Montagsmaler, Heads Up und Krillion.">
+<meta name="claude:search" content="Partykiste ist eine deutsche Sammlung aus zehn kurzen Partyspielen für zwei bis zwölf Leute, an einem Handy zum Herumgeben oder online mit Party-Code am eigenen Handy: Kritzeln, Wer ist der Spion, Stirnraten, Verbotene Wörter, Pantomime, Wer würde eher, Wahrheit oder Pflicht, Reaktionsduell, Tieftaucher und Fingersalat. Alle geben Namen ein, bekommen gezeichnete Monsterfiguren und sammeln Punkte bis zur Siegerehrung. Der Partymix wählt Spiele zufällig aus. Bunter Comic-Stil, familienfreundlich, ähnlich wie Tabu, Montagsmaler, Heads Up und Krillion.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Zehn lustige Partyspiele für ein Handy und 2 bis 12 Leute.">
+<meta name="description" content="Zehn lustige Partyspiele für 2 bis 12 Leute, an einem Handy oder online.">
 <meta name="theme-color" id="themenfarbe" content="#ff4f8b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -33,11 +33,26 @@
     <button class="leise" id="null">Punkte auf null</button>
   </section>
   <section id="einbau" hidden><p class="klein" id="einbau-text"></p><button class="leise" id="einbau-los">Zum Startbildschirm</button></section>
-  <div class="fuss"><button class="gross" id="los">Kiste auf!</button></div>
+  <div class="fuss"><button class="gross" id="los">Kiste auf!</button><button class="leise" id="zu-online">Online: jeder am eigenen Handy</button></div>
+</main>
+
+<main id="online" hidden>
+  <div class="oben"><button class="leise" id="o-zurueck">Zurück</button></div>
+  <h1 class="wortmarke">Online-Party</h1>
+  <p>Jeder spielt am eigenen Handy, egal wo ihr gerade seid. Einer eröffnet die Party, die anderen kommen mit dem Code dazu.</p>
+  <div class="ich"><div id="o-ich"></div><input id="o-name" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Dein Name"></div>
+  <p id="o-meldung" role="status"></p>
+  <button class="gross" id="o-neu">Party eröffnen</button>
+  <button class="leise" id="o-wieder" hidden></button>
+  <form id="o-form"><h2>Du hast einen Code?</h2><div><input id="o-code" maxlength="8" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Party-Code" placeholder="Code"><button class="gross gelb">Mitmachen</button></div></form>
 </main>
 
 <main id="menue" hidden>
   <div class="oben"><button class="leise" id="zu-namen">Mitspieler</button><button class="rund ton"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="box" d="M3 9h4l6-5v16l-6-5H3z"/><path class="wellen" d="M16.5 8.5q3 3.5 0 7M19 5.5q6 6.5 0 13"/><path class="kreuz" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button></div>
+  <section id="party" hidden>
+    <p>Party-Code</p><b id="party-code"></b><button class="leise" id="party-teilen">Link teilen</button>
+    <div class="koepfe" id="party-leute"></div><p id="party-text" role="status"></p>
+  </section>
   <section class="mix">
     <h1 class="wortmarke">Partymix</h1>
     <p id="mix-text"></p>
@@ -59,7 +74,7 @@
   <div class="oben"><b id="b-name"></b><button class="rund" id="b-pause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button></div>
   <div id="brett"></div>
   <div id="pause" hidden role="dialog" aria-label="Pause">
-    <h2 class="wortmarke">Pause</h2><p>Die Uhr steht. Holt euch was zu knabbern!</p>
+    <h2 class="wortmarke">Pause</h2><p id="p-text"></p>
     <button class="gross gelb" id="p-weiter">Weiterspielen</button>
     <button class="leise" id="p-ton"></button>
     <button class="leise" id="p-neu">Anderes Spiel ziehen</button>
@@ -79,7 +94,7 @@
   <h1 class="wortmarke" id="e-titel"></h1>
   <ol id="podest"></ol>
   <ol id="e-liste" class="tabelle"></ol>
-  <div class="fuss"><button class="gross gelb" id="e-neu">Neue Party</button><button class="leise" id="e-weiter">Mit diesen Punkten weiter</button></div>
+  <div class="fuss"><button class="gross gelb" id="e-neu">Neue Party</button><button class="leise" id="e-weiter">Mit diesen Punkten weiter</button><p class="tipp" id="e-warten" hidden></p></div>
 </main>
 
 <main id="eigene" hidden>
@@ -100,6 +115,8 @@
   <p class="klein">Eigenes kommt öfter dran als der Rest.</p>
 </main>
 
+<p id="funkloch" role="status" hidden>Der Gastgeber steckt im Funkloch. Wartet kurz …</p>
+
 <script src="js/inhalte.js"></script>
 <script src="js/figuren.js"></script>
 <script src="js/kategorien.js"></script>
@@ -108,6 +125,8 @@
 <script src="js/spiele.js"></script>
 <script src="js/tauchen.js"></script>
 <script src="js/finger.js"></script>
+<script src="js/netz.js"></script>
+<script src="js/online.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

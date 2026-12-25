@@ -20,10 +20,11 @@ SPIELE.finger = {
     await schirm(`<div class="mitte strahlen"><p class="ansage">Entknotet und gewonnen</p><h1 class="wortmarke" data-passt>${esc(nameVon(platz[0]))}</h1>${kopf(platz[0], 'jubel')}</div><div class="unten">${knopf('ok', 'Weiter')}</div>`);
     return plus;
   },
-  salat(wer) {
+  // solo = {finger, zuege}: Online spielt jeder auf dem eigenen Handy, gezählt werden geschaffte Züge
+  salat(wer, solo) {
     const farben = mische([...Array(ANZAHL).keys()].map(i => i % FELDER.length));
     const start = mische([...Array(ANZAHL).keys()]);
-    const finger = wer.flatMap(i => Array.from({ length: wer.length === 2 ? 2 : 1 }, () => ({ i, feld: start.pop(), id: null, fehlt: null })));
+    const finger = wer.flatMap(i => Array.from({ length: solo ? solo.finger : wer.length === 2 ? 2 : 1 }, () => ({ i, feld: start.pop(), id: null, fehlt: null })));
     const raus = [];
     let phase = 'legen', befehl = null, zaehler = 0;
     return schirm(`<div class="befehl" role="status"><p></p><div class="frist"><i></i></div></div><div class="matte">${farben.map((f, i) => `<div class="feld-f" data-feld="${i}" style="--c:${FELDER[f][1]}"><svg class="form" viewBox="0 0 24 24" aria-hidden="true"><path d="${FELDER[f][2]}"/></svg></div>`).join('')}</div>`, {
@@ -41,7 +42,7 @@ SPIELE.finger = {
         const legen = grund => {
           phase = 'legen'; befehl = null; auftraege.clear(); frist.style.setProperty('--rest', 0);
           finger.forEach(f => { f.fehlt = null; });
-          sag(grund || (wer.length === 2 ? 'Legt je zwei Finger auf eure Figuren!' : 'Legt einen Finger auf eure Figur!')); zeichne(); pruefe();
+          sag(grund || (solo ? (solo.finger > 1 ? `Leg ${solo.finger} Finger auf deine Figuren!` : 'Leg einen Finger auf deine Figur!') : wer.length === 2 ? 'Legt je zwei Finger auf eure Figuren!' : 'Legt einen Finger auf eure Figur!')); zeichne(); pruefe();
         };
         const pruefe = () => {
           if (phase !== 'legen' || finger.some(f => f.id === null)) return;
@@ -54,11 +55,11 @@ SPIELE.finger = {
           const farbe = zufall(frei), sek = Math.max(1.6, 5 - zaehler++ * .14);
           befehl = { f, farbe };
           if (f.fehlt) { auftraege.delete(f.fehlt); f.fehlt = null; }
-          sag(`${nb(f.i)} auf <b style="--c:${FELDER[farbe][1]}">${FELDER[farbe][0]}!</b>`); Ton.los(); zeichne();
+          sag(`${solo ? 'Wackelfinger' : nb(f.i)} auf <b style="--c:${FELDER[farbe][1]}">${FELDER[farbe][0]}!</b>`); Ton.los(); zeichne();
           befehl.frist = nach(sek, () => fliegt(f, 'zu langsam'), rest => frist.style.setProperty('--rest', rest / sek));
         };
         const geschafft = (f, n, id) => {
-          auftraege.delete(befehl.frist); f.feld = n; f.id = id; f.fehlt = null; befehl = { alt: f };
+          auftraege.delete(befehl.frist); f.feld = n; f.id = id; f.fehlt = null; befehl = { alt: f }; if (solo) solo.zuege++;
           frist.style.setProperty('--rest', 0); Ton.richtig(); sag('Liegen lassen …'); zeichne();
           nach(.7, naechster);
         };
@@ -67,7 +68,8 @@ SPIELE.finger = {
           auftraege.clear(); raus.unshift(i); befehl = null; frist.style.setProperty('--rest', 0);
           for (let k = finger.length - 1; k >= 0; k--) if (finger[k].i === i) finger.splice(k, 1);
           finger.forEach(g => { g.fehlt = null; });
-          Ton.hupe(); ruettel(250); sag(`${nb(i)} ist raus: ${warum}!`);
+          Ton.hupe(); ruettel(250); sag(solo ? `Raus: ${warum}!` : `${nb(i)} ist raus: ${warum}!`);
+          if (solo) { phase = 'schluss'; zeichne(); nach(1.3, () => ende(solo.zuege)); return; }
           if (leben().length === 1) { phase = 'schluss'; zeichne(); nach(1.8, () => ende([leben()[0], ...raus])); return; }
           zeichne(); phase = 'legen'; nach(1.8, () => legen('Alle anderen: Finger wieder auf eure Figuren!'));
           phase = 'umbau';

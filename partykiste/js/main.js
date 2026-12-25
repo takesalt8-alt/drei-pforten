@@ -56,6 +56,9 @@ for (const b of document.querySelectorAll('.ton, #p-ton')) b.onclick = () => { o
 /* ---------- Spieleauswahl ---------- */
 const RUNDEN = [5, 10, 15], ZEITEN = [45, 60, 90];
 function menue() {
+  if (Online.an && !Online.host) return;
+  Online.lobby();
+  lobby();
   const m = opt.mix;
   $('mix-text').textContent = !m ? 'Das Spiel würfelt für euch. Wie viele Runden?' : m.nr > m.von ? 'Alle Runden sind gespielt.' : `Ihr seid in Runde ${m.nr} von ${m.von}.`;
   $('runden').hidden = !!m; $('mix-neu').hidden = !m;
@@ -64,6 +67,7 @@ function menue() {
   $('zeiten').innerHTML = ZEITEN.map(z => `<button data-v="${z}" aria-pressed="${opt.zeit === z}">${z} Sekunden</button>`).join('');
   $('ehren').hidden = !hatPunkte();
   for (const b of $('comic').children) b.disabled = !spielbar(b.dataset.spiel);
+  $('mix-los').disabled = Online.an && Online.anwesend().length < 2 && !(m && m.nr > m.von);
   zeige('menue', '#ff4f8b');
 }
 $('comic').innerHTML = Object.entries(SPIELE).map(([id, s]) => `<button data-spiel="${id}" style="--p:${s.f}"><span class="feld">${bild(id)}${s.ab ? `<i>ab ${s.ab} Leuten</i>` : ''}<b>${s.n}</b></span></button>`).join('');
@@ -71,14 +75,38 @@ $('comic').onclick = e => { const b = e.target.closest('[data-spiel]'); if (b) {
 $('runden').onclick = e => { const b = e.target.closest('button'); if (b) { opt.runden = +b.dataset.v; Ton.plop(); optSichern(); menue(); } };
 $('zeiten').onclick = e => { const b = e.target.closest('button'); if (b) { const y = scrollY; opt.zeit = +b.dataset.v; Ton.plop(); optSichern(); menue(); scrollTo(0, y); } };
 $('mix-los').onclick = () => {
-  if (opt.mix && opt.mix.nr > opt.mix.von) return ehrung();
+  if (opt.mix && opt.mix.nr > opt.mix.von) return Online.an ? Online.ehrung() : ehrung();
   opt.mix ||= { von: opt.runden, nr: 1, id: null, beutel: [], zuletzt: null };
   mixrunde();
 };
 $('mix-neu').onclick = () => { opt.mix = null; optSichern(); Ton.weiter(); menue(); };
-$('zu-namen').onclick = () => { Ton.plop(); startseite(); };
+$('zu-namen').onclick = e => {
+  Ton.plop();
+  if (!Online.an) return startseite();
+  if (e.target.dataset.sicher) return Online.raus(); // zweimal tippen, sonst ist die Party aus Versehen weg
+  e.target.dataset.sicher = 1; e.target.textContent = 'Wirklich beenden?';
+};
+// Kopf des Menüs beim Gastgeber: Code und wer schon da ist
+function lobby() {
+  const an = Online.an, l = an ? Online.anwesend() : [];
+  $('party').hidden = !an; document.body.classList.toggle('online', an);
+  if ($('menue').hidden || !an) { delete $('zu-namen').dataset.sicher; $('zu-namen').textContent = an ? 'Party beenden' : 'Mitspieler'; }
+  if (!an) return;
+  $('party-code').textContent = Online.code;
+  $('party-leute').innerHTML = Online.koepfe(l);
+  $('party-text').textContent = l.length < 2 ? 'Noch bist du allein. Gib den anderen den Code!' : `${l.length} Leute sind da. Sucht euch ein Spiel aus!`;
+  $('party-teilen').hidden = Netz.imClaude();
+  $('mix-los').disabled = l.length < 2 && !(opt.mix && opt.mix.nr > opt.mix.von);
+  for (const b of $('comic').children) b.disabled = !spielbar(b.dataset.spiel);
+}
+$('party-teilen').onclick = async () => {
+  const url = location.href.split('#')[0] + '#' + Online.code, sag = t => { $('party-teilen').textContent = t; setTimeout(() => { $('party-teilen').textContent = 'Link teilen'; }, 2500); };
+  Ton.plop();
+  try { if (navigator.share) return await navigator.share({ title: 'Partykiste', text: `Komm in meine Partykiste! Code: ${Online.code}`, url }); } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); sag('Link kopiert!'); } catch (e) { sag('Sag ihnen den Code!'); }
+};
 $('zu-eigene').onclick = () => { Ton.plop(); eigene(); };
-$('ehren').onclick = () => ehrung();
+$('ehren').onclick = () => Online.an ? Online.ehrung() : ehrung();
 
 /* ---------- Eine Runde ---------- */
 let wach = null, abbruchgrund = '';
@@ -98,6 +126,7 @@ function mixrunde() {
   runde(m.id, true);
 }
 async function runde(id, mix = false) {
+  if (Online.an) return Online.runde(id, mix);
   const s = SPIELE[id];
   abbruchgrund = '';
   wachbleiben();
@@ -127,14 +156,18 @@ async function runde(id, mix = false) {
 /* ---------- Pause ---------- */
 function pause() {
   if (!aktiv || steht) return;
-  steht = true; $('pause').hidden = false; $('p-weiter').focus({ preventScroll: true });
+  const an = Online.an;
+  steht = !an; $('pause').hidden = false; // online läuft die Zeit für alle weiter
+  $('p-text').textContent = an ? 'Die anderen spielen weiter!' : 'Die Uhr steht. Holt euch was zu knabbern!';
+  $('p-ende').textContent = an && !Online.host ? 'Party verlassen' : 'Runde abbrechen';
+  if (an) $('p-neu').hidden = true; $('p-weiter').focus({ preventScroll: true });
 }
 function pauseWeg() { steht = false; $('pause').hidden = true; }
 $('b-pause').onclick = pause;
 $('p-weiter').onclick = () => { pauseWeg(); wachbleiben(); };
 $('p-neu').onclick = () => { abbruchgrund = 'neu'; pauseWeg(); aktiv?.abbruch(ABBRUCH); };
-$('p-ende').onclick = () => { pauseWeg(); aktiv?.abbruch(ABBRUCH); };
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+$('p-ende').onclick = () => { pauseWeg(); if (!Online.an) aktiv?.abbruch(ABBRUCH); else if (Online.host) Online.abbrechen(); else Online.raus(); };
+document.addEventListener('visibilitychange', () => { if (!Online.an) { if (document.hidden) pause(); } else if (!document.hidden) wachbleiben(); });
 
 /* ---------- Punktestand ---------- */
 const rang = i => 1 + opt.spieler.filter(s => s.p > opt.spieler[i].p).length;
@@ -156,10 +189,12 @@ const TROST = ['Weltmeister im Mitfiebern', 'Goldener Lachmuskel', 'Königliche 
 const uhren = [];
 function ehrung() {
   if (opt.mix && opt.mix.nr > opt.mix.von) { opt.mix = null; optSichern(); }
-  schlafen();
+  if (!Online.an) schlafen();
+  const gast = Online.an && !Online.host;
+  $('e-neu').hidden = $('e-weiter').hidden = gast; $('e-warten').hidden = !gast; $('e-warten').textContent = gast ? `${nameVon(0)} startet gleich die nächste Runde.` : '';
   const l = nachPunkten(), sieger = l.filter(i => rang(i) === 1), trost = mische(TROST);
   const namen = sieger.map(nameVon);
-  $('e-titel').textContent = sieger.length === l.length ? (zuZweit() ? 'Unentschieden!' : 'Alle gewinnen!') : sieger.length > 3 ? 'Gleichstand an der Spitze!' : (namen.length > 1 ? namen.slice(0, -1).join(', ') + ' und ' + namen.at(-1) + ' gewinnen!' : namen[0] + ' gewinnt!');
+  $('e-titel').textContent = sieger.length === l.length ? (l.length === 2 ? 'Unentschieden!' : 'Alle gewinnen!') : sieger.length > 3 ? 'Gleichstand an der Spitze!' : (namen.length > 1 ? namen.slice(0, -1).join(', ') + ' und ' + namen.at(-1) + ' gewinnen!' : namen[0] + ' gewinnt!');
   // Zweiter links, Erster in der Mitte, Dritter rechts; aufgedeckt wird von hinten
   $('podest').innerHTML = [1, 0, 2].filter(k => k < l.length).map(k => { const i = l[k], r = rang(i); return `<li class="platz p${r}" style="--c:${FIGUREN[opt.spieler[i].f].f};--w:${[2.1, 1.2, .3][k]}s">${kopf(i, r === 1 ? 'jubel' : 'froh')}<span data-passt>${esc(nameVon(i))}</span><div><b>${r}</b><small>${punkteText(opt.spieler[i].p)}</small></div></li>`; }).join('');
   $('e-liste').innerHTML = l.slice(3).map((i, k) => `<li style="--c:${FIGUREN[opt.spieler[i].f].f}"><b class="rang">${rang(i)}</b>${kopf(i)}<span data-passt>${esc(nameVon(i))}<small>${trost[k]}</small></span><b class="stand">${opt.spieler[i].p}</b></li>`).join('');
@@ -231,7 +266,8 @@ addEventListener('popstate', () => {
   const s = document.body.dataset.seite;
   if (s === 'start') return;
   sperre();
-  if (s === 'buehne') pause(); else if (s === 'menue') startseite(); else menue();
+  if (Online.an) { if (s === 'buehne') pause(); else if (s === 'eigene') menue(); return; }
+  if (s === 'buehne') pause(); else if (s === 'menue' || s === 'online') startseite(); else menue();
 });
 
 /* ---------- Zum Startbildschirm ---------- */
@@ -244,6 +280,49 @@ if (/iP(hone|ad|od)/.test(navigator.userAgent) && !alsApp && self === top) {
   $('einbau-text').textContent = 'Als App auf dem iPhone: in Safari auf Teilen tippen, dann auf „Zum Home-Bildschirm“.';
 }
 
+/* ---------- Online-Party ---------- */
+opt.ich ||= { n: '', f: opt.spieler[0].f };
+const FRISCH = 6 * 3600e3; // so lange lässt sich eine eigene Party wieder öffnen
+function onlineSeite(meldung = '') {
+  const alt = laden('party', null), wieder = alt && Date.now() - alt.t < FRISCH && alt.spieler?.length > 1 ? alt.code : '';
+  lobby();
+  $('o-ich').innerHTML = `<button type="button" class="wechsel" id="o-figur" style="--c:${FIGUREN[opt.ich.f].f}" aria-label="Figur ${FIGUREN[opt.ich.f].n} wechseln">${figur(opt.ich.f)}</button>`;
+  $('o-name').value = opt.ich.n; $('o-name').placeholder = FIGUREN[opt.ich.f].n;
+  $('o-wieder').hidden = !wieder; $('o-wieder').textContent = `Party ${wieder} wieder öffnen`; $('o-wieder').dataset.code = wieder;
+  const gast = laden('gast', null);
+  if (!$('o-code').value && gast && Date.now() - gast.t < FRISCH) $('o-code').value = Online.sauber(gast.code);
+  $('o-meldung').textContent = meldung;
+  zeige('online', '#2fd0c0');
+}
+async function verbinde(los, text) {
+  opt.ich.n = opt.ich.n.trim();
+  if (!opt.ich.n) { $('o-meldung').textContent = 'Schreib erst deinen Namen dazu.'; return $('o-name').focus(); }
+  optSichern(); Ton.plop(); $('online').inert = true; $('o-meldung').textContent = text;
+  document.activeElement?.blur();
+  try { await los(); wachbleiben(); $('o-meldung').textContent = 'Verbunden, gleich geht es los …'; } catch (e) {
+    $('o-meldung').textContent = { netz: 'Keine Verbindung zu den Party-Servern. Prüf dein Internet und versuch es nochmal.', claude: 'Online spielen klappt in dieser Ansicht nicht. Melde dich bei Claude an oder nimm die Fassung auf GitHub.', unsicher: 'Online spielen braucht eine sichere Adresse mit https.' }[e?.message] || 'Das hat nicht geklappt. Versuch es gleich nochmal.';
+  }
+  $('online').inert = false;
+}
+$('zu-online').onclick = () => { Ton.plop(); onlineSeite(); };
+$('o-zurueck').onclick = () => { Ton.plop(); if (Online.an) Online.raus(); startseite(); };
+$('o-ich').onclick = () => { opt.ich.f = (opt.ich.f + 1) % FIGUREN.length; optSichern(); Ton.stimme(opt.ich.f); onlineSeite(); $('o-figur').focus({ preventScroll: true }); };
+$('o-name').oninput = e => { opt.ich.n = e.target.value; optSichern(); };
+$('o-name').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
+$('o-neu').onclick = () => verbinde(() => Online.eroeffne(), 'Party wird eröffnet …');
+$('o-wieder').onclick = e => verbinde(() => Online.eroeffne(e.target.dataset.code), 'Party wird geöffnet …');
+$('o-code').oninput = e => { const c = Online.sauber(e.target.value); if (c !== e.target.value) e.target.value = c; };
+$('o-form').onsubmit = e => {
+  e.preventDefault();
+  const c = Online.sauber($('o-code').value);
+  if (c.length < Online.LAENGE) { $('o-meldung').textContent = `Der Code hat ${Online.LAENGE} Zeichen.`; return $('o-code').focus(); }
+  verbinde(() => Online.beitreten(c), 'Suche die Party …');
+  sichern('gast', { code: c, t: Date.now() }); // nach dem Neuladen steht der Code gleich da
+};
+window.Haupt = { menue, lobby, mixrunde, ehrung, onlineSeite };
+
 maleTon(); startseite();
+const einladung = Online.sauber(location.hash.slice(1));
+if (einladung.length === Online.LAENGE) { onlineSeite(opt.ich.n ? '' : 'Du bist eingeladen! Schreib deinen Namen dazu.'); $('o-code').value = einladung; }
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
