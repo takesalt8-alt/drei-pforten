@@ -94,7 +94,7 @@ $('brett').addEventListener('click', e => {
 
 const nb = i => `<span class="nb">${esc(nameVon(i))}</span>`; // Name ohne Umbruch
 const knopf = (w, text, klasse = '') => `<button class="gross ${klasse}" data-w="${w}">${text}</button>`;
-const leise = (w, text) => `<button class="leise" data-w="${w}">${text}</button>`;
+const leise = (w, text) => `<button type="button" class="leise" data-w="${w}">${text}</button>`;
 const kopf = (i, stimmung) => figur(opt.spieler[i].f, stimmung);
 
 /* ---------- Bausteine, die mehrere Spiele nutzen ---------- */
