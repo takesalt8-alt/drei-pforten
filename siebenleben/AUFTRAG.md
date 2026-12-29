@@ -4,8 +4,10 @@ Roblox-Kurzvideo (9:16, ca. 80 s, Englisch) nach dem Skill `roblox-in-this-town`
 Auf dem PC ist noch keine Software eingerichtet: erst prüfen, was fehlt, dann Schritt für Schritt helfen.
 
 ## Schon erledigt
+- **Die Hauptfigur ist ein Junge** (Wunsch der Person): braune Haare, gelber Hoodie mit Herz. Dazu gehört die Jungenstimme `stimme-junge.mp3`, Wortzeiten in `film/voice.json`. Sie ersetzt die Stimmen A und B.
+- Ein fertiges Video im Klötzchen-Stil (76 s, ohne Roblox Studio gerendert) gibt es schon. Quellcode in `film/`: `core.js` Figuren und Orte, `shots.js` Einstellungen, `audio.py` Geräusche und Musik, `render.cjs` Bilder. Die Pfade zur Stimme in `voice.py` und `audio.py` müssen angepasst werden. Bildideen von dort dürfen übernommen werden.
 - Die Geschichte ist freigegeben: `script.txt`, ein Satz pro Zeile. Nicht ohne Rückfrage ändern.
-- Zwei Stimmen zur Wahl (Kokoro, kostenlos), auf etwa -16 LUFS gebracht: `stimme-A.mp3` (af_heart, Tempo 1.2) und `stimme-B.mp3` (am_puck, Tempo 1.05). Die Wahl steht noch aus, Vorschlag ist A.
+- Zwei Stimmen zur Wahl (Kokoro, kostenlos), auf etwa -16 LUFS gebracht: `stimme-A.mp3` (af_heart, Tempo 1.2) und `stimme-B.mp3` (am_puck, Tempo 1.05). Beide sind durch die Jungenstimme überholt.
 - Wortzeiten je Stimme: `words-A.json`, `words-B.json` (`w` Wort, `s` Start, `e` Ende in Sekunden, `line` Skriptzeile). Satzzeiten: `sentences-*.json`.
 - Wortzeiten stammen aus einer Spracherkennung. Einzelne Wörter ohne Treffer sind nach Buchstabenzahl verteilt, vor allem „two hundred and twelve“. Untertitel dort nachprüfen.
 

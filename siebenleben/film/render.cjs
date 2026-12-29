@@ -1,0 +1,10 @@
+// node render.cjs still <outdir> <width> t1,t2,... | node render.cjs film <outdir> <from> <to> <step>
+const {chromium}=require('playwright'),fs=require('fs'),http=require('http'),path=require('path');const root=__dirname,[,,mode,out,...a]=process.argv;fs.mkdirSync(out,{recursive:true});
+const mt={'.js':'text/javascript','.json':'application/json','.html':'text/html','.woff2':'font/woff2'};
+(async()=>{const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURI(q.url.split('?')[0]));fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':mt[path.extname(f)]||'application/octet-stream'});r.end(d)})}).listen(0);await new Promise(r=>srv.once('listening',r));
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage();p.on('console',m=>{if(m.type()=='error')console.log('console',m.text().slice(0,400))});p.on('pageerror',e=>console.log('pageerror',e.message));await p.goto(`http://localhost:${srv.address().port}/index.html`);await p.waitForFunction('window.READY||window.ERR',null,{timeout:60000});const er=await p.evaluate('window.ERR');if(er){console.log(er);process.exit(1)}
+const save=(n,d)=>fs.writeFileSync(path.join(out,n),Buffer.from(d.split(',')[1],'base64'));
+if(mode=='info'){const i=await p.evaluate(()=>({dur:M.DUR,shots:M.shots.map(s=>[+s.a.toFixed(3),+s.b.toFixed(3),s.pl]),gaps:M.gaps(),sfx:M.SFX}));fs.writeFileSync(path.join(out,'info.json'),JSON.stringify(i));console.log('dur',i.dur,'shots',i.shots.length,'gaps',JSON.stringify(i.gaps))}
+else if(mode=='still'){const T0=Date.now();for(const t of a[1].split(','))save((+t).toFixed(2).padStart(6,'0')+'.jpg',await p.evaluate(([t,w])=>grab(t,.9,w),[+t,+a[0]]));console.log('ms/frame',(Date.now()-T0)/a[1].split(',').length)}
+else{const[f,to,st]=a.map(Number);for(let i=f;i<to;i+=st){const n=String(i).padStart(5,'0')+'.jpg';if(fs.existsSync(path.join(out,n)))continue;save(n,await p.evaluate(t=>grab(t),i/30))}console.log('done',f)}
+await b.close();srv.close()})().catch(e=>{console.log(e);process.exit(1)});
