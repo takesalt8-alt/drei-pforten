@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Spiele-Rad</title>
-<meta name="claude:search" content="Ein Glücksrad, das zufällige Spielnamen wie „Steal a Potato“ erdreht: erst ein Tu-Wort, dann A oder The, dann ein Ding. Man dreht alle drei Wörter oder nur eines neu, merkt sich gute Ideen und bearbeitet die Wortlisten. Buntes Jahrmarkt-Rad mit Kartoffelgesicht in der Mitte. Auch: Spin the wheel, Namensgenerator, Zufallsgenerator für Spielideen.">
+<meta name="claude:search" content="Ein Glücksrad, das zufällige Roblox-Spielnamen wie „Steal a Potato“ erdreht: Tu-Wort, A oder The, Ding, aus über 200 ersten und über 200 letzten Wörtern. Danach wählt man Genre, Stimmung, Look und Extras und kopiert einen fertigen Prompt, mit dem eine KI das Spiel baut. Buntes Jahrmarkt-Rad mit Kartoffelgesicht. Auch: Spin the wheel, Namensgenerator, Prompt-Generator für Spielideen.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:Lilita;src:url(fonts/lilita-one.woff2) format("woff2");font-display:swap}
@@ -50,8 +50,29 @@ button{min-height:44px;border:0;border-radius:12px;cursor:pointer;touch-action:m
 .go:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .acts button{background:var(--paper);font-weight:800}
+.acts #make{grid-column:1/-1;background:var(--ink);color:var(--paper);min-height:52px;font-size:18px}
 .acts button:disabled{opacity:.6;cursor:default}
 
+.build{background:var(--blue)}
+.build .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.cols{display:grid;gap:24px;grid-template-columns:minmax(0,1fr);margin-top:16px}
+fieldset{border:0;margin:0 0 18px;padding:0}
+legend,.sel label,.build .wish{display:block;font-weight:800;font-size:18px;padding:0;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.chips span{display:flex;align-items:center;min-height:44px;padding:0 13px;border-radius:12px;background:var(--paper);font-weight:800;font-size:15px}
+.chips :checked+span{background:var(--ink);color:var(--paper)}
+.chips :focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
+.sel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;margin-bottom:18px}
+.sel label{font-size:16px;margin-bottom:4px}
+select{font:700 16px Nunito,system-ui,sans-serif;color:var(--ink);width:100%;height:46px;padding:0 8px;border:2.5px solid var(--ink);border-radius:12px;background:var(--paper)}
+#wish{height:92px}
+.out{background:var(--paper);border-radius:16px;box-shadow:0 6px 0 var(--ink);overflow:hidden;display:flex;flex-direction:column;align-self:start}
+.out .bar{padding:12px;background:var(--ink)}
+.out .go{min-height:56px;font-size:24px;box-shadow:none}
+.out .go:active{transform:none}
+#prompt{margin:0;padding:18px;font:600 15px/1.55 Nunito,system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
 .ideas{background:var(--paper)}
 .ideas .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
 .plain{background:#0000;border:2.5px solid var(--ink);padding:0 14px;font-weight:800;font-size:15px}
@@ -60,6 +81,7 @@ li{display:flex;align-items:center;border-bottom:2px solid #2b0f1422}
 li span{flex:1;font-size:18px;font-weight:800;overflow-wrap:anywhere;padding:8px 0}
 li button{width:44px;background:#0000;flex:none;display:grid;place-items:center}
 li svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+li .pr{width:auto;padding:0 12px;font-weight:800;font-size:15px;text-decoration:underline;text-underline-offset:3px}
 li [aria-pressed=true] svg{fill:var(--red)}
 
 .lists{display:grid;gap:20px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px}
@@ -70,8 +92,11 @@ textarea{display:block;width:100%;height:260px;padding:12px;border:2.5px solid v
 .bit{position:absolute;left:50%;top:50%;width:14px;height:18px;border-radius:3px;pointer-events:none}
 
 @media(max-width:700px){.lists{grid-template-columns:minmax(0,1fr)}textarea{height:180px}}
+@media(max-width:480px){.sel{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:899px){#prompt{max-height:460px;overflow-y:auto}}
 @media(max-width:400px){.tog{padding:0 9px}h1{font-size:28px}}
 @media(min-width:900px){
+ .cols{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}#prompt{max-height:760px;overflow-y:auto}
  .stage .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto auto auto auto 1fr;column-gap:clamp(28px,5vw,72px)}
  .stage{background:repeating-conic-gradient(from 0deg at 28% 50%,var(--red) 0 9deg,var(--ray) 9deg 18deg)}
  .wheel{grid-area:1/1/7/2;width:min(100%,560px,80vh)}
@@ -104,8 +129,22 @@ textarea{display:block;width:100%;height:260px;padding:12px;border:2.5px solid v
     </svg>
   </div>
   <button class="go" id="go">Drehen!</button>
-  <div class="acts"><button id="save">Idee merken</button><button id="copy">Kopieren</button></div>
+  <div class="acts"><button id="make">Roblox-Prompt machen</button><button id="save">Idee merken</button><button id="copy">Namen kopieren</button></div>
   <p class="hide" id="live" aria-live="polite"></p>
+</div></section>
+
+<section class="build band" id="build"><div class="in">
+  <div class="top"><h2>Roblox-Prompt für <span id="ptitle"></span></h2><button class="plain" id="dice">Alles auslosen</button></div>
+  <div class="cols">
+    <div>
+      <fieldset><legend>Genre</legend><div class="chips" id="genre"></div></fieldset>
+      <div class="sel" id="sel"></div>
+      <fieldset><legend>Das soll auch rein</legend><div class="chips" id="extra"></div></fieldset>
+      <label class="wish" for="wish">Eigene Wünsche</label>
+      <textarea id="wish" maxlength="1500" placeholder="Zum Beispiel: Die Oma soll einen verfolgen"></textarea>
+    </div>
+    <div class="out"><div class="bar"><button class="go" id="pcopy">Prompt kopieren</button></div><pre id="prompt" tabindex="0" aria-label="Fertiger Prompt"></pre></div>
+  </div>
 </div></section>
 
 <section class="ideas band"><div class="in">
@@ -116,7 +155,7 @@ textarea{display:block;width:100%;height:260px;padding:12px;border:2.5px solid v
 
 <section class="band"><div class="in">
   <h2>Deine Wörter</h2>
-  <p>Ein Wort pro Zeile. Änderungen gelten sofort und bleiben auf diesem Gerät gespeichert.</p>
+  <p>Pro Dreh kommen zwölf zufällige Wörter aufs Rad. Ein Wort pro Zeile, Änderungen gelten sofort und bleiben auf diesem Gerät gespeichert.</p>
   <div class="lists" id="lists"></div>
 </div></section>
 </main>
@@ -125,15 +164,44 @@ textarea{display:block;width:100%;height:260px;padding:12px;border:2.5px solid v
 {
 const $=i=>document.getElementById(i), KEY='spielerad1';
 const START=[
- 'Steal Grow Build Escape Survive Raise Hatch Feed Find Save Catch Cook Throw Climb Eat Race Fight Merge Clone Protect Sell Rescue Freeze Launch Ride Paint Squish Become Tame Wake Break Slap'.split(' '),
+ ('Steal|Grow|Build|Escape|Survive|Raise|Hatch|Feed|Find|Save|Catch|Cook|Throw|Climb|Eat|Race|Fight|Merge|Clone|Protect|Sell|Rescue|Freeze|Launch|Ride'+
+ '|Paint|Squish|Become|Tame|Wake|Break|Slap|Adopt|Ambush|Annoy|Arrest|Assemble|Attack|Awaken|Bake|Balance|Battle|Befriend|Bite|Blast|Blend|Boil|Bonk'+
+ '|Boost|Boop|Borrow|Bounce|Bribe|Brush|Bury|Buy|Capture|Carry|Carve|Chase|Clean|Collect|Command|Conquer|Control|Craft|Crash|Crown|Crush|Cuddle|Customize'+
+ '|Dance With|Decorate|Defeat|Defend|Deliver|Design|Destroy|Discover|Dissolve|Disguise|Dodge|Drag|Draw|Dress|Drive|Drop|Dunk|Duplicate|Electrify|Enchant'+
+ '|Enlarge|Evolve|Expand|Explode|Explore|Fake|Farm|Fill|Film|Fix|Flip|Float|Flush|Fly|Fold|Follow|Fool|Forge|Fry|Fuse|Glue|Grab|Greet|Grill|Guard|Guess'+
+ '|Hack|Haunt|Heal|Heat|Hide|Hire|Hug|Hunt|Hypnotize|Ignite|Inflate|Invade|Invent|Invite|Juggle|Jump|Kick|Lasso|Leash|Level Up|Lick|Lift|Light|Lose'+
+ '|Magnetize|Manage|Massage|Melt|Milk|Mine|Mix|Mow|Mutate|Name|Obey|Open|Outrun|Outsmart|Pack|Park|Peel|Pet|Photograph|Pilot|Pinch|Plant|Poke|Polish|Pop'+
+ '|Prank|Print|Pull|Pump|Punch|Push|Quiz|Rebuild|Recycle|Release|Repair|Rob|Roast|Roll|Ruin|Rule|Scare|Scoop|Scrub|Serve|Shake|Shave|Shoot|Shrink|Slice'+
+ '|Slide|Smash|Smuggle|Spin|Spy On|Squeeze|Stack|Stretch|Summon|Surf|Swap|Swing|Teach|Teleport|Tickle|Toast|Toss|Trade|Train|Trap|Trick|Unbox|Uncover'+
+ '|Unlock|Upgrade|Vacuum|Wash|Watch|Wear|Weigh|Whack|Win|Wrap|Wrestle|Yeet|Zap|Zoom').split('|'),
  ['A','The'],
- 'Potato|Banana|Grandma|Volcano|Dragon|Taco|Capybara|School|Duck|Pizza|Train|Toilet|Brainrot|Garden|Zombie|Castle|Cheese|Robot|Shark|Island|Burger|Teacher|Pyramid|Alien|Frog|Tornado|Penguin|Kingdom|Cookie|Monster|Rocket|Cactus|Baby|Pirate|Snowman|Elevator|Hamster|Unicorn|Octopus|Meteor'.split('|')];
+ ('Potato|Banana|Grandma|Volcano|Dragon|Taco|Capybara|School|Duck|Pizza|Train|Toilet|Brainrot|Garden|Zombie|Castle|Cheese|Robot|Shark|Island|Burger'+
+ '|Teacher|Pyramid|Alien|Frog|Tornado|Penguin|Kingdom|Cookie|Monster|Rocket|Cactus|Baby|Pirate|Snowman|Elevator|Hamster|Unicorn|Octopus|Meteor|Airplane'+
+ '|Alligator|Alpaca|Angel|Ant|Apple|Aquarium|Astronaut|Avocado|Axolotl|Backpack|Bacon|Bagel|Bakery|Balloon|Bank|Barrel|Bat|Bathtub|Beach|Bear|Beast|Bee'+
+ '|Billionaire|Blob|Boat|Boss|Bridge|Broccoli|Bubble|Bunker|Bus|Butterfly|Cake|Camel|Camera|Campfire|Candy|Cannon|Car|Carrot|Cat|Cave|Chair|Chameleon'+
+ '|Cheeseburger|Chef|Chicken|Chimney|Circus|City|Cloud|Clown|Coconut|Comet|Computer|Couch|Cow|Crab|Crocodile|Crown|Crystal|Cucumber|Cupcake|Cyborg|Demon'+
+ '|Desert|Detective|Diamond|Dinosaur|Dog|Dolphin|Donkey|Donut|Doctor|Dungeon|Eagle|Egg|Elephant|Emperor|Factory|Fairy|Farm|Ferret|Fish|Flamingo|Forest'+
+ '|Fortress|Fox|Fridge|Galaxy|Gamer|Genie|Ghost|Giant|Giraffe|Gladiator|Glacier|Goat|Goblin|Goose|Gorilla|Grandpa|Guitar|Hammer|Hedgehog|Helicopter|Hero'+
+ '|Hippo|Horse|Hospital|Hotdog|Hotel|House|Igloo|Jellyfish|Jungle|Kangaroo|King|Kitchen|Knight|Koala|Kraken|Labyrinth|Lamp|Lemon|Library|Lighthouse|Lion'+
+ '|Llama|Lobster|Mall|Mansion|Marshmallow|Mermaid|Microwave|Millionaire|Mole|Monkey|Moon|Mosquito|Mountain|Mummy|Museum|Mushroom|Narwhal|Neighbor|Ninja'+
+ '|Noob|Noodle|Orange|Ostrich|Owl|Palace|Pancake|Panda|Parrot|Peacock|Phoenix|Pickle|Pig|Pigeon|Pineapple|Planet|Platypus|Police Car|Popcorn|Portal'+
+ '|President|Prince|Princess|Prison|Pumpkin|Puppy|Queen|Rabbit|Raccoon|Raptor|Rat|Restaurant|River|Roller Coaster|Rubber Duck|Sandcastle|Sandwich|Santa'+
+ '|Sausage|Scientist|Skeleton|Skyscraper|Sloth|Snail|Snake|Sock|Spaceship|Spider|Squid|Squirrel|Starfish|Statue|Strawberry|Submarine|Supermarket'+
+ '|Superhero|Swamp|Sword|T-Rex|Tank|Teapot|Teddy|Temple|Titan|Tomato|Toaster|Tooth|Tower|Tractor|Treasure|Treehouse|Troll|Truck|Turtle|UFO|Umbrella'+
+ '|Vampire|Villain|Waffle|Walrus|Watermelon|Werewolf|Whale|Witch|Wizard|Worm|Yeti|Zebra|Zoo').split('|')];
 const NAME=['Was tust du?','A oder The','Womit?'], COL=['#fff8ec','#ffd338','#2fc4e8','#ff9ab8'];
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 
-let S={words:START.map(a=>a.join('\n')),log:[],cur:['Steal','A','Potato'],sound:true,fast:false};
-try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch{}
-const hot=window.claude?.hot; if(hot?.data?.words)Object.assign(S,hot.data);
+let S={words:START.map(a=>a.join('\n')),log:[],cur:['Steal','A','Potato'],sound:true,fast:false,v:2,opt:{}};
+const take=o=>{
+  if(!o?.words)return;
+  if(!o.v)[32,0,40].forEach((n,k)=>{     // Stand von früher: neue Startwörter einmal hinten anhängen
+    const have=o.words[k].split('\n').map(w=>w.trim()).filter(Boolean);
+    if(n&&START[k].slice(0,n).filter(w=>have.includes(w)).length>=n/2)o.words[k]=[...have,...START[k].slice(n).filter(w=>!have.includes(w))].join('\n')});
+  Object.assign(S,o,{v:2});
+};
+try{take(JSON.parse(localStorage.getItem(KEY)))}catch{}
+const hot=window.claude?.hot; take(hot?.data);
 hot?.snapshot?.(()=>S);
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 
@@ -167,6 +235,8 @@ function load(k,win){                       // Rad füllen: höchstens 12 Felder
   draw(w);
 }
 $('bulbs').innerHTML=Array.from({length:24},(_,i)=>{const [x,y]=pt(188,i*15+7.5).split(' ');return `<circle class="bulb" cx="${x}" cy="${y}" r="5"/>`}).join('');
+
+function park(){load(2,S.cur[2]);rot=-Math.max(0,seg.indexOf(S.cur[2]))*360/seg.length;turn()}
 
 /* Ton */
 let ac;
@@ -202,21 +272,26 @@ function spin(k){
   });
 }
 const wait=ms=>new Promise(r=>setTimeout(r,skip||calm.matches?0:S.fast?ms/3:ms));
+function pick(e){                          // Idee aus der Liste wieder nach oben holen
+  if(busy)return;
+  S.cur=e.w||e.t.match(/^(.+?) (an?|the) (.+)$/i)?.slice(1)||S.cur;
+  show();park();keep();saveLabel();prompt();toBuild();
+}
 async function play(ks){
   if(busy){skip=true;return}
   busy=true;skip=false;
   try{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
   $('wheel').classList.add('spin');$('go').textContent='Überspringen';
-  for(const b of [...document.querySelectorAll('.slot'),$('save'),$('copy')])b.disabled=true;
+  for(const b of [...document.querySelectorAll('.slot'),$('save'),$('copy'),$('make')])b.disabled=true;
   if(ks.length>1)ks.forEach(k=>put(k,'?'));
   for(const k of ks){await spin(k);if(k!==ks.at(-1))await wait(450)}
   S.cur=fix(S.cur);show();
-  S.log.unshift({t:title(),s:false});
+  S.log.unshift({t:title(),w:[...S.cur],s:false});
   let plain=0;S.log=S.log.filter(e=>e.s||++plain<=30);
-  keep();list();
+  keep();list();prompt();
   $('live').textContent=title();
   $('wheel').classList.remove('spin');$('go').textContent='Nochmal drehen!';
-  for(const b of [...document.querySelectorAll('.slot'),$('save'),$('copy')])b.disabled=false;
+  for(const b of [...document.querySelectorAll('.slot'),$('save'),$('copy'),$('make')])b.disabled=false;
   saveLabel();[523,659,784,1047].forEach((f,i)=>beep(f,.35,.16,i*.09));party();busy=false;
 }
 function party(){
@@ -231,16 +306,122 @@ function party(){
 /* Ideen */
 function list(){
   $('none').hidden=S.log.length>0;$('clear').hidden=!S.log.some(e=>!e.s);
-  $('log').innerHTML=S.log.map((e,i)=>`<li><span></span><button data-star="${i}" aria-pressed="${e.s}"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.2.8-4.5 4.400 1.100 6.200L12 17.200 6.400 20.200l1.100-6.200L3 9.600l6.200-.8z"/></svg></button><button data-del="${i}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`).join('');
-  $('log').querySelectorAll('li').forEach((l,i)=>{const t=S.log[i].t,[s,x]=l.querySelectorAll('button');l.firstChild.textContent=t;s.ariaLabel=t+' merken';x.ariaLabel=t+' löschen'});
+  $('log').innerHTML=S.log.map((e,i)=>`<li><span></span><button class="pr" data-pr="${i}">Prompt</button><button data-star="${i}" aria-pressed="${e.s}"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.2.8-4.5 4.400 1.100 6.200L12 17.200 6.400 20.200l1.100-6.200L3 9.600l6.200-.8z"/></svg></button><button data-del="${i}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`).join('');
+  $('log').querySelectorAll('li').forEach((l,i)=>{const t=S.log[i].t,[p,s,x]=l.querySelectorAll('button');l.firstChild.textContent=t;p.ariaLabel='Prompt für '+t;s.ariaLabel=t+' merken';x.ariaLabel=t+' löschen'});
 }
 const saved=()=>S.log.some(e=>e.s&&e.t===title());
 const saveLabel=()=>$('save').textContent=saved()?'Gemerkt':'Idee merken';
 const upd=()=>{keep();list();saveLabel()};
-$('log').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{star,del}=b.dataset;if(star)S.log[star].s=!S.log[star].s;else S.log.splice(del,1);upd();if(star)$('log').querySelector(`[data-star="${star}"]`).focus()};
+$('log').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{star,del,pr}=b.dataset;if(pr)return pick(S.log[pr]);if(star)S.log[star].s=!S.log[star].s;else S.log.splice(del,1);upd();if(star)$('log').querySelector(`[data-star="${star}"]`).focus()};
 $('clear').onclick=()=>{S.log=S.log.filter(e=>e.s);upd()};
-$('save').onclick=()=>{const t=title(),e=S.log.find(e=>e.t===t);if(!e)S.log.unshift({t,s:true});else e.s=!saved();upd()};
-$('copy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(title())}catch{ok=false}$('copy').textContent=ok?'Kopiert':'Ging nicht';setTimeout(()=>$('copy').textContent='Kopieren',1500)};
+$('save').onclick=()=>{const t=title(),e=S.log.find(e=>e.t===t);if(!e)S.log.unshift({t,w:[...S.cur],s:true});else e.s=!saved();upd()};
+$('copy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(title())}catch{ok=false}$('copy').textContent=ok?'Kopiert':'Ging nicht';setTimeout(()=>$('copy').textContent='Namen kopieren',1500)};
+
+/* Roblox-Prompt. In den Texten steht V für das erste und D für das letzte Wort */
+const GENRE=[
+ ['Klau-Spiel','Jeder hat eine eigene Basis. Man holt sich D-Objekte in verschiedenen Seltenheiten, stellt sie in der Basis aus und verdient damit Geld. Andere Spieler können sie klauen, wenn die Basis offen ist.','Teurere und seltenere Varianten von D, mehr Stellplätze, bessere Türen.',['Basis mit Sperre auf Zeit und deutlich sichtbarem Countdown','Beim Tragen wird man langsamer, der Besitzer bekommt eine Warnung und kann einen aufhalten','Schutz für neue Spieler in den ersten Minuten']],
+ ['Simulator','Man macht V immer wieder mit D, sammelt dabei Punkte, verkauft sie und kauft bessere Ausrüstung.','Neue Gebiete mit wertvolleren Varianten von D.',['Rucksack oder Lager, das voll wird und zum Verkaufen zwingt','Mindestens 8 Ausrüstungsstufen mit steigenden Preisen','3 Gebiete, die man freischaltet']],
+ ['Tycoon','Jeder bekommt ein Grundstück und baut darauf einen Betrieb rund um D. Druckplatten kaufen neue Maschinen, die laufend Geld bringen.','Vom leeren Platz zum riesigen Betrieb mit mehreren Stockwerken.',['Mindestens 15 kaufbare Bauteile in sinnvoller Reihenfolge','Sammelstelle für das verdiente Geld','Grundstück wird beim Verlassen frei und beim Wiederkommen aus dem Spielstand aufgebaut']],
+ ['Obby','Man springt durch einen Hindernislauf, in dem alles nach D aussieht. V ist die besondere Aktion, die man an mehreren Stellen braucht.','Jede Stufe bringt ein neues Hindernis, am Ende wartet eine große Schlussstufe.',['Mindestens 20 Stufen mit Speicherpunkten','Hindernisse: bewegte Plattformen, drehende Balken, verschwindende Böden','Sprünge so gebaut, dass sie auch mit dem Daumen am Handy klappen']],
+ ['Tower Defense','Gegnerwellen laufen auf einem festen Weg auf das Ziel zu. Man stellt Türme auf, die alle zum Thema D passen, und verbessert sie.','Neue Türme, schwerere Karten, höhere Wellen.',['5 Turmarten mit klar verschiedenen Aufgaben und je 3 Stufen','20 Wellen mit schnellen, zähen und fliegenden Gegnern und einem Boss','Türme verkaufen und Geschwindigkeit umstellen']],
+ ['Horror','Man ist an einem dunklen Ort und muss Aufgaben erledigen, um V zu schaffen. Dabei ist D die Bedrohung, die einen sucht.','Immer mehr vom Ort öffnet sich, und die Bedrohung wird schlauer.',['Gegner, der hört und sieht, mit PathfindingService und klaren Warnzeichen','Verstecke, Taschenlampe und 5 Gegenstände, die man finden muss','Gruselig durch Licht, Geräusche und Spannung, ohne Blut']],
+ ['Überleben','Man sammelt tagsüber Vorräte und übersteht nachts die Gefahr, die mit D zu tun hat.','Jede Nacht wird schwerer, die Unterkunft wird besser.',['Tag und Nacht mit sichtbarer Uhr','Sammeln, einfaches Herstellen und eine Unterkunft zum Ausbauen','Anzeige, wie viele Nächte man geschafft hat, mit Bestwert']],
+ ['Katastrophen-Runden','Jede Runde trifft eine andere Katastrophe die Karte, und D spielt immer die Hauptrolle. Wer am Ende noch steht, gewinnt Münzen.','Mit Münzen kauft man Hilfen und Aussehen.',['8 verschiedene Katastrophen in zufälliger Reihenfolge','3 Karten und eine Abstimmung dazwischen','Zuschauen, wenn man ausgeschieden ist']],
+ ['Rollenspiel (RPG)','Man nimmt Aufgaben an, kämpft, findet Beute und wird stärker. Die große Geschichte ist es, V mit D zu schaffen.','Stufen, Fähigkeiten und Ausrüstung in mehreren Seltenheiten.',['10 Aufgaben bei Figuren mit kurzen Dialogen','3 Klassen mit je 3 Fähigkeiten','3 Gebiete mit eigenem Endgegner']],
+ ['Roleplay','Man lebt in einer Welt, in der sich alles um D dreht, sucht sich eine Rolle aus und spielt mit anderen Geschichten nach.','Mit Arbeit verdient man Geld für Haus, Fahrzeug und Einrichtung.',['6 Rollen mit eigener Aufgabe und eigenem Werkzeug','Eigenes Haus, das man einrichten kann','Zufällige Ereignisse, die alle zusammenbringen']],
+ ['Kampfarena','Spieler kämpfen in kurzen Runden gegeneinander. V ist der wichtigste Angriff, D bestimmt Waffen und Arena.','Siege schalten neue Waffen und Effekte frei.',['5 Waffen mit eigenem Gefühl und fairem Schaden','Treffer mit Rückstoß, Geräusch und kurzem Wackeln der Kamera','Runden von 3 Minuten mit Siegertreppe']],
+ ['Rennspiel','Man fährt oder läuft um die Wette, und D ist Fahrzeug, Strecke oder Hindernis.','Bessere Fahrzeuge und neue Strecken.',['3 Strecken mit Abkürzungen und Runden-Kontrollpunkten','Aufheb-Gegenstände, die Gegner stören oder Tempo geben','Platzierung live auf dem Bildschirm']],
+ ['Verstecken','Ein Teil der Spieler versteckt sich als Gegenstand rund um D, die anderen suchen.','Mit Punkten gibt es neue Verkleidungen.',['Verwandeln in Gegenstände aus der Karte','Runden mit Versteckzeit, Suchzeit und Rollentausch','Suchende verlieren etwas, wenn sie falsch raten']],
+ ['Verräter-Spiel','Alle arbeiten zusammen an einer Aufgabe mit D, aber einer ist heimlich der Verräter und sabotiert.','Mit jeder Runde gibt es Punkte für neue Rollen und Aussehen.',['Geheime Rollen, die nur der Server kennt und jedem einzeln zeigt','8 kleine Aufgaben und 3 Sabotagen','Treffen mit Abstimmung']],
+ ['Abenteuer','Man erkundet eine Welt, löst Rätsel und kommt Schritt für Schritt dem Ziel näher, V mit D zu schaffen.','Neue Gegenstände öffnen neue Wege.',['5 Gebiete mit je einem Rätsel und einem Geheimnis','Karte oder Wegweiser zum nächsten Ziel','Zwei verschiedene Enden']],
+ ['Koop-Chaos','Ein Team arbeitet unter Zeitdruck zusammen, um V mit D zu schaffen. Alles geht ständig schief.','Schwerere Aufträge und verrücktere Orte.',['Aufträge mit Zeitanzeige und mehreren Arbeitsschritten','Pannen wie Feuer, Rutschboden oder Stromausfall','Bis zu 3 Sterne pro Level']],
+ ['Klicker','Man tippt auf D und bekommt Punkte. Damit kauft man Helfer, die von selbst weiterarbeiten.','Zahlen wachsen riesig, D verändert sich sichtbar mit jeder Stufe.',['12 Helfer und Verbesserungen mit sauber steigenden Preisen','Verdienst, während man weg war, mit Obergrenze','Große Zahlen kurz anzeigen, zum Beispiel 1,2 Mio.']],
+ ['Minispiel-Party','Alle spielen kurze, verrückte Minispiele, die immer etwas mit V oder D zu tun haben.','Wer Runden gewinnt, bekommt Kronen und neues Aussehen.',['6 Minispiele von je 45 bis 90 Sekunden','Erklärung in einem Satz vor jedem Spiel','Punktestand und Siegerehrung nach jeweils 5 Spielen']]];
+const SEL={
+ mood:['Stimmung',['Lustig und verrückt','Gruselig','Gemütlich','Spannend','Episch','Süß','Geheimnisvoll','Totales Chaos']],
+ look:['Look',['Bunt wie ein Comic','Einfache Low-Poly-Formen','Klötzchen-Stil','Süß und rund','Neon bei Nacht','Düster mit Nebel','Realistisch','Alles aus Süßigkeiten','Wie Spielzeug']],
+ who:['Spieler',['Alle auf einem Server (bis 12)','Auch alleine gut spielbar','Kleines Team (2 bis 4)','Team gegen Team','Jeder gegen jeden','Großer Server (bis 30)']],
+ size:['Größe',['Kleine erste Fassung','Mittelgroß','Richtig groß']],
+ twist:['Besonderheit',['Keine','Alles wird jede Minute größer','Die Schwerkraft ändert sich','Ein Riese stört alle 5 Minuten','Der Boden wird langsam zu Lava','Man schrumpft bei jedem Fehler','Alle 3 Minuten ein verrücktes Ereignis','Die Karte verändert sich jede Runde','Der stärkste Spieler wird zum Boss','Nachts gelten andere Regeln','Alles kann lebendig werden','Zwei Spieler sind mit einem Seil verbunden']],
+ lang:['Sprache im Spiel',['Deutsch','Englisch','Deutsch und Englisch']]};
+const EXTRA=[
+ ['Haustiere','Haustiere, die mitlaufen und kleine Boni geben, in 5 Seltenheiten'],
+ ['Shop','Shop für Verbesserungen und Aussehen, alles mit Spielgeld kaufbar'],
+ ['Bestenliste','Bestenliste auf dem Server und eine weltweite über OrderedDataStore'],
+ ['Tägliche Belohnung','Tägliche Belohnung, die an 7 Tagen hintereinander besser wird'],
+ ['Rebirth','Rebirth: Fortschritt zurücksetzen und dafür dauerhaft mehr verdienen'],
+ ['Bosse','Ein Boss, den alle auf dem Server zusammen bekämpfen'],
+ ['Tauschen','Sicheres Tauschen, bei dem beide zweimal bestätigen und der Server alles prüft'],
+ ['Codes','Einlösbare Codes, jeder nur einmal pro Spieler'],
+ ['Skins','Skins und Effekte, die nur gut aussehen und keinen Vorteil geben'],
+ ['Aufgaben','Wechselnde Aufgaben mit Fortschrittsbalken und Belohnung'],
+ ['Fahrzeuge','Fahrzeuge, die sich auch mit dem Daumen gut steuern lassen'],
+ ['Geheimnisse','5 versteckte Geheimnisse auf der Karte mit Abzeichen'],
+ ['Gamepasses','Gamepasses und Produkte vorbereiten, mit Platzhaltern für die echten Nummern und ohne Kaufzwang']];
+const SIZE=['Bau nur eine Karte und die Schleife mit einem Shop oder einer Verbesserung, dafür richtig gut. Bei Mengenangaben oben reicht erst einmal ein Drittel.','Bau alles, was oben steht, auf einer Hauptkarte.','Bau alles, was oben steht, und plane es so, dass neue Gebiete und Inhalte nur als Einträge in einer Liste dazukommen.'];
+const BASE={genre:0,mood:0,look:0,who:0,size:1,twist:0,lang:0,extra:[1,2],wish:''};
+S.opt={...BASE,...S.opt};
+const O=()=>S.opt;
+
+function text(){
+  const o=O(),[v,,d]=S.cur,g=GENRE[o.genre],q=t=>t.replace(/\b[VD]\b/g,x=>`„${x=='V'?v:d}“`),val=k=>SEL[k][1][o[k]],li=a=>a.map(x=>'- '+x).join('\n');
+  const ex=o.extra.map(i=>EXTRA[i][1]);
+  return `Bau mir ein komplettes Roblox-Spiel mit dem Namen „${title()}“.
+
+IDEE
+Nimm den Namen wörtlich: „${v}“ ist das, was man ständig tut, und alles dreht sich um „${d}“. Wer beitritt, soll in den ersten 10 Sekunden ohne lange Anleitung verstehen, was zu tun ist.
+
+ECKDATEN
+${li([`Genre: ${g[0]}`,`Stimmung: ${val('mood')}`,`Look: ${val('look')}`,`Spieler: ${val('who')}`,`Sprache im Spiel: ${val('lang')}`,...(o.twist?[`Besonderheit: ${val('twist')}. Das soll das Spiel wirklich verändern und nicht nur Deko sein.`]:[])])}
+
+SO SPIELT ES SICH
+${q(g[1])}
+Fortschritt: ${q(g[2])}
+
+DAS MUSS DRIN SEIN
+${li([...g[3].map(q),...ex,'Kurze Einführung direkt beim Spielen, mit Pfeil zum ersten Ziel','Geräusche, kleine Effekte und Animationen bei jeder wichtigen Aktion'])}
+${o.wish.trim()?`\nMEINE EIGENEN WÜNSCHE\n${o.wish.trim()}\n`:''}
+GRÖSSE
+${SIZE[o.size]}
+
+TECHNIK
+${li(['Luau mit --!strict, moderne Schreibweise (task.wait statt wait)','Der Server entscheidet alles: Geld, Preise, Schaden, Abstände und Wartezeiten. Der Client schickt über RemoteEvents nur Wünsche, und der Server prüft jeden davon und begrenzt, wie oft sie kommen dürfen.','Spielstand mit DataStore speichern. Wenn das Laden scheitert, darf nie ein leerer Stand gespeichert werden.','Handy zuerst: Knöpfe mindestens 44 Pixel groß, Joystick und Sprungknopf frei lassen, Activated statt MouseButton1Click. Maus, Tastatur und Controller sollen auch gehen.','Flüssig auf schwachen Handys: wenige Teile, keine Endlosschleifen pro Objekt, alles aufräumen, wenn jemand geht','Alle Zahlen wie Preise und Zeiten in einem einzigen Config-ModuleScript','Keine erfundenen Asset-Nummern. Bau die Modelle aus Parts per Skript und markiere Platzhalter für Bilder und Sounds deutlich.','Eigene Figuren und Namen, nichts aus bestehenden Spielen kopieren, und passend zu den Roblox-Regeln'])}
+
+SO GEHST DU VOR
+1. Beschreib in höchstens 5 Sätzen: Was tut man alle 10 Sekunden, was hat man nach 10 Minuten, und warum kommt man morgen wieder? Fehlt dir etwas, triff eine sinnvolle Annahme und nenne sie.
+2. Bau zuerst die kleinste spielbare Fassung und danach den Rest Schritt für Schritt.
+3. Wenn du mit Roblox Studio verbunden bist, bau und teste direkt dort. Sonst gib mir eine fertige .rbxlx-Datei. Geht das auch nicht, gib mir jedes Skript vollständig, mit Name, Art (Script, LocalScript oder ModuleScript) und genauem Ort im Explorer.
+4. Prüf am Ende alles auf Fehler und sag ehrlich, was du nicht testen konntest.
+5. Gib mir eine kurze Liste zum Testen: Play drücken, Handy-Ansicht, zwei Spieler, Spielstand.
+
+Ich bin kein Profi. Erklär mir Klickwege in Roblox Studio einfach und Schritt für Schritt.`;
+}
+function prompt(){$('ptitle').textContent='„'+title()+'“';$('prompt').textContent=text();$('prompt').scrollTop=0;$('pcopy').textContent='Prompt kopieren'}
+const chip=(t,n,i,x)=>`<label><input type="${t}" name="${n}" id="${n}${i}" value="${i}"><span>${x}</span></label>`;
+$('genre').innerHTML=GENRE.map((g,i)=>chip('radio','g',i,g[0])).join('');
+$('extra').innerHTML=EXTRA.map((e,i)=>chip('checkbox','x',i,e[0])).join('');
+$('sel').innerHTML=Object.entries(SEL).map(([k,[n,a]])=>`<div><label for="o-${k}">${n}</label><select id="o-${k}">${a.map((t,i)=>`<option value="${i}">${t}</option>`).join('')}</select></div>`).join('');
+function fill(){
+  $('g'+O().genre).checked=true;EXTRA.forEach((_,i)=>$('x'+i).checked=O().extra.includes(i));
+  for(const k in SEL)$('o-'+k).value=O()[k];$('wish').value=O().wish;
+}
+const change=()=>{keep();if(!busy)prompt()};
+$('genre').onchange=e=>{O().genre=+e.target.value;change()};
+$('extra').onchange=()=>{O().extra=EXTRA.map((_,i)=>i).filter(i=>$('x'+i).checked);change()};
+for(const k in SEL)$('o-'+k).onchange=e=>{O()[k]=+e.target.value;change()};
+$('wish').oninput=e=>{O().wish=e.target.value;change()};
+$('dice').onclick=()=>{                    // Sprache, Größe und eigene Wünsche bleiben, wie sie sind
+  const r=n=>Math.random()*n|0;O().genre=r(GENRE.length);
+  for(const k of['mood','look','who','twist'])O()[k]=r(SEL[k][1].length);
+  O().extra=shuffle(EXTRA.map((_,i)=>i)).slice(0,2+r(4)).sort((a,b)=>a-b);fill();change();
+};
+$('pcopy').onclick=async()=>{
+  let ok=true;try{await navigator.clipboard.writeText($('prompt').textContent)}catch{ok=false;const s=getSelection();s.selectAllChildren($('prompt'))}
+  $('pcopy').textContent=ok?'Kopiert!':'Markiert, jetzt kopieren';setTimeout(()=>$('pcopy').textContent='Prompt kopieren',2000)};
+const toBuild=()=>$('build').scrollIntoView({behavior:calm.matches?'auto':'smooth'});
+$('make').onclick=toBuild;
+fill();
+
 
 /* Wortlisten */
 $('lists').innerHTML=['Erstes Wort','Mittleres Wort','Letztes Wort'].map((n,k)=>`<div><label for="w${k}">${n}</label><textarea id="w${k}" spellcheck="false" autocapitalize="words"></textarea><div class="foot"><span id="c${k}"></span><button class="plain" id="r${k}">Startliste</button></div></div>`).join('');
@@ -259,7 +440,7 @@ $('wheel').onclick=()=>play([0,1,2]);
 for(const id of['fast','sound']){const b=$(id),f=()=>b.setAttribute('aria-pressed',S[id]);f();b.onclick=()=>{S[id]=!S[id];f();keep()}}
 
 show();list();saveLabel();
-load(2,S.cur[2]);rot=-Math.max(0,seg.indexOf(S.cur[2]))*360/seg.length;turn();
+park();prompt();
 }
 </script>
 </body>

@@ -78,6 +78,6 @@ Sammlung kurzer Minispiele für 2 bis 12 Leute, bei der ein einziges Handy herum
 
 **Quellen:** Schriften Titan One und Baloo 2 (SIL Open Font License). Zeichnungen und Geräusche entstehen per Code.
 
-# Spiele-Rad – Zufallsgenerator für Spielnamen
+# Spiele-Rad – Zufallsgenerator für Roblox-Spielideen
 
-Glücksrad, das Spielnamen wie „Steal A Potato“ erdreht (Ordner `spielerad/`): erst ein Tu-Wort, dann A oder The, dann ein Ding. Jedes Wort lässt sich einzeln neu drehen, gute Ideen bleiben mit dem Stern gespeichert, und die drei Wortlisten sind direkt auf der Seite änderbar. Ideen und Wörter liegen lokal im Browser. Schriften: Lilita One und Nunito (SIL Open Font License). Spielen: https://takesalt8-alt.github.io/drei-pforten/spielerad/
+Glücksrad, das Spielnamen wie „Steal A Potato“ erdreht (Ordner `spielerad/`): erst ein Tu-Wort, dann A oder The, dann ein Ding. Zur Wahl stehen 228 erste und 277 letzte Wörter. Zu jedem Namen entsteht ein fertiger Roblox-Prompt für eine KI, mit 18 Genres, Stimmung, Look, Spielerzahl, Größe, Besonderheit, Extras und eigenen Wünschen. Jedes Wort lässt sich einzeln neu drehen, gute Ideen bleiben mit dem Stern gespeichert, und die drei Wortlisten sind direkt auf der Seite änderbar. Ideen und Wörter liegen lokal im Browser. Schriften: Lilita One und Nunito (SIL Open Font License). Spielen: https://takesalt8-alt.github.io/drei-pforten/spielerad/
