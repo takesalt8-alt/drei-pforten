@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Spiele-Rad</title>
+<meta name="claude:search" content="Ein Glücksrad, das zufällige Spielnamen wie „Steal a Potato“ erdreht: erst ein Tu-Wort, dann A oder The, dann ein Ding. Man dreht alle drei Wörter oder nur eines neu, merkt sich gute Ideen und bearbeitet die Wortlisten. Buntes Jahrmarkt-Rad mit Kartoffelgesicht in der Mitte. Auch: Spin the wheel, Namensgenerator, Zufallsgenerator für Spielideen.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Lilita;src:url(fonts/lilita-one.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+:root{--red:#ff5a3c;--ray:#ff6b4a;--ink:#2b0f14;--sun:#ffd338;--paper:#fff8ec;--blue:#2fc4e8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:var(--sun);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.slot b,.go,svg text{font-family:Lilita,Impact,sans-serif;font-weight:400}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0}
+h2{font-size:28px;line-height:1.1;margin:0}
+p{margin:0}
+button,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.band{padding:clamp(20px,3vw,44px) max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+
+.stage{overflow:clip;background:repeating-conic-gradient(from 0deg at 50% 46%,var(--red) 0 9deg,var(--ray) 9deg 18deg)}
+.stage .in{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.head div{display:flex;gap:8px}
+.tog{background:#0000;border:2.5px solid var(--ink);padding:0 12px;font-weight:800;font-size:15px}
+.tog[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+
+.slots{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.75fr) minmax(0,1.35fr);gap:8px}
+.slot{container-type:inline-size;position:relative;height:84px;padding:0 0 18px;background:var(--paper);box-shadow:0 5px 0 var(--ink);border-radius:14px;overflow:hidden}
+.slot b{display:block;line-height:1.15;white-space:nowrap;font-size:min(42px,calc(92cqi/(var(--n,5)*.56)))}
+.slot span{position:absolute;inset:auto 0 0;font-size:13px;line-height:24px;background:#2b0f1414}
+.slot.on{background:var(--sun)}
+.slot:disabled{cursor:default}
+.slot:not(:disabled):active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+
+.wheel{position:relative;width:min(100%,560px,62vh);min-width:min(100%,300px);aspect-ratio:1;margin:auto;border-radius:50%;cursor:pointer}
+.wheel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#disc{will-change:transform;pointer-events:none}
+#over{pointer-events:none}
+#flap{transform-origin:200px 4px}
+.bulb{fill:#ffe9a0}
+.spin .bulb:nth-child(odd),.wheel:not(.spin) .bulb:nth-child(even){fill:#b98a2c}
+.calm{display:block}.wow{display:none}
+.spin .calm{display:none}.spin .wow{display:block}
+
+.go{width:100%;min-height:64px;font-size:30px;background:var(--sun);box-shadow:0 6px 0 var(--ink);border-radius:16px}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts button{background:var(--paper);font-weight:800}
+.acts button:disabled{opacity:.6;cursor:default}
+
+.ideas{background:var(--paper)}
+.ideas .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.plain{background:#0000;border:2.5px solid var(--ink);padding:0 14px;font-weight:800;font-size:15px}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:0 28px}
+li{display:flex;align-items:center;border-bottom:2px solid #2b0f1422}
+li span{flex:1;font-size:18px;font-weight:800;overflow-wrap:anywhere;padding:8px 0}
+li button{width:44px;background:#0000;flex:none;display:grid;place-items:center}
+li svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+li [aria-pressed=true] svg{fill:var(--red)}
+
+.lists{display:grid;gap:20px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px}
+.lists label{display:block;font-weight:800;font-size:18px;margin-bottom:6px}
+textarea{display:block;width:100%;height:260px;padding:12px;border:2.5px solid var(--ink);border-radius:12px;background:var(--paper);font-size:16px;line-height:1.6;resize:vertical}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:15px}
+.hide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.bit{position:absolute;left:50%;top:50%;width:14px;height:18px;border-radius:3px;pointer-events:none}
+
+@media(max-width:700px){.lists{grid-template-columns:minmax(0,1fr)}textarea{height:180px}}
+@media(max-width:400px){.tog{padding:0 9px}h1{font-size:28px}}
+@media(min-width:900px){
+ .stage .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto auto auto auto 1fr;column-gap:clamp(28px,5vw,72px)}
+ .stage{background:repeating-conic-gradient(from 0deg at 28% 50%,var(--red) 0 9deg,var(--ray) 9deg 18deg)}
+ .wheel{grid-area:1/1/7/2;width:min(100%,560px,80vh)}
+ .head{grid-area:2/2}.slots{grid-area:3/2}.go{grid-area:4/2}.acts{grid-area:5/2}
+ .slot{height:112px}.slot b{font-size:min(60px,calc(92cqi/(var(--n,5)*.56)))}
+}
+</style>
+</head>
+<body>
+<main>
+<section class="stage band"><div class="in">
+  <div class="head"><h1>Spiele-Rad</h1><div>
+    <button class="tog" id="fast" aria-pressed="false">Schnell</button>
+    <button class="tog" id="sound" aria-pressed="true">Ton</button>
+  </div></div>
+  <div class="slots" id="slots"></div>
+  <div class="wheel" id="wheel">
+    <svg id="disc" viewBox="0 0 400 400" aria-hidden="true"></svg>
+    <svg id="over" viewBox="0 0 400 400" aria-hidden="true">
+      <circle cx="200" cy="200" r="188" fill="none" stroke="#2b0f14" stroke-width="22"/>
+      <g id="bulbs"></g>
+      <ellipse cx="203" cy="207" rx="51" ry="46" fill="#2b0f14" opacity=".3"/>
+      <path d="M155 192C154 160 188 146 215 154C246 162 254 188 246 214C238 242 206 250 180 241C160 234 156 214 155 192Z" fill="#c98a4b"/>
+      <path d="M246 214C238 242 206 250 180 241C164 235 158 221 156 205C176 236 220 236 249 192C249 200 249 207 246 214Z" fill="#a4672f"/>
+      <path d="M170 176C178 165 190 161 202 161" fill="none" stroke="#e9b97e" stroke-width="6" stroke-linecap="round"/>
+      <g fill="#8a5325"><ellipse cx="231" cy="180" rx="4" ry="2.6"/><ellipse cx="172" cy="222" rx="4" ry="2.6"/><ellipse cx="216" cy="168" rx="3" ry="2"/></g>
+      <g class="calm"><circle cx="187" cy="193" r="9" fill="#fff"/><circle cx="215" cy="193" r="9" fill="#fff"/><circle cx="188" cy="191" r="4.5" fill="#2b0f14"/><circle cx="214" cy="191" r="4.5" fill="#2b0f14"/><path d="M186 211Q201 226 217 210" fill="none" stroke="#2b0f14" stroke-width="5" stroke-linecap="round"/></g>
+      <g class="wow"><circle cx="186" cy="190" r="12" fill="#fff"/><circle cx="216" cy="190" r="12" fill="#fff"/><circle cx="186" cy="184" r="4" fill="#2b0f14"/><circle cx="216" cy="184" r="4" fill="#2b0f14"/><ellipse cx="201" cy="219" rx="9" ry="11" fill="#2b0f14"/><ellipse cx="201" cy="225" rx="5" ry="4" fill="#ff5a3c"/></g>
+      <g id="flap"><path d="M178-8Q200-20 222-8L203 42Q200 47 197 42Z" fill="#2b0f14"/><path d="M185-5Q200-13 215-5L200 33Z" fill="#fff8ec"/></g>
+    </svg>
+  </div>
+  <button class="go" id="go">Drehen!</button>
+  <div class="acts"><button id="save">Idee merken</button><button id="copy">Kopieren</button></div>
+  <p class="hide" id="live" aria-live="polite"></p>
+</div></section>
+
+<section class="ideas band"><div class="in">
+  <div class="top"><h2>Deine Ideen</h2><button class="plain" id="clear">Nicht gemerkte löschen</button></div>
+  <p id="none">Noch leer. Jeder Dreh landet hier, mit dem Stern behältst du die guten.</p>
+  <ul id="log"></ul>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Deine Wörter</h2>
+  <p>Ein Wort pro Zeile. Änderungen gelten sofort und bleiben auf diesem Gerät gespeichert.</p>
+  <div class="lists" id="lists"></div>
+</div></section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i), KEY='spielerad1';
+const START=[
+ 'Steal Grow Build Escape Survive Raise Hatch Feed Find Save Catch Cook Throw Climb Eat Race Fight Merge Clone Protect Sell Rescue Freeze Launch Ride Paint Squish Become Tame Wake Break Slap'.split(' '),
+ ['A','The'],
+ 'Potato|Banana|Grandma|Volcano|Dragon|Taco|Capybara|School|Duck|Pizza|Train|Toilet|Brainrot|Garden|Zombie|Castle|Cheese|Robot|Shark|Island|Burger|Teacher|Pyramid|Alien|Frog|Tornado|Penguin|Kingdom|Cookie|Monster|Rocket|Cactus|Baby|Pirate|Snowman|Elevator|Hamster|Unicorn|Octopus|Meteor'.split('|')];
+const NAME=['Was tust du?','A oder The','Womit?'], COL=['#fff8ec','#ffd338','#2fc4e8','#ff9ab8'];
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+
+let S={words:START.map(a=>a.join('\n')),log:[],cur:['Steal','A','Potato'],sound:true,fast:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch{}
+const hot=window.claude?.hot; if(hot?.data?.words)Object.assign(S,hot.data);
+hot?.snapshot?.(()=>S);
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+
+const pool=k=>{const a=S.words[k].split('\n').map(w=>w.trim().slice(0,24)).filter(Boolean);return a.length?a:START[k]};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+// „A“ wird vor einem Vokal zu „An“ und umgekehrt (an Alien, a Unicorn, a UFO)
+const fix=c=>{const v=/^[aeiou]/i.test(c[2])&&!/^(uni|use|ufo|eu|one\b)/i.test(c[2]);return /^an?$/i.test(c[1])?[c[0],v?'An':'A',c[2]]:c};
+const title=()=>S.cur.join(' ');
+
+/* Wörter oben */
+$('slots').innerHTML=NAME.map((n,k)=>`<button class="slot" id="slot${k}"><b></b><span>${k==1?"neu":"neu drehen"}</span></button>`).join('');
+const put=(k,w)=>{const b=$('slot'+k).firstChild;b.textContent=w;b.style.setProperty('--n',Math.max(3,w.length));$('slot'+k).setAttribute('aria-label',`${w}. ${NAME[k]} Nur dieses Wort neu drehen`)};
+const show=()=>S.cur.forEach((w,k)=>put(k,w));
+
+/* Rad */
+let seg=[],rot=0;
+const pt=(r,d)=>{const a=(d-90)*Math.PI/180;return (200+r*Math.cos(a)).toFixed(2)+' '+(200+r*Math.sin(a)).toFixed(2)};
+function draw(words){
+  seg=words;const n=words.length,st=360/n;
+  $('disc').innerHTML=words.map((w,i)=>{
+    const a=i*st,c=COL[n%4==1&&i==n-1?2:i%4];
+    return `<path d="M200 200L${pt(182,a-st/2)}A182 182 0 0 1 ${pt(182,a+st/2)}Z" fill="${c}" stroke="#2b0f14" stroke-width="2.5"/><text transform="rotate(${a-90} 200 200)" x="351" y="200" text-anchor="end" dominant-baseline="central" font-size="${Math.min(27,Math.max(7,94/(w.length*.52)))}" fill="#2b0f14"></text>`}).join('');
+  $('disc').querySelectorAll('text').forEach((t,i)=>t.textContent=words[i]);
+}
+const turn=()=>$('disc').style.transform=`rotate(${rot}deg)`;
+const under=()=>{const st=360/seg.length;return ((Math.round(-rot/st)%seg.length)+seg.length)%seg.length};
+function load(k,win){                       // Rad füllen: höchstens 12 Felder, kleine Listen mehrfach
+  const p=pool(k);let w;
+  if(p.length>12){const rest=[...p],i=rest.indexOf(win);if(i>=0)rest.splice(i,1);w=shuffle([win,...shuffle(rest).slice(0,11)])}
+  else{const m=Math.ceil(8/p.length);w=Array.from({length:m},()=>p).flat()}
+  draw(w);
+}
+$('bulbs').innerHTML=Array.from({length:24},(_,i)=>{const [x,y]=pt(188,i*15+7.5).split(' ');return `<circle class="bulb" cx="${x}" cy="${y}" r="5"/>`}).join('');
+
+/* Ton */
+let ac;
+function beep(f,len,vol,when=0,type='triangle'){
+  if(!S.sound||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len);
+}
+
+/* Drehen */
+let busy=false,skip=false;
+function spin(k){
+  const p=pool(k),others=k==1?p:p.filter(w=>w!==S.cur[k]),from=others.length?others:p;
+  const win=from[Math.random()*from.length|0];
+  load(k,win);
+  const hits=seg.flatMap((w,i)=>w===win?[i]:[]),i=hits[Math.random()*hits.length|0],st=360/seg.length;
+  const a=rot%360,turns=S.fast?2:[4,3,5][k],dur=calm.matches?1:S.fast?900:[3000,2000,4200][k];
+  let end=-i*st+(Math.random()-.5)*st*.76;while(end<a+turns*360)end+=360;
+  $('slot'+k).classList.add('on');
+  return new Promise(done=>{
+    let t0,last=-1,flick=0;
+    const step=t=>{
+      t0??=t;const x=skip?1:Math.min(1,(t-t0)/dur);
+      rot=a+(end-a)*(1-(1-x)**3.4);turn();
+      const u=under();
+      if(u!==last){last=u;flick=1;put(k,seg[u]);beep(900,.04,.09,0,'square')}
+      flick*=.86;$('flap').style.transform=`rotate(${-24*flick}deg)`;
+      if(x<1)return requestAnimationFrame(step);
+      $('flap').style.transform='';$('slot'+k).classList.remove('on');
+      S.cur[k]=win;put(k,win);beep(520+k*130,.25,.18);done();
+    };
+    requestAnimationFrame(step);
+  });
+}
+const wait=ms=>new Promise(r=>setTimeout(r,skip||calm.matches?0:S.fast?ms/3:ms));
+async function play(ks){
+  if(busy){skip=true;return}
+  busy=true;skip=false;
+  try{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
+  $('wheel').classList.add('spin');$('go').textContent='Überspringen';
+  for(const b of [...document.querySelectorAll('.slot'),$('save'),$('copy')])b.disabled=true;
+  if(ks.length>1)ks.forEach(k=>put(k,'?'));
+  for(const k of ks){await spin(k);if(k!==ks.at(-1))await wait(450)}
+  S.cur=fix(S.cur);show();
+  S.log.unshift({t:title(),s:false});
+  let plain=0;S.log=S.log.filter(e=>e.s||++plain<=30);
+  keep();list();
+  $('live').textContent=title();
+  $('wheel').classList.remove('spin');$('go').textContent='Nochmal drehen!';
+  for(const b of [...document.querySelectorAll('.slot'),$('save'),$('copy')])b.disabled=false;
+  saveLabel();[523,659,784,1047].forEach((f,i)=>beep(f,.35,.16,i*.09));party();busy=false;
+}
+function party(){
+  if(calm.matches)return;
+  for(let i=0;i<28;i++){
+    const b=document.createElement('i'),a=Math.random()*6.28,r=140+Math.random()*150;
+    b.className='bit';b.style.background=COL[i%4];$('wheel').append(b);
+    b.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*r*.8}px,${Math.sin(a)*r-60}px) rotate(${a*120}deg)`,opacity:1,offset:.5},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+120}px) rotate(${a*260}deg)`,opacity:0}],{duration:1300,easing:'ease-out'}).onfinish=()=>b.remove();
+  }
+}
+
+/* Ideen */
+function list(){
+  $('none').hidden=S.log.length>0;$('clear').hidden=!S.log.some(e=>!e.s);
+  $('log').innerHTML=S.log.map((e,i)=>`<li><span></span><button data-star="${i}" aria-pressed="${e.s}"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.2.8-4.5 4.400 1.100 6.200L12 17.200 6.400 20.200l1.100-6.200L3 9.600l6.200-.8z"/></svg></button><button data-del="${i}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`).join('');
+  $('log').querySelectorAll('li').forEach((l,i)=>{const t=S.log[i].t,[s,x]=l.querySelectorAll('button');l.firstChild.textContent=t;s.ariaLabel=t+' merken';x.ariaLabel=t+' löschen'});
+}
+const saved=()=>S.log.some(e=>e.s&&e.t===title());
+const saveLabel=()=>$('save').textContent=saved()?'Gemerkt':'Idee merken';
+const upd=()=>{keep();list();saveLabel()};
+$('log').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{star,del}=b.dataset;if(star)S.log[star].s=!S.log[star].s;else S.log.splice(del,1);upd();if(star)$('log').querySelector(`[data-star="${star}"]`).focus()};
+$('clear').onclick=()=>{S.log=S.log.filter(e=>e.s);upd()};
+$('save').onclick=()=>{const t=title(),e=S.log.find(e=>e.t===t);if(!e)S.log.unshift({t,s:true});else e.s=!saved();upd()};
+$('copy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(title())}catch{ok=false}$('copy').textContent=ok?'Kopiert':'Ging nicht';setTimeout(()=>$('copy').textContent='Kopieren',1500)};
+
+/* Wortlisten */
+$('lists').innerHTML=['Erstes Wort','Mittleres Wort','Letztes Wort'].map((n,k)=>`<div><label for="w${k}">${n}</label><textarea id="w${k}" spellcheck="false" autocapitalize="words"></textarea><div class="foot"><span id="c${k}"></span><button class="plain" id="r${k}">Startliste</button></div></div>`).join('');
+const undo=[];
+const count=k=>{const n=S.words[k].split('\n').filter(w=>w.trim()).length;$('c'+k).textContent=n?n+(n==1?' Wort':' Wörter'):'Leer: Startliste gilt'};
+const words=(k,v)=>{S.words[k]=v;keep();count(k)};
+NAME.forEach((_,k)=>{
+  $('w'+k).value=S.words[k];count(k);
+  $('w'+k).oninput=e=>{undo[k]=null;$('r'+k).textContent='Startliste';words(k,e.target.value)};
+  $('r'+k).onclick=()=>{const old=undo[k];undo[k]=old==null?S.words[k]:null;const v=old??START[k].join('\n');$('w'+k).value=v;words(k,v);$('r'+k).textContent=old==null?'Rückgängig':'Startliste'};
+  $('slot'+k).onclick=()=>play([k]);
+});
+
+$('go').onclick=()=>play([0,1,2]);
+$('wheel').onclick=()=>play([0,1,2]);
+for(const id of['fast','sound']){const b=$(id),f=()=>b.setAttribute('aria-pressed',S[id]);f();b.onclick=()=>{S[id]=!S[id];f();keep()}}
+
+show();list();saveLabel();
+load(2,S.cur[2]);rot=-Math.max(0,seg.indexOf(S.cur[2]))*360/seg.length;turn();
+}
+</script>
+</body>
+</html>

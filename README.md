@@ -77,3 +77,7 @@ Sammlung kurzer Minispiele für 2 bis 12 Leute, bei der ein einziges Handy herum
 **Technik:** Kein Build-Schritt. An einem Handy läuft alles ohne Internet und ohne fremde Server, die Partykiste lässt sich zum Startbildschirm hinzufügen. Wörter und Fragen stehen in `js/inhalte.js`, die Minispiele in `js/spiele.js`, `js/tauchen.js` und `js/finger.js`, Uhr und gemeinsame Bildschirme in `js/buehne.js`, Ablauf und Punkte in `js/main.js`, Figuren in `js/figuren.js`, Geräusche in `js/ton.js`. Namen, Punkte und eigene Wörter liegen lokal im Browser.
 
 **Quellen:** Schriften Titan One und Baloo 2 (SIL Open Font License). Zeichnungen und Geräusche entstehen per Code.
+
+# Spiele-Rad – Zufallsgenerator für Spielnamen
+
+Glücksrad, das Spielnamen wie „Steal A Potato“ erdreht (Ordner `spielerad/`): erst ein Tu-Wort, dann A oder The, dann ein Ding. Jedes Wort lässt sich einzeln neu drehen, gute Ideen bleiben mit dem Stern gespeichert, und die drei Wortlisten sind direkt auf der Seite änderbar. Ideen und Wörter liegen lokal im Browser. Schriften: Lilita One und Nunito (SIL Open Font License). Spielen: https://takesalt8-alt.github.io/drei-pforten/spielerad/
