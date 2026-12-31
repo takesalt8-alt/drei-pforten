@@ -81,3 +81,15 @@ Sammlung kurzer Minispiele für 2 bis 12 Leute, bei der ein einziges Handy herum
 # Spiele-Rad – Zufallsgenerator für Roblox-Spielideen
 
 Glücksrad, das Spielnamen wie „Steal A Potato“ erdreht (Ordner `spielerad/`): erst ein Tu-Wort, dann A oder The, dann ein Ding. Zur Wahl stehen 228 erste und 277 letzte Wörter. Zu jedem Namen entsteht ein fertiger Roblox-Prompt für eine KI, mit 18 Genres, Stimmung, Look, Spielerzahl, Größe, Besonderheit, Extras und eigenen Wünschen. Jedes Wort lässt sich einzeln neu drehen, gute Ideen bleiben mit dem Stern gespeichert, und die drei Wortlisten sind direkt auf der Seite änderbar. Ideen und Wörter liegen lokal im Browser. Schriften: Lilita One und Nunito (SIL Open Font License). Spielen: https://takesalt8-alt.github.io/drei-pforten/spielerad/
+
+# Gezeiteninsel – Aufbauspiel mit Ebbe und Flut
+
+Pixel-Aufbauspiel fürs Handy, hochkant und quer (Ordner `gezeiteninsel/`). Bei Ebbe sammelst du auf dem freien Meeresboden Holz, Muscheln und Metall und durchsuchst Wracks. Bei Flut steigt das Wasser jeden Tag höher, dann zählen dichte Dämme. Bis zur Sturmflut an Tag 10 muss der Leuchtturm wieder brennen. Acht Bauwerke, drei Gestrandete zum Retten, 13 Verbesserungen, drei Schwierigkeitsgrade und nach dem ersten Sieg ein Endlosmodus. Spielen: https://takesalt8-alt.github.io/drei-pforten/gezeiteninsel/
+
+**Steuerung am Handy:** Linker Daumen läuft. Der große Knopf durchsucht, baut am Turm und flickt Dämme (halten). Der Hammer öffnet das Baumenü: Bauwerk wählen, auf die Insel tippen, Dämme und Stege lassen sich ziehen. Die Lampe verjagt Krabben. Linkshänder-Modus in den Optionen.
+
+**Am PC:** WASD, E benutzen (halten), B bauen, 1 bis 9 Bauwerk wählen, F Lampe, T schneller, Esc Pause.
+
+**Technik:** Kein Build-Schritt, keine fremden Server, läuft offline. Alle Werte fürs Balancing stehen in `js/daten.js`. Gelände in `js/welt.js`, Wasser (Ausbreitung je Feld, Bild je Pixel) in `js/wasser.js`, Regeln in `js/spiel.js`, Zeichnen in `js/bild.js`, Sprites in `js/figuren.js`, Menüs in `js/menue.js`. Gespeichert wird zu Beginn jedes Tages und am Abend, lokal im Browser.
+
+**Quellen:** Schriften Jersey 15 und Nunito (SIL Open Font License). Figuren, Gelände, Geräusche und Musik entstehen per Code.
